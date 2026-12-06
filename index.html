@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relevé mensuel des présences</title>
+<style>
+[hidden]{display:none!important}
+body{font-family:Arial,sans-serif;margin:0;padding:12px;background:#fff;color:#111}
+h2{text-align:center;font-size:17px;margin:12px 0}
+.head{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}
+label{font-size:13px;font-weight:bold;display:flex;gap:6px;align-items:center}
+.head input{flex:1;min-width:0;border:0;border-bottom:1px dotted #333;font-size:14px;padding:3px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:13px}
+th,td{border:1px solid #222;text-align:center;padding:2px;height:28px}
+th{background:#e8eef7}
+td input{width:44px;border:0;background:#fff8d6;text-align:center;font-size:13px;padding:5px 0}
+tfoot td{font-weight:bold;background:#eee}
+td.err{background:#ffc9c9}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+button,.file{padding:9px 12px;border:1px solid #1d4e89;background:#1d4e89;color:#fff;border-radius:6px;font-size:13px;cursor:pointer}
+button.sec{background:#fff;color:#1d4e89}
+button.red{background:#b00020;border-color:#b00020}
+#msg{color:#b00020;font-size:13px;white-space:pre-line}
+.sign{display:flex;flex-direction:column;align-items:center;margin-top:12px;gap:6px;font-size:14px}
+.sign input{border:0;border-bottom:1px dotted #333}
+.card{max-width:380px;margin:30px auto;padding:20px;border:1px solid #c8d0dc;border-radius:10px;display:flex;flex-direction:column;gap:10px;font-size:15px}
+.card input{padding:10px;font-size:16px}
+.card a{color:#1d4e89;font-size:14px}
+.err{color:#b00020;font-size:13px;min-height:16px}
+.ok{color:#146c2e}
+#who{margin-left:auto;font-size:12px;color:#444}
+#admin table{min-width:700px}
+#admin td,#admin th{padding:4px 6px;text-align:left;height:auto}
+#admin td.b{white-space:nowrap}
+.st-pending{color:#a15c00;font-weight:bold}.st-approved{color:#146c2e;font-weight:bold}.st-blocked{color:#b00020;font-weight:bold}
+#dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;align-items:flex-start;justify-content:center;padding:60px 16px}
+#dlg.on{display:flex}
+#dbox{background:#fff;padding:16px;border-radius:8px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+@media print{@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div id="gate" class="noprint"></div>
+
+<div id="app" hidden>
+<div class="bar noprint">
+<button id="save">Enregistrer le mois</button>
+<select id="list"></select>
+<button id="new" class="sec">Nouveau mois</button>
+<button id="dlpdf">Télécharger le PDF</button>
+<button id="print" class="sec">Imprimer</button>
+<button id="exp" class="sec">Sauvegarde (fichier)</button>
+<label class="file">Restaurer<input id="imp" type="file" accept=".json" hidden></label>
+<span id="who"></span>
+<button id="toadmin" class="sec" hidden>Administration</button>
+<button id="out" class="sec">Déconnexion</button>
+</div>
+<div class="noprint bar"><label>Jours (colonne « Jour ») pour toutes les classes <input id="all" type="number" min="0" style="width:60px"></label></div>
+<div><b>République du Niger</b></div>
+<div class="head">
+<label>DREN DE <input id="dren"></label>
+<label>DDEN DE <input id="dden"></label>
+<label>IEPP DE <input id="iepp"></label>
+<label>SP DE <input id="sp"></label>
+<label>ÉCOLE DE <input id="ecole"></label>
+</div>
+<h2>Relevé mensuel du mois de <input id="mois" placeholder="Octobre 2026" style="font-size:16px;font-weight:bold;border:0;border-bottom:1px dotted;width:170px"></h2>
+<div class="wrap"><table>
+<thead><tr><th rowspan="2">Cours</th><th rowspan="2">Jour</th><th colspan="3">Inscrits</th><th colspan="3">Absences</th><th colspan="3">Présences possibles</th><th colspan="3">Présences effectives</th><th colspan="3">% des présences</th><th colspan="3">% des absences</th></tr>
+<tr id="sub"></tr></thead><tbody id="body"></tbody><tfoot><tr id="tot"></tr></tfoot></table></div>
+<p id="msg" class="noprint"></p>
+<div class="sign"><div>Fait à <input id="lieu">, le <input id="date" type="date"></div><b>Le Directeur</b><div style="height:60px"></div></div>
+</div>
+
+<div id="admin" class="noprint" hidden>
+<div class="bar"><button id="back" class="sec">← Retour au relevé</button><button id="refr" class="sec">Actualiser</button><b id="a_count"></b>
+<button id="out2" class="sec" style="margin-left:auto">Déconnexion</button></div>
+<div class="bar"><input id="a_q" placeholder="Rechercher (nom, école, e-mail)" style="padding:8px;flex:1;min-width:200px">
+<select id="a_f"><option value="">Tous</option><option value="pending">En attente</option><option value="approved">Approuvés</option><option value="blocked">Bloqués</option></select></div>
+<div class="wrap"><div id="a_list"></div></div>
+</div>
+
+<div id="dlg" class="noprint"><div id="dbox"><div id="dtxt"></div><button type="button" id="dok">OK</button><button type="button" id="dno" class="sec">Annuler</button></div></div>
+
+<script type="module">
+/* ===== CONFIGURATION FIREBASE : à remplacer (voir le guide) ===== */
+const CFG={apiKey:"AIzaSyApkzv2kZgqse7nPzGpDUmYIIUG0jzaCno",authDomain:"releve-mensuel-des-eleves.firebaseapp.com",projectId:"releve-mensuel-des-eleves",appId:"1:21849100099:web:d662dcf5d56f2cec3be9f6"};
+/* ================================================================ */
+const V='10.12.2',G='https://www.gstatic.com/firebasejs/'+V+'/';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- boîtes de dialogue intégrées ---------- */
+function box(text,two){return new Promise(done=>{$('dtxt').textContent=text;$('dno').style.display=two?'':'none';$('dlg').className='noprint on';
+ const end=v=>{$('dlg').className='noprint';done(v)};$('dok').onclick=()=>end(true);$('dno').onclick=()=>end(false)})}
+const say=t=>box(t,false),sure=t=>box(t,true);
+
+/* ---------- calculs ---------- */
+const C=['JE','CI','CP','CE1','CE2','CM1','CM2'];
+const K=['j','ig','if','ag','af'];
+const H=['dren','dden','iepp','sp','ecole','mois','lieu','date'];
+function calc(rows){
+ const t={ig:0,if:0,ag:0,af:0,pg:0,pf:0},err=[];
+ const out=rows.map(([j,ig,iff,ag,af],n)=>{
+  const r={ig,if:iff,ag,af,pg:ig*j,pf:iff*j};
+  for(const k in t)t[k]+=r[k];
+  if((ig||iff||ag||af)&&!j)err.push([n,'nombre de jours manquant']);
+  else if(ag>r.pg||af>r.pf)err.push([n,'absences supérieures aux présences possibles']);
+  return r});
+ return{out,t,err};
+}
+function cells(r){
+ const p=[r.pg,r.pf,r.pg+r.pf],e=[r.pg-r.ag,r.pf-r.af,p[2]-r.ag-r.af],a=[r.ag,r.af,r.ag+r.af];
+ const pct=x=>x.map((v,i)=>p[i]?(v*100/p[i]).toFixed(2).replace('.',','):'');
+ return[...p,...e,...pct(e),...pct(a)];
+}
+$('sub').innerHTML='<th>G</th><th>F</th><th>T</th>'.repeat(6);
+const inp=(c,k)=>`<td><input type="number" min="0" inputmode="numeric" id="${c}_${k}"></td>`;
+$('body').innerHTML=C.map(c=>`<tr id="r_${c}"><th>${c}</th>${inp(c,'j')}${inp(c,'ig')}${inp(c,'if')}<td></td>${inp(c,'ag')}${inp(c,'af')}<td></td>${'<td class="c"></td>'.repeat(12)}</tr>`).join('');
+const num=id=>Math.max(0,Math.floor(Number($(id).value)||0));
+function refresh(){
+ const {out,t,err}=calc(C.map(c=>K.map(k=>num(c+'_'+k))));
+ C.forEach((c,n)=>{const r=out[n],td=$('r_'+c).children,used=r.ig+r.if>0;
+  td[4].textContent=used?r.ig+r.if:'';td[7].textContent=used?r.ag+r.af:'';
+  const v=cells(r);$('r_'+c).querySelectorAll('.c').forEach((x,i)=>x.textContent=used?v[i]:'');
+  $('r_'+c).firstChild.className=err.some(e=>e[0]===n)?'err':''});
+ $('tot').innerHTML=['Total','',t.ig,t.if,t.ig+t.if,t.ag,t.af,t.ag+t.af,...cells(t)].map(x=>`<td>${x}</td>`).join('');
+ $('msg').textContent=err.map(e=>'⚠ '+C[e[0]]+' : '+e[1]).join('\n');
+}
+const ids=[...H,...C.flatMap(c=>K.map(k=>c+'_'+k))];
+const state=()=>{const s={};ids.forEach(i=>s[i]=$(i).value);return s};
+const load=s=>{ids.forEach(i=>$(i).value=s[i]??'');refresh()};
+
+/* ---------- PDF ---------- */
+function makePdf(){
+ const W=842,H=595,M=28;let c='0.6 w\n';
+ const e2=t=>String(t).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(t,z)=>[...String(t)].reduce((a,ch)=>a+(/\d/.test(ch)?.556:/[ ,.|:]/.test(ch)?.278:/[A-Z%]/.test(ch)?.68:.52),0)*z;
+ const text=(t,x,y,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const cell=(t,x,y,w,h,b,fill)=>{if(fill)c+=`0.91 g ${x} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${w} ${h} re S\n`;if(t!=='')text(t,x+(w-tw(t,8.5))/2,y+h/2+3,8.5,b)};
+ const v=id=>$(id).value;
+ text('République du Niger',M,M+8,10,1);
+ text(`DREN DE : ${v('dren')}        DDEN DE : ${v('dden')}        IEPP DE : ${v('iepp')}`,M,M+24,9.5);
+ text(`SP DE : ${v('sp')}        ÉCOLE DE : ${v('ecole')}`,M,M+38,9.5);
+ const ti='Relevé mensuel du mois de '+v('mois');text(ti,(W-tw(ti,13)*1.05)/2,M+66,13,1);
+ const cw=[50,34,...Array(18).fill(39)],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));
+ const y0=M+84,h1=20,h2=16,hr=24;
+ cell('Cours',X[0],y0,cw[0],h1+h2,1,1);cell('Jour',X[1],y0,cw[1],h1+h2,1,1);
+ ['Inscrits','Absences','Présences possibles','Présences effectives','% des présences','% des absences'].forEach((n,i)=>{cell(n,X[2+3*i],y0,117,h1,1,1);['G','F','T'].forEach((l,j)=>cell(l,X[2+3*i+j],y0+h1,39,h2,1,1))});
+ const rows=[...$('body').children].map(tr=>[...tr.children].map(e=>{const i=e.querySelector('input');return i?i.value:e.textContent}));
+ rows.push([...$('tot').children].map(e=>e.textContent));
+ rows.forEach((r,n)=>{const y=y0+h1+h2+n*hr,last=n===rows.length-1;r.forEach((t,i)=>cell(t,X[i],y,cw[i],hr,last||i===0,last))});
+ const yb=y0+h1+h2+rows.length*hr+26,d=v('date').split('-').reverse().join('/');
+ text(`Fait à ${v('lieu')}, le ${d||'____ / ____ / ________'}`,(W-tw('Fait à '+v('lieu')+', le '+(d||'__________'),10))/2,yb,10);
+ text('Le Directeur',(W-tw('Le Directeur',11)*1.05)/2,yb+20,11,1);
+ const o=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>',`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Contents 6 0 R/Resources<</Font<</F1 4 0 R/F2 5 0 R>>>>>>`,
+  '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>',`<</Length ${c.length}>>\nstream\n${c}endstream`];
+ let out='%PDF-1.4\n';const off=[];o.forEach((b,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${b}\nendobj\n`});
+ const xr=out.length;out+=`xref\n0 ${o.length+1}\n0000000000 65535 f \n`+off.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+ return new Blob([Uint8Array.from(out,ch=>ch.charCodeAt(0))],{type:'application/pdf'});
+}
+$('dlpdf').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(makePdf());
+ a.download='Releve '+($('mois').value.replace(/[^\w\- ]/g,'').trim()||'mensuel')+'.pdf';document.body.appendChild(a);a.click();a.remove()};
+$('print').onclick=()=>window.print();
+
+/* ---------- écran d'accueil (connexion) ---------- */
+const gate=$('gate');
+function showGate(inner){gate.innerHTML=`<div class="card"><h2 style="margin:0">Relevé mensuel des présences</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true}
+
+if(CFG.apiKey.startsWith('COLLER')){
+ showGate('<b>Configuration manquante</b><div>Le logiciel n\'est pas encore relié à Firebase. Suivez le « Guide de mise en ligne » pour coller votre configuration dans le fichier.</div>');
+ throw new Error('config');
+}
+let fb;
+try{fb=await Promise.all(['app','auth','firestore'].map(n=>import(G+'firebase-'+n+'.js')))}
+catch(e){showGate('<b>Impossible de se connecter au service.</b><div>Vérifiez votre connexion Internet.</div><button type="button" id="g_re">Réessayer</button>');$('g_re').onclick=()=>location.reload();throw e}
+const [{initializeApp},A,F]=fb;
+const fapp=initializeApp(CFG),auth=A.getAuth(fapp),db=F.getFirestore(fapp);
+const D=(...p)=>F.doc(db,...p);
+
+const MSG={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/email-already-in-use':'Cet e-mail est déjà utilisé.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/invalid-email':'Adresse e-mail non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre mot de passe.'};
+let profile={},cur=null,isAdmin=false,mem={months:{}};
+
+function authScreen(mode){
+ const reg=mode==='register';
+ showGate(`${reg?'<input id="g_nom" placeholder="Nom et prénom"><input id="g_ecole" placeholder="École">':''}
+ <input id="g_mail" type="email" placeholder="Adresse e-mail" autocomplete="username">
+ <input id="g_pw" type="password" placeholder="Mot de passe${reg?' (6 caractères minimum)':''}" autocomplete="${reg?'new-password':'current-password'}">
+ <div id="g_err" class="err"></div>
+ <button type="button" id="g_go">${reg?'Créer mon compte':'Se connecter'}</button>
+ <a href="#" id="g_sw">${reg?'J\'ai déjà un compte':'Créer un compte'}</a>${reg?'':'<a href="#" id="g_reset">Mot de passe oublié ?</a>'}`);
+ const err=(t,ok)=>{$('g_err').textContent=t;$('g_err').className='err'+(ok?' ok':'')};
+ $('g_sw').onclick=e=>{e.preventDefault();authScreen(reg?'login':'register')};
+ if(!reg)$('g_reset').onclick=async e=>{e.preventDefault();const m=$('g_mail').value.trim();if(!m)return err('Entrez d\'abord votre e-mail.');
+  try{await A.sendPasswordResetEmail(auth,m);err('E-mail de réinitialisation envoyé (vérifiez aussi les courriers indésirables).',1)}catch(x){err(MSG[x.code]||'Erreur : '+x.code)}};
+ const go=async()=>{const m=$('g_mail').value.trim(),p=$('g_pw').value;err('');
+  if(!m||!p)return err('Entrez votre e-mail et votre mot de passe.');
+  if(reg){const nom=$('g_nom').value.trim(),ecole=$('g_ecole').value.trim();if(!nom||!ecole)return err('Entrez votre nom et votre école.');profile={nom,ecole}}
+  $('g_go').disabled=true;
+  try{await(reg?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword)(auth,m,p)}
+  catch(x){err(MSG[x.code]||'Erreur : '+(x.code||x.message));const b=$('g_go');if(b)b.disabled=false}};
+ $('g_go').onclick=go;
+ gate.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
+}
+const logout=()=>A.signOut(auth);
+function waitScreen(html){showGate(html+'<button type="button" id="g_rf">Actualiser</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_rf').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
+function fail(e){console.error(e);showGate('<b>Impossible de lire votre compte.</b><div>Vérifiez votre connexion Internet.</div><button type="button" id="g_rt">Réessayer</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_rt').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
+
+async function enter(u){
+ isAdmin=(await F.getDoc(D('admins',u.uid))).exists();
+ let s=await F.getDoc(D('users',u.uid));
+ if(!s.exists()){await F.setDoc(D('users',u.uid),{email:u.email,nom:profile.nom||'',ecole:profile.ecole||'',status:'pending',createdAt:F.serverTimestamp()});s=await F.getDoc(D('users',u.uid))}
+ const d=s.data();
+ if(isAdmin||d.status==='approved')return startApp(u,d);
+ if(d.status==='blocked')return waitScreen('<b>Compte bloqué</b><div>L\'accès à ce compte a été suspendu par l\'administrateur.</div>');
+ waitScreen('<b>Compte créé</b><div>Votre compte est <b>en attente d\'approbation</b> par l\'administrateur. Revenez plus tard et touchez « Actualiser ».</div>');
+}
+A.onAuthStateChanged(auth,u=>{cur=u;if(!u){isAdmin=false;authScreen('login');return}enter(u).catch(fail)});
+
+/* ---------- application ---------- */
+const mkey=m=>m.trim().replace(/[\/.]/g,'-');
+const draftKey=()=>'releve_brouillon_'+cur.uid;
+const saveDraft=()=>{try{localStorage.setItem(draftKey(),JSON.stringify(state()))}catch(e){}};
+const menu=()=>{const l=$('list');l.length=0;l.add(new Option('Mois enregistrés…',''));Object.keys(mem.months).forEach(m=>l.add(new Option(m,m)))};
+async function cloudSave(m,s){await F.setDoc(D('releves',cur.uid,'mois',mkey(m)),{mois:m,state:s,updatedAt:F.serverTimestamp()})}
+async function denied(e){console.error(e);if(e&&e.code==='permission-denied'){await say('Accès refusé. Votre compte a peut-être été bloqué.');enter(cur).catch(fail)}else say('Opération impossible : vérifiez votre connexion Internet.')}
+
+async function startApp(u,d){
+ gate.hidden=true;$('admin').hidden=true;$('app').hidden=false;
+ $('who').textContent=(d.nom||u.email)+(d.ecole?' — '+d.ecole:'');
+ $('toadmin').hidden=!isAdmin;
+ mem={months:{}};
+ try{(await F.getDocs(F.collection(db,'releves',u.uid,'mois'))).docs.forEach(x=>{const v=x.data();mem.months[v.mois||x.id]=v.state})}catch(e){console.error(e)}
+ menu();
+ let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
+ load(dr||{ecole:d.ecole||''});
+ if(!$('ecole').value)$('ecole').value=d.ecole||'';
+}
+document.addEventListener('input',e=>{if(e.target.closest('#app')&&e.target.id!=='imp'&&e.target.id!=='list'){
+ if(e.target.id==='all')C.forEach(c=>{if($(c+'_ig').value||$(c+'_if').value)$(c+'_j').value=$('all').value});
+ refresh();saveDraft()}});
+$('save').onclick=async()=>{const m=$('mois').value.trim();if(!m)return say('Indiquez le mois.');
+ if(mem.months[m]&&!await sure('Remplacer le relevé « '+m+' » ?'))return;
+ try{await cloudSave(m,state());mem.months[m]=state();menu();say('Relevé enregistré en ligne.')}catch(e){denied(e)}};
+$('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='';
+ if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
+$('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
+ C.forEach(c=>['j','ag','af'].forEach(k=>$(c+'_'+k).value=''));$('mois').value='';$('date').value='';$('all').value='';refresh();saveDraft()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state()})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
+$('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ f.text().then(async x=>{const d=JSON.parse(x);if(!d.months||!d.draft)throw 0;
+  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}}catch(er){return denied(er)}
+  menu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
+$('out').onclick=logout;$('out2').onclick=logout;
+
+/* ---------- administration ---------- */
+let users=[];
+const ST={pending:'En attente',approved:'Approuvé',blocked:'Bloqué'};
+async function openAdmin(){$('app').hidden=true;$('admin').hidden=false;$('a_list').textContent='Chargement…';
+ try{users=(await F.getDocs(F.collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}));renderAdmin()}catch(e){$('a_list').textContent='Chargement impossible : '+(e.code||e.message)}}
+function renderAdmin(){
+ const q=$('a_q').value.trim().toLowerCase(),f=$('a_f').value,n=s=>users.filter(u=>u.status===s).length;
+ $('a_count').textContent=`${users.length} utilisateurs — ${n('pending')} en attente, ${n('approved')} approuvés, ${n('blocked')} bloqués`;
+ const rank={pending:0,approved:1,blocked:2};
+ const L=users.filter(u=>(!f||u.status===f)&&(!q||[u.nom,u.ecole,u.email].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>(rank[a.status]-rank[b.status])||String(a.nom).localeCompare(String(b.nom)));
+ const dt=u=>{try{return u.createdAt.toDate().toLocaleDateString('fr')}catch(e){return ''}};
+ $('a_list').innerHTML=L.length?`<table><thead><tr><th>Nom</th><th>École</th><th>E-mail</th><th>Inscrit le</th><th>Statut</th><th>Action</th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.nom)}</td><td>${esc(u.ecole)}</td><td>${esc(u.email)}</td><td>${dt(u)}</td><td class="st-${esc(u.status)}">${ST[u.status]||esc(u.status)}</td><td class="b">${u.status!=='approved'?`<button data-id="${esc(u.id)}" data-s="approved">${u.status==='blocked'?'Débloquer':'Approuver'}</button> `:''}${u.status!=='blocked'?`<button class="red" data-id="${esc(u.id)}" data-s="blocked">Bloquer</button>`:''}</td></tr>`).join('')}</tbody></table>`:'Aucun utilisateur.';
+}
+$('toadmin').onclick=openAdmin;$('refr').onclick=openAdmin;
+$('back').onclick=()=>{$('admin').hidden=true;$('app').hidden=false};
+$('a_q').oninput=renderAdmin;$('a_f').onchange=renderAdmin;
+$('a_list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;
+ const u=users.find(x=>x.id===b.dataset.id);if(!u)return;
+ if(b.dataset.s==='blocked'&&!await sure('Bloquer '+(u.nom||u.email)+' ?'))return;
+ b.disabled=true;
+ try{await F.updateDoc(D('users',u.id),{status:b.dataset.s});u.status=b.dataset.s;renderAdmin()}catch(er){console.error(er);b.disabled=false;say('Modification impossible : '+(er.code||er.message))}};
+</script>
+</body>
+</html>
