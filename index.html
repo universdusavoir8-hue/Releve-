@@ -28,6 +28,8 @@ button.red{background:#b00020;border-color:#b00020}
 .card{max-width:380px;margin:30px auto;padding:20px;border:1px solid #c8d0dc;border-radius:10px;display:flex;flex-direction:column;gap:10px;font-size:15px}
 .card input{padding:10px;font-size:16px}
 .card a{color:#1d4e89;font-size:14px}
+.pw{position:relative;display:flex}.pw input{flex:1;min-width:0;padding-right:48px}
+.pw button.eye{position:absolute;right:2px;top:50%;transform:translateY(-50%);background:none;border:0;color:#1d4e89;padding:8px 10px;font-size:20px;line-height:1}
 .err{color:#b00020;font-size:13px;min-height:16px}
 .ok{color:#146c2e}
 #who{margin-left:auto;font-size:12px;color:#444}
@@ -78,7 +80,7 @@ button.red{background:#b00020;border-color:#b00020}
 <div id="admin" class="noprint" hidden>
 <div class="bar"><button id="back" class="sec">← Retour au relevé</button><button id="refr" class="sec">Actualiser</button><b id="a_count"></b>
 <button id="out2" class="sec" style="margin-left:auto">Déconnexion</button></div>
-<div class="bar"><input id="a_q" placeholder="Rechercher (nom, école, e-mail)" style="padding:8px;flex:1;min-width:200px">
+<div class="bar"><input id="a_q" placeholder="Rechercher (nom, école, numéro)" style="padding:8px;flex:1;min-width:200px">
 <select id="a_f"><option value="">Tous</option><option value="pending">En attente</option><option value="approved">Approuvés</option><option value="blocked">Bloqués</option></select></div>
 <div class="wrap"><div id="a_list"></div></div>
 </div>
@@ -181,38 +183,58 @@ const [{initializeApp},A,F]=fb;
 const fapp=initializeApp(CFG),auth=A.getAuth(fapp),db=F.getFirestore(fapp);
 const D=(...p)=>F.doc(db,...p);
 
-const MSG={'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/email-already-in-use':'Cet e-mail est déjà utilisé.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/invalid-email':'Adresse e-mail non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre mot de passe.'};
+const PAY_NUM='97 19 61 43',DOM='@releve.app';
+/* Numéro WhatsApp -> chiffres (8 chiffres = Niger, on ajoute 227) */
+/* Firebase exige 6 caractères minimum : on complète en interne les mots de passe courts (4 ou 5) */
+const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
+const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
+const isInternal=m=>String(m||'').endsWith(DOM);
+const MSG={'auth/invalid-credential':'Numéro ou mot de passe incorrect.','auth/wrong-password':'Numéro ou mot de passe incorrect.','auth/user-not-found':'Numéro ou mot de passe incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Mot de passe trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre mot de passe.'};
 let profile={},cur=null,isAdmin=false,mem={months:{}};
 
-function authScreen(mode){
+function authScreen(mode,legacy){
  const reg=mode==='register';
- showGate(`${reg?'<input id="g_nom" placeholder="Nom et prénom"><input id="g_ecole" placeholder="École"><input id="g_tel" type="tel" inputmode="tel" placeholder="Téléphone WhatsApp (ex : 97 00 00 00)">':''}
- <input id="g_mail" type="email" placeholder="Adresse e-mail" autocomplete="username">
- <input id="g_pw" type="password" placeholder="Mot de passe${reg?' (6 caractères minimum)':''}" autocomplete="${reg?'new-password':'current-password'}">
+ showGate(`${reg?'<input id="g_nom" placeholder="Nom et prénom"><input id="g_ecole" placeholder="École">':''}
+ ${legacy?'<input id="g_mail" type="email" placeholder="Adresse e-mail (ancien compte)" autocomplete="username">':'<input id="g_mail" type="tel" inputmode="tel" placeholder="Numéro WhatsApp (ex : 97 00 00 00)" autocomplete="username">'}
+ <div class="pw"><input id="g_pw" type="password" placeholder="Mot de passe${reg?' (4 caractères minimum)':''}" autocomplete="${reg?'new-password':'current-password'}"><button type="button" class="eye" id="g_eye" aria-label="Afficher le mot de passe">👁</button></div>
  <div id="g_err" class="err"></div>
  <button type="button" id="g_go">${reg?'Créer mon compte':'Se connecter'}</button>
- <a href="#" id="g_sw">${reg?'J\'ai déjà un compte':'Créer un compte'}</a>${reg?'':'<a href="#" id="g_reset">Mot de passe oublié ?</a>'}`);
+ <a href="#" id="g_sw">${reg?'J\'ai déjà un compte':'Créer un compte'}</a>${reg?'':(legacy?'<a href="#" id="g_leg">← Connexion avec mon numéro</a>':'<a href="#" id="g_leg">Ancien compte (e-mail)</a>')+'<a href="#" id="g_reset">Mot de passe oublié ?</a>'}`);
  const err=(t,ok)=>{$('g_err').textContent=t;$('g_err').className='err'+(ok?' ok':'')};
+ $('g_eye').onclick=()=>{const i=$('g_pw'),v=i.type==='password';i.type=v?'text':'password';$('g_eye').textContent=v?'🙈':'👁';$('g_eye').setAttribute('aria-label',v?'Masquer le mot de passe':'Afficher le mot de passe')};
  $('g_sw').onclick=e=>{e.preventDefault();authScreen(reg?'login':'register')};
- if(!reg)$('g_reset').onclick=async e=>{e.preventDefault();const m=$('g_mail').value.trim();if(!m)return err('Entrez d\'abord votre e-mail.');
-  try{await A.sendPasswordResetEmail(auth,m);err('E-mail de réinitialisation envoyé (vérifiez aussi les courriers indésirables).',1)}catch(x){err(MSG[x.code]||'Erreur : '+x.code)}};
- const go=async()=>{const m=$('g_mail').value.trim(),p=$('g_pw').value;err('');
-  if(!m||!p)return err('Entrez votre e-mail et votre mot de passe.');
-  if(reg){const nom=$('g_nom').value.trim(),ecole=$('g_ecole').value.trim(),tel=$('g_tel').value.replace(/[^0-9]/g,'');if(!nom||!ecole)return err('Entrez votre nom et votre école.');if(tel.length<8)return err('Entrez votre numéro WhatsApp.');profile={nom,ecole,tel}}
+ if(!reg)$('g_leg').onclick=e=>{e.preventDefault();authScreen('login',!legacy)};
+ if(!reg)$('g_reset').onclick=async e=>{e.preventDefault();
+  if(legacy){const m=$('g_mail').value.trim();if(!m)return err('Entrez d\'abord votre e-mail.');
+   try{await A.sendPasswordResetEmail(auth,m);err('E-mail de réinitialisation envoyé (vérifiez aussi les courriers indésirables).',1)}catch(x){err(MSG[x.code]||'Erreur : '+x.code)}}
+  else err('Pour changer votre mot de passe, écrivez à l\'administrateur sur WhatsApp au '+PAY_NUM+'.',1)};
+ const go=async()=>{const raw=$('g_mail').value.trim(),p=$('g_pw').value;err('');
+  const tel=normTel(raw),m=raw.includes('@')?raw:tel+DOM;
+  if(p&&p.length<4)return err('Mot de passe trop court (4 caractères minimum).');
+  if(!raw||!p)return err(legacy?'Entrez votre e-mail et votre mot de passe.':'Entrez votre numéro WhatsApp et votre mot de passe.');
+  if(!raw.includes('@')&&tel.length<8)return err('Numéro WhatsApp non valide.');
+  if(reg){const nom=$('g_nom').value.trim(),ecole=$('g_ecole').value.trim();if(!nom||!ecole)return err('Entrez votre nom et votre école.');profile={nom,ecole,tel}}
   $('g_go').disabled=true;
-  try{await(reg?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword)(auth,m,p)}
+  try{await(reg?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword)(auth,m,fbPw(p))}
   catch(x){err(MSG[x.code]||'Erreur : '+(x.code||x.message));const b=$('g_go');if(b)b.disabled=false}};
  $('g_go').onclick=go;
  gate.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
 }
 const logout=()=>A.signOut(auth);
 function waitScreen(html){showGate(html+'<button type="button" id="g_rf">Actualiser</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_rf').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
-function fail(e){console.error(e);showGate('<b>Impossible de lire votre compte.</b><div>Vérifiez votre connexion Internet.</div><button type="button" id="g_rt">Réessayer</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_rt').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
+function fail(e){console.error(e);const c=(e&&e.code)||'';
+ const why=c==='permission-denied'?'La base de données a refusé l\'accès (règles de sécurité). Prévenez l\'administrateur.':(c==='unavailable'||c==='auth/network-request-failed'||!c)?'Vérifiez votre connexion Internet.':'Erreur : '+esc(c);
+ showGate('<b>Impossible de lire votre compte.</b><div>'+why+'</div><button type="button" id="g_rt">Réessayer</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_rt').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
 
 async function enter(u){
  isAdmin=(await F.getDoc(D('admins',u.uid))).exists();
  let s=await F.getDoc(D('users',u.uid));
- if(!s.exists()){await F.setDoc(D('users',u.uid),{email:u.email,nom:profile.nom||'',ecole:profile.ecole||'',tel:profile.tel||'',status:'pending',createdAt:F.serverTimestamp()});s=await F.getDoc(D('users',u.uid))}
+ if(!s.exists()){
+  const base={email:u.email,nom:profile.nom||'',ecole:profile.ecole||'',status:'pending',createdAt:F.serverTimestamp()};
+  const tel=profile.tel||(isInternal(u.email)?u.email.replace(DOM,''):'');
+  try{await F.setDoc(D('users',u.uid),{...base,tel})}
+  catch(x){if(x&&x.code==='permission-denied')await F.setDoc(D('users',u.uid),base);else throw x} /* anciennes règles sans le champ tel */
+  s=await F.getDoc(D('users',u.uid))}
  const d=s.data();
  if(isAdmin||d.status==='approved')return startApp(u,d);
  if(d.status==='blocked')return waitScreen('<b>Compte bloqué</b><div>L\'accès à ce compte a été suspendu par l\'administrateur.</div>');
@@ -230,7 +252,7 @@ async function denied(e){console.error(e);if(e&&e.code==='permission-denied'){aw
 
 async function startApp(u,d){
  gate.hidden=true;$('admin').hidden=true;$('app').hidden=false;
- $('who').textContent=(d.nom||u.email)+(d.ecole?' — '+d.ecole:'');
+ $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'');
  $('toadmin').hidden=!isAdmin;
  mem={months:{}};
  try{(await F.getDocs(F.collection(db,'releves',u.uid,'mois'))).docs.forEach(x=>{const v=x.data();mem.months[v.mois||x.id]=v.state})}catch(e){console.error(e)}
@@ -265,16 +287,15 @@ function renderAdmin(){
  const q=$('a_q').value.trim().toLowerCase(),f=$('a_f').value,n=s=>users.filter(u=>u.status===s).length;
  $('a_count').textContent=`${users.length} utilisateurs — ${n('pending')} en attente, ${n('approved')} approuvés, ${n('blocked')} bloqués`;
  const rank={pending:0,approved:1,blocked:2};
- const L=users.filter(u=>(!f||u.status===f)&&(!q||[u.nom,u.ecole,u.email].join(' ').toLowerCase().includes(q)))
+ const L=users.filter(u=>(!f||u.status===f)&&(!q||[u.nom,u.ecole,telOf(u)].join(' ').toLowerCase().includes(q)))
   .sort((a,b)=>(rank[a.status]-rank[b.status])||String(a.nom).localeCompare(String(b.nom)));
  const dt=u=>{try{return u.createdAt.toDate().toLocaleDateString('fr')}catch(e){return ''}};
- $('a_list').innerHTML=L.length?`<table><thead><tr><th>Nom</th><th>École</th><th>E-mail</th><th>Téléphone</th><th>Inscrit le</th><th>Statut</th><th>Action</th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.nom)}</td><td>${esc(u.ecole)}</td><td>${esc(u.email)}</td><td>${esc(u.tel||'')}</td><td>${dt(u)}</td><td class="st-${esc(u.status)}">${ST[u.status]||esc(u.status)}</td><td class="b">${u.status!=='approved'?`<button data-id="${esc(u.id)}" data-s="approved">${u.status==='blocked'?'Débloquer':'Approuver'}</button> `:''}${u.status==='pending'?`<button class="wa" data-id="${esc(u.id)}" data-s="wa">WhatsApp</button> `:''}${u.status!=='blocked'?`<button class="red" data-id="${esc(u.id)}" data-s="blocked">Bloquer</button>`:''}</td></tr>`).join('')}</tbody></table>`:'Aucun utilisateur.';
+ $('a_list').innerHTML=L.length?`<table><thead><tr><th>Nom</th><th>École</th><th>WhatsApp</th><th>Inscrit le</th><th>Statut</th><th>Action</th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.nom)}</td><td>${esc(u.ecole)}</td><td>${esc(telOf(u))}</td><td>${dt(u)}</td><td class="st-${esc(u.status)}">${ST[u.status]||esc(u.status)}</td><td class="b">${u.status!=='approved'?`<button data-id="${esc(u.id)}" data-s="approved">${u.status==='blocked'?'Débloquer':'Approuver'}</button> `:''}${u.status==='pending'?`<button class="wa" data-id="${esc(u.id)}" data-s="wa">WhatsApp</button> `:''}${u.status!=='blocked'?`<button class="red" data-id="${esc(u.id)}" data-s="blocked">Bloquer</button>`:''}</td></tr>`).join('')}</tbody></table>`:'Aucun utilisateur.';
 }
-const PAY_NUM='97 19 61 43';
+const telOf=u=>u.tel||(isInternal(u.email)?String(u.email).replace(DOM,''):(u.email||''));
 function waRappel(u){
- const t=`Bonjour ${u.nom||''} 👋\n\nMerci d'avoir créé votre compte sur le logiciel de relevé. Pour que votre compte soit approuvé par l'administrateur, il faut régler l'abonnement annuel de *1000 F* (valable pour toute l'année).\n\n💳 Paiement au : *${PAY_NUM}*\nPar : Nita, Amana, Airtel Money ou Wave\n\nAprès le paiement, envoyez-moi ici sur WhatsApp :\n• votre nom\n• votre école\n• l'e-mail utilisé pour l'inscription\n• la preuve de paiement (capture ou SMS)\n\nVotre compte sera approuvé dès réception. Merci !\n\nOumarou Moussa`;
- let n=String(u.tel||'').replace(/[^0-9]/g,'');
- if(n&&n.length===8)n='227'+n;
+ const t=`Bonjour ${u.nom||''} 👋\n\nMerci d'avoir créé votre compte sur le logiciel de relevé. Pour que votre compte soit approuvé par l'administrateur, il faut régler l'abonnement annuel de *1000 F* (valable pour toute l'année).\n\n💳 Paiement au : *${PAY_NUM}*\nPar : Nita, Amana, Airtel Money ou Wave\n\nAprès le paiement, envoyez-moi ici sur WhatsApp :\n• votre nom\n• votre école\n• la preuve de paiement (capture ou SMS)\n\nVotre compte sera approuvé dès réception. Merci !\n\nOumarou Moussa`;
+ const n=normTel(telOf(u));
  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank');
 }
 $('toadmin').onclick=openAdmin;$('refr').onclick=openAdmin;
@@ -283,7 +304,7 @@ $('a_q').oninput=renderAdmin;$('a_f').onchange=renderAdmin;
 $('a_list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;
  const u=users.find(x=>x.id===b.dataset.id);if(!u)return;
  if(b.dataset.s==='wa'){waRappel(u);return}
- if(b.dataset.s==='blocked'&&!await sure('Bloquer '+(u.nom||u.email)+' ?'))return;
+ if(b.dataset.s==='blocked'&&!await sure('Bloquer '+(u.nom||telOf(u))+' ?'))return;
  b.disabled=true;
  try{await F.updateDoc(D('users',u.id),{status:b.dataset.s});u.status=b.dataset.s;renderAdmin()}catch(er){console.error(er);b.disabled=false;say('Modification impossible : '+(er.code||er.message))}};
 </script>
