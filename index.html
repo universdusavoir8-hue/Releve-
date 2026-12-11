@@ -34,6 +34,7 @@ button.red{background:#b00020;border-color:#b00020}
 #admin table{min-width:700px}
 #admin td,#admin th{padding:4px 6px;text-align:left;height:auto}
 #admin td.b{white-space:nowrap}
+#admin button.wa{background:#25d366;color:#fff;border-color:#25d366}
 .st-pending{color:#a15c00;font-weight:bold}.st-approved{color:#146c2e;font-weight:bold}.st-blocked{color:#b00020;font-weight:bold}
 #dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;align-items:flex-start;justify-content:center;padding:60px 16px}
 #dlg.on{display:flex}
@@ -185,7 +186,7 @@ let profile={},cur=null,isAdmin=false,mem={months:{}};
 
 function authScreen(mode){
  const reg=mode==='register';
- showGate(`${reg?'<input id="g_nom" placeholder="Nom et prénom"><input id="g_ecole" placeholder="École">':''}
+ showGate(`${reg?'<input id="g_nom" placeholder="Nom et prénom"><input id="g_ecole" placeholder="École"><input id="g_tel" type="tel" inputmode="tel" placeholder="Téléphone WhatsApp (ex : 97 00 00 00)">':''}
  <input id="g_mail" type="email" placeholder="Adresse e-mail" autocomplete="username">
  <input id="g_pw" type="password" placeholder="Mot de passe${reg?' (6 caractères minimum)':''}" autocomplete="${reg?'new-password':'current-password'}">
  <div id="g_err" class="err"></div>
@@ -197,7 +198,7 @@ function authScreen(mode){
   try{await A.sendPasswordResetEmail(auth,m);err('E-mail de réinitialisation envoyé (vérifiez aussi les courriers indésirables).',1)}catch(x){err(MSG[x.code]||'Erreur : '+x.code)}};
  const go=async()=>{const m=$('g_mail').value.trim(),p=$('g_pw').value;err('');
   if(!m||!p)return err('Entrez votre e-mail et votre mot de passe.');
-  if(reg){const nom=$('g_nom').value.trim(),ecole=$('g_ecole').value.trim();if(!nom||!ecole)return err('Entrez votre nom et votre école.');profile={nom,ecole}}
+  if(reg){const nom=$('g_nom').value.trim(),ecole=$('g_ecole').value.trim(),tel=$('g_tel').value.replace(/[^0-9]/g,'');if(!nom||!ecole)return err('Entrez votre nom et votre école.');if(tel.length<8)return err('Entrez votre numéro WhatsApp.');profile={nom,ecole,tel}}
   $('g_go').disabled=true;
   try{await(reg?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword)(auth,m,p)}
   catch(x){err(MSG[x.code]||'Erreur : '+(x.code||x.message));const b=$('g_go');if(b)b.disabled=false}};
@@ -211,7 +212,7 @@ function fail(e){console.error(e);showGate('<b>Impossible de lire votre compte.<
 async function enter(u){
  isAdmin=(await F.getDoc(D('admins',u.uid))).exists();
  let s=await F.getDoc(D('users',u.uid));
- if(!s.exists()){await F.setDoc(D('users',u.uid),{email:u.email,nom:profile.nom||'',ecole:profile.ecole||'',status:'pending',createdAt:F.serverTimestamp()});s=await F.getDoc(D('users',u.uid))}
+ if(!s.exists()){await F.setDoc(D('users',u.uid),{email:u.email,nom:profile.nom||'',ecole:profile.ecole||'',tel:profile.tel||'',status:'pending',createdAt:F.serverTimestamp()});s=await F.getDoc(D('users',u.uid))}
  const d=s.data();
  if(isAdmin||d.status==='approved')return startApp(u,d);
  if(d.status==='blocked')return waitScreen('<b>Compte bloqué</b><div>L\'accès à ce compte a été suspendu par l\'administrateur.</div>');
@@ -267,13 +268,21 @@ function renderAdmin(){
  const L=users.filter(u=>(!f||u.status===f)&&(!q||[u.nom,u.ecole,u.email].join(' ').toLowerCase().includes(q)))
   .sort((a,b)=>(rank[a.status]-rank[b.status])||String(a.nom).localeCompare(String(b.nom)));
  const dt=u=>{try{return u.createdAt.toDate().toLocaleDateString('fr')}catch(e){return ''}};
- $('a_list').innerHTML=L.length?`<table><thead><tr><th>Nom</th><th>École</th><th>E-mail</th><th>Inscrit le</th><th>Statut</th><th>Action</th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.nom)}</td><td>${esc(u.ecole)}</td><td>${esc(u.email)}</td><td>${dt(u)}</td><td class="st-${esc(u.status)}">${ST[u.status]||esc(u.status)}</td><td class="b">${u.status!=='approved'?`<button data-id="${esc(u.id)}" data-s="approved">${u.status==='blocked'?'Débloquer':'Approuver'}</button> `:''}${u.status!=='blocked'?`<button class="red" data-id="${esc(u.id)}" data-s="blocked">Bloquer</button>`:''}</td></tr>`).join('')}</tbody></table>`:'Aucun utilisateur.';
+ $('a_list').innerHTML=L.length?`<table><thead><tr><th>Nom</th><th>École</th><th>E-mail</th><th>Téléphone</th><th>Inscrit le</th><th>Statut</th><th>Action</th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.nom)}</td><td>${esc(u.ecole)}</td><td>${esc(u.email)}</td><td>${esc(u.tel||'')}</td><td>${dt(u)}</td><td class="st-${esc(u.status)}">${ST[u.status]||esc(u.status)}</td><td class="b">${u.status!=='approved'?`<button data-id="${esc(u.id)}" data-s="approved">${u.status==='blocked'?'Débloquer':'Approuver'}</button> `:''}${u.status==='pending'?`<button class="wa" data-id="${esc(u.id)}" data-s="wa">WhatsApp</button> `:''}${u.status!=='blocked'?`<button class="red" data-id="${esc(u.id)}" data-s="blocked">Bloquer</button>`:''}</td></tr>`).join('')}</tbody></table>`:'Aucun utilisateur.';
+}
+const PAY_NUM='97 19 61 43';
+function waRappel(u){
+ const t=`Bonjour ${u.nom||''} 👋\n\nMerci d'avoir créé votre compte sur le logiciel de relevé. Pour que votre compte soit approuvé par l'administrateur, il faut régler l'abonnement annuel de *1000 F* (valable pour toute l'année).\n\n💳 Paiement au : *${PAY_NUM}*\nPar : Nita, Amana, Airtel Money ou Wave\n\nAprès le paiement, envoyez-moi ici sur WhatsApp :\n• votre nom\n• votre école\n• l'e-mail utilisé pour l'inscription\n• la preuve de paiement (capture ou SMS)\n\nVotre compte sera approuvé dès réception. Merci !\n\nOumarou Moussa`;
+ let n=String(u.tel||'').replace(/[^0-9]/g,'');
+ if(n&&n.length===8)n='227'+n;
+ window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank');
 }
 $('toadmin').onclick=openAdmin;$('refr').onclick=openAdmin;
 $('back').onclick=()=>{$('admin').hidden=true;$('app').hidden=false};
 $('a_q').oninput=renderAdmin;$('a_f').onchange=renderAdmin;
 $('a_list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;
  const u=users.find(x=>x.id===b.dataset.id);if(!u)return;
+ if(b.dataset.s==='wa'){waRappel(u);return}
  if(b.dataset.s==='blocked'&&!await sure('Bloquer '+(u.nom||u.email)+' ?'))return;
  b.disabled=true;
  try{await F.updateDoc(D('users',u.id),{status:b.dataset.s});u.status=b.dataset.s;renderAdmin()}catch(er){console.error(er);b.disabled=false;say('Modification impossible : '+(er.code||er.message))}};
