@@ -238,7 +238,14 @@ async function enter(u){
  const d=s.data();
  if(isAdmin||d.status==='approved')return startApp(u,d);
  if(d.status==='blocked')return waitScreen('<b>Compte bloqué</b><div>L\'accès à ce compte a été suspendu par l\'administrateur.</div>');
- waitScreen('<b>Compte créé</b><div>Votre compte est <b>en attente d\'approbation</b> par l\'administrateur. Revenez plus tard et touchez « Actualiser ».</div>');
+ /* instructions de paiement affichées dès la création du compte */
+ const num=telOf({tel:d.tel,email:u.email});
+ waitScreen(`<b>Compte créé</b><div>Votre compte est <b>en attente d'approbation</b> par l'administrateur.</div>
+<div>Pour qu'il soit approuvé, réglez l'abonnement annuel de <b>1000 F</b> (valable pour toute l'année).</div>
+<div>💳 Paiement au : <b>${PAY_NUM}</b><br>Par : Nita, Amana, Airtel Money ou Wave</div>
+<div>Après le paiement, touchez le bouton vert et envoyez la preuve (capture ou SMS). Ensuite, revenez et touchez « Actualiser ».</div>
+<button type="button" id="g_wa" style="background:#25d366;border-color:#25d366">Envoyer ma preuve sur WhatsApp</button>`);
+ $('g_wa').onclick=()=>window.open('https://wa.me/'+normTel(PAY_NUM)+'?text='+encodeURIComponent(`Bonjour, j'ai créé un compte sur le logiciel de relevé avec le numéro ${num}. Voici la preuve de paiement de l'abonnement de 1000 F.`),'_blank');
 }
 A.onAuthStateChanged(auth,u=>{cur=u;if(!u){isAdmin=false;authScreen('login');return}enter(u).catch(fail)});
 
@@ -297,7 +304,7 @@ function renderAdmin(){
 }
 const telOf=u=>u.tel||(isInternal(u.email)?String(u.email).replace(DOM,''):(u.email||''));
 function waRappel(u){
- const t=`Bonjour ${u.nom||''} 👋\n\nMerci d'avoir créé votre compte sur le logiciel de relevé. Pour que votre compte soit approuvé par l'administrateur, il faut régler l'abonnement annuel de *1000 F* (valable pour toute l'année).\n\n💳 Paiement au : *${PAY_NUM}*\nPar : Nita, Amana, Airtel Money ou Wave\n\nAprès le paiement, envoyez-moi ici sur WhatsApp :\n• votre nom\n• votre école\n• la preuve de paiement (capture ou SMS)\n\nVotre compte sera approuvé dès réception. Merci !\n\nOumarou Moussa`;
+ const t=`Bonjour ${u.nom||''} 👋\n\nMerci d'avoir créé votre compte sur le logiciel de relevé. Pour que votre compte soit approuvé par l'administrateur, il faut régler l'abonnement annuel de *1000 F* (valable pour toute l'année).\n\n💳 Paiement au : *${PAY_NUM}*\nPar : Nita, Amana, Airtel Money ou Wave\n\nAprès le paiement, envoyez-moi ici sur WhatsApp :\n• le numéro utilisé pour votre compte\n• la preuve de paiement (capture ou SMS)\n\nVotre compte sera approuvé dès réception. Merci !\n\nOumarou Moussa`;
  const n=normTel(telOf(u));
  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank');
 }
