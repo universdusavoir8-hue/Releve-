@@ -37,6 +37,7 @@ button.red{background:#b00020;border-color:#b00020}
 #admin td,#admin th{padding:4px 6px;text-align:left;height:auto}
 #admin td.b{white-space:nowrap}
 #admin button.wa{background:#25d366;color:#fff;border-color:#25d366}
+#admin button.al{background:#a15c00;border-color:#a15c00}
 .st-pending{color:#a15c00;font-weight:bold}.st-approved{color:#146c2e;font-weight:bold}.st-blocked{color:#b00020;font-weight:bold}
 #dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;align-items:flex-start;justify-content:center;padding:60px 16px}
 #dlg.on{display:flex}
@@ -81,7 +82,7 @@ button.red{background:#b00020;border-color:#b00020}
 <div class="bar"><button id="back" class="sec">← Retour au relevé</button><button id="refr" class="sec">Actualiser</button><b id="a_count"></b>
 <button id="out2" class="sec" style="margin-left:auto">Déconnexion</button></div>
 <div class="bar"><input id="a_q" placeholder="Rechercher (nom, école, numéro)" style="padding:8px;flex:1;min-width:200px">
-<select id="a_f"><option value="">Tous</option><option value="pending">En attente</option><option value="approved">Approuvés</option><option value="blocked">Bloqués</option></select>
+<select id="a_f"><option value="">Tous</option><option value="pending">En attente</option><option value="approved">Approuvés</option><option value="blocked">Bloqués</option><option value="deleted">Supprimés</option></select>
 <select id="a_s" aria-label="Trier la liste"><option value="statut">Trier par statut</option><option value="first">Ordre d'arrivée (premiers d'abord)</option><option value="last">Ordre d'arrivée (derniers d'abord)</option></select></div>
 <div class="wrap"><div id="a_list"></div></div>
 </div>
@@ -238,10 +239,12 @@ async function enter(u){
  const d=s.data();
  if(isAdmin||d.status==='approved')return startApp(u,d);
  if(d.status==='blocked')return waitScreen('<b>Compte bloqué</b><div>L\'accès à ce compte a été suspendu par l\'administrateur.</div>');
+ if(d.status==='deleted')return waitScreen('<b>Compte supprimé</b><div>Ce compte a été supprimé par l\'administrateur (abonnement non payé). Pour le réactiver, écrivez à l\'administrateur sur WhatsApp au <b>'+PAY_NUM+'</b>.</div>');
  /* instructions de paiement affichées dès la création du compte */
  const num=telOf({tel:d.tel,email:u.email});
  waitScreen(`<b>Compte créé</b><div>Votre compte est <b>en attente d'approbation</b> par l'administrateur.</div>
 <div>Pour qu'il soit approuvé, réglez l'abonnement annuel de <b>1000 F</b> (valable pour toute l'année).</div>
+<div style="color:#b00020"><b>⚠ Attention :</b> un compte dont l'abonnement n'est pas payé peut être supprimé.</div>
 <div>💳 Paiement au : <b>${PAY_NUM}</b><br>Par : Nita, Amana, Airtel Money ou Wave</div>
 <div>Après le paiement, touchez le bouton vert et envoyez la preuve (capture ou SMS). Ensuite, revenez et touchez « Actualiser ».</div>
 <button type="button" id="g_wa" style="background:#25d366;border-color:#25d366">Envoyer ma preuve sur WhatsApp</button>`);
@@ -287,22 +290,36 @@ $('out').onclick=logout;$('out2').onclick=logout;
 
 /* ---------- administration ---------- */
 let users=[];
-const ST={pending:'En attente',approved:'Approuvé',blocked:'Bloqué'};
+const ST={pending:'En attente',approved:'Approuvé',blocked:'Bloqué',deleted:'Supprimé'};
 async function openAdmin(){$('app').hidden=true;$('admin').hidden=false;$('a_list').textContent='Chargement…';
  try{users=(await F.getDocs(F.collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}));renderAdmin()}catch(e){$('a_list').textContent='Chargement impossible : '+(e.code||e.message)}}
+function actions(u){
+ const b=(s,t,c='')=>`<button class="${c}" data-id="${esc(u.id)}" data-s="${s}">${t}</button> `;
+ if(u.status==='deleted')return b('pending','Restaurer');
+ let h='';
+ if(u.status!=='approved')h+=b('approved',u.status==='blocked'?'Débloquer':'Approuver');
+ if(u.status==='pending')h+=b('wa','WhatsApp','wa')+b('alert','Alerter','al');
+ if(u.status!=='blocked')h+=b('blocked','Bloquer','red');
+ if(u.status!=='approved')h+=b('deleted','Supprimer','red');
+ return h;
+}
 function renderAdmin(){
  const q=$('a_q').value.trim().toLowerCase(),f=$('a_f').value,o=$('a_s').value,n=s=>users.filter(u=>u.status===s).length;
- $('a_count').textContent=`${users.length} utilisateurs — ${n('pending')} en attente, ${n('approved')} approuvés, ${n('blocked')} bloqués`;
- const rank={pending:0,approved:1,blocked:2};
+ $('a_count').textContent=`${users.length-n('deleted')} utilisateurs — ${n('pending')} en attente, ${n('approved')} approuvés, ${n('blocked')} bloqués, ${n('deleted')} supprimés`;
+ const rank={pending:0,approved:1,blocked:2,deleted:3};
  /* rang d'arrivée : calculé sur tous les comptes, inchangé par la recherche ou le filtre */
  const at=u=>u.createdAt&&u.createdAt.toMillis?u.createdAt.toMillis():Number.MAX_SAFE_INTEGER;
  const num=new Map([...users].sort((a,b)=>at(a)-at(b)).map((u,i)=>[u.id,i+1]));
- const L=users.filter(u=>(!f||u.status===f)&&(!q||[u.nom,u.ecole,telOf(u)].join(' ').toLowerCase().includes(q)))
+ const L=users.filter(u=>(f?u.status===f:u.status!=='deleted')&&(!q||[u.nom,u.ecole,telOf(u)].join(' ').toLowerCase().includes(q)))
   .sort((a,b)=>o==='first'?num.get(a.id)-num.get(b.id):o==='last'?num.get(b.id)-num.get(a.id):(rank[a.status]-rank[b.status])||num.get(a.id)-num.get(b.id));
  const dt=u=>{try{return u.createdAt.toDate().toLocaleDateString('fr')}catch(e){return ''}};
- $('a_list').innerHTML=L.length?`<table><thead><tr><th>N°</th><th>Nom</th><th>École</th><th>WhatsApp</th><th>Inscrit le</th><th>Statut</th><th>Action</th></tr></thead><tbody>${L.map(u=>`<tr><td>${num.get(u.id)}</td><td>${esc(u.nom)}</td><td>${esc(u.ecole)}</td><td>${esc(telOf(u))}</td><td>${dt(u)}</td><td class="st-${esc(u.status)}">${ST[u.status]||esc(u.status)}</td><td class="b">${u.status!=='approved'?`<button data-id="${esc(u.id)}" data-s="approved">${u.status==='blocked'?'Débloquer':'Approuver'}</button> `:''}${u.status==='pending'?`<button class="wa" data-id="${esc(u.id)}" data-s="wa">WhatsApp</button> `:''}${u.status!=='blocked'?`<button class="red" data-id="${esc(u.id)}" data-s="blocked">Bloquer</button>`:''}</td></tr>`).join('')}</tbody></table>`:'Aucun utilisateur.';
+ $('a_list').innerHTML=L.length?`<table><thead><tr><th>N°</th><th>Nom</th><th>École</th><th>WhatsApp</th><th>Inscrit le</th><th>Statut</th><th>Action</th></tr></thead><tbody>${L.map(u=>`<tr><td>${num.get(u.id)}</td><td>${esc(u.nom)}</td><td>${esc(u.ecole)}</td><td>${esc(telOf(u))}</td><td>${dt(u)}</td><td class="st-${esc(u.status)}">${ST[u.status]||esc(u.status)}</td><td class="b">${actions(u)}</td></tr>`).join('')}</tbody></table>`:'Aucun utilisateur.';
 }
 const telOf=u=>u.tel||(isInternal(u.email)?String(u.email).replace(DOM,''):(u.email||''));
+function waAlerte(u){
+ const t=`⚠ *Alerte* — Bonjour ${u.nom||''}\n\nVotre compte (${telOf(u)}) sur le logiciel de relevé n'est pas encore payé. Sans le paiement de l'abonnement de *1000 F*, votre compte *sera supprimé*.\n\n💳 Paiement au : *${PAY_NUM}*\nPar : Nita, Amana, Airtel Money ou Wave\n\nEnvoyez ensuite la preuve de paiement ici. Merci !\n\nOumarou Moussa`;
+ window.open('https://wa.me/'+normTel(telOf(u))+'?text='+encodeURIComponent(t),'_blank');
+}
 function waRappel(u){
  const t=`Bonjour ${u.nom||''} 👋\n\nMerci d'avoir créé votre compte sur le logiciel de relevé. Pour que votre compte soit approuvé par l'administrateur, il faut régler l'abonnement annuel de *1000 F* (valable pour toute l'année).\n\n💳 Paiement au : *${PAY_NUM}*\nPar : Nita, Amana, Airtel Money ou Wave\n\nAprès le paiement, envoyez-moi ici sur WhatsApp :\n• le numéro utilisé pour votre compte\n• la preuve de paiement (capture ou SMS)\n\nVotre compte sera approuvé dès réception. Merci !\n\nOumarou Moussa`;
  const n=normTel(telOf(u));
@@ -314,6 +331,8 @@ $('a_q').oninput=renderAdmin;$('a_f').onchange=renderAdmin;$('a_s').onchange=ren
 $('a_list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;
  const u=users.find(x=>x.id===b.dataset.id);if(!u)return;
  if(b.dataset.s==='wa'){waRappel(u);return}
+ if(b.dataset.s==='alert'){waAlerte(u);return}
+ if(b.dataset.s==='deleted'&&!await sure('Supprimer le compte '+(u.nom||telOf(u))+' ? Il ne pourra plus utiliser le logiciel. Vous pourrez le restaurer avec le filtre « Supprimés ».'))return;
  if(b.dataset.s==='blocked'&&!await sure('Bloquer '+(u.nom||telOf(u))+' ?'))return;
  b.disabled=true;
  try{await F.updateDoc(D('users',u.id),{status:b.dataset.s});u.status=b.dataset.s;renderAdmin()}catch(er){console.error(er);b.disabled=false;say('Modification impossible : '+(er.code||er.message))}};
