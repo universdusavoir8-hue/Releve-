@@ -42,7 +42,10 @@ button.red{background:#b00020;border-color:#b00020}
 #dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;align-items:flex-start;justify-content:center;padding:60px 16px}
 #dlg.on{display:flex}
 #dbox{background:#fff;padding:16px;border-radius:8px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
-@media print{@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
+#ts table{min-width:1100px}
+#ts td input{width:58px}#ts td input.cl{width:64px}#ts td input.mini{width:30px}
+#ts .head label{font-size:12px}
+@media print{#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -50,6 +53,7 @@ button.red{background:#b00020;border-color:#b00020}
 
 <div id="app" hidden>
 <div class="bar noprint">
+<button id="tots" class="sec">📘 Fiche temps scolaire</button>
 <button id="save">Enregistrer le mois</button>
 <select id="list"></select>
 <button id="new" class="sec">Nouveau mois</button>
@@ -76,6 +80,31 @@ button.red{background:#b00020;border-color:#b00020}
 <tr id="sub"></tr></thead><tbody id="body"></tbody><tfoot><tr id="tot"></tr></tfoot></table></div>
 <p id="msg" class="noprint"></p>
 <div class="sign"><div>Fait à <input id="lieu">, le <input id="date" type="date"></div><b>Le Directeur</b><div style="height:60px"></div></div>
+</div>
+
+<div id="ts" hidden>
+<div class="bar noprint"><button id="t_back" class="sec">← Relevé des présences</button><button id="t_save">Enregistrer la fiche</button><select id="t_list"></select><button id="t_new" class="sec">Nouvelle fiche</button><button id="t_pdf">Télécharger le PDF</button><button id="t_print" class="sec">Imprimer</button></div>
+<div class="noprint bar"><label>Temps dû (minutes) pour toutes les classes <input id="t_all" type="number" min="0" style="width:80px"></label></div>
+<h2>Fiche de synthèse mensuelle du suivi du temps scolaire par école</h2>
+<div class="head">
+<label>École de <input id="t_ecole"></label>
+<label>Région / DREN <input id="t_dren"></label>
+<label>Département / DDEN <input id="t_dden"></label>
+<label>Commune / IEPP / IEFA <input id="t_iepp"></label>
+<label>Secteur pédagogique <input id="t_sp"></label>
+<label>Année scolaire <input id="t_annee"></label>
+<label>Mois de <input id="t_mois" placeholder="Novembre 2026"></label>
+</div>
+<p style="font-size:12px">H/F : Homme ou Femme. T/S : Titulaire ou Suppléant. C/F : Contractuel ou Fonctionnaire. DE : directeur chargé de cours.</p>
+<div class="wrap"><table><thead><tr><th rowspan="2">N°</th><th rowspan="2">Classe</th><th rowspan="2">H/F</th><th rowspan="2">T/S</th><th rowspan="2">C/F</th><th rowspan="2">DE</th><th colspan="3">Temps scolaire (minutes)</th><th colspan="5">Temps perdu selon les causes (minutes)</th></tr>
+<tr><th>dû</th><th>effectué</th><th>perdu</th><th>Environne&shy;ment / Infrastructures</th><th>Raisons sociales</th><th>Raisons administratives et professionnelles</th><th>Perception salaires / pécules</th><th>Autres</th></tr></thead><tbody id="t_body"></tbody><tfoot><tr id="t_tot"></tr></tfoot></table></div>
+<p id="t_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
+<div class="head">
+<label>Date <input id="t_date" type="date"></label>
+<label>Directeur d'école <input id="t_dir"></label>
+<label>Représentant du CGDES <input id="t_cgdes"></label>
+</div>
+<div style="height:60px"></div>
 </div>
 
 <div id="admin" class="noprint" hidden>
@@ -160,6 +189,9 @@ function makePdf(){
  const yb=y0+h1+h2+rows.length*hr+26,d=v('date').split('-').reverse().join('/');
  text(`Fait à ${v('lieu')}, le ${d||'____ / ____ / ________'}`,(W-tw('Fait à '+v('lieu')+', le '+(d||'__________'),10))/2,yb,10);
  text('Le Directeur',(W-tw('Le Directeur',11)*1.05)/2,yb+20,11,1);
+ return pdfBlob(c,W,H);
+}
+function pdfBlob(c,W,H){
  const o=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>',`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Contents 6 0 R/Resources<</Font<</F1 4 0 R/F2 5 0 R>>>>>>`,
   '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>',`<</Length ${c.length}>>\nstream\n${c}endstream`];
  let out='%PDF-1.4\n';const off=[];o.forEach((b,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${b}\nendobj\n`});
@@ -170,9 +202,80 @@ $('dlpdf').onclick=()=>{const a=document.createElement('a');a.href=URL.createObj
  a.download='Releve '+($('mois').value.replace(/[^\w\- ]/g,'').trim()||'mensuel')+'.pdf';document.body.appendChild(a);a.click();a.remove()};
 $('print').onclick=()=>window.print();
 
+/* ---------- fiche de synthèse mensuelle du temps scolaire ---------- */
+const TN=15,TI=['cl','hf','tsu','fc','de'],TV=['du','ef','c1','c2','c3','c4','c5'];
+const TH=['ecole','dren','dden','iepp','sp','annee','mois','date','dir','cgdes'];
+const TC=['Causes environnementales /\nInfrastructures','Raisons\nsociales','Raisons administratives\net professionnelles','Perception\nsalaires/pécules','Autres'];
+const tsIds=[...TH.map(k=>'t_'+k),...Array.from({length:TN},(_,n)=>[...TI,...TV].map(k=>`t${n}_${k}`)).flat()];
+$('t_body').innerHTML=Array.from({length:TN},(_,n)=>`<tr><th>${n+1}</th>${TI.map(k=>`<td><input class="${k==='cl'?'cl':'mini'}" id="t${n}_${k}" aria-label="${k} ligne ${n+1}"></td>`).join('')}${['du','ef'].map(k=>`<td><input type="number" min="0" inputmode="numeric" id="t${n}_${k}"></td>`).join('')}<td id="t${n}_pe"></td>${[1,2,3,4,5].map(i=>`<td><input type="number" min="0" inputmode="numeric" id="t${n}_c${i}"></td>`).join('')}</tr>`).join('');
+function tsRefresh(){
+ const tot={du:0,ef:0,pe:0,c1:0,c2:0,c3:0,c4:0,c5:0},err=[];
+ for(let n=0;n<TN;n++){
+  const raw=k=>$(`t${n}_${k}`).value,v={};TV.forEach(k=>v[k]=num(`t${n}_${k}`));
+  const ok=raw('du')!==''&&raw('ef')!=='',pe=ok?v.du-v.ef:0,causes=v.c1+v.c2+v.c3+v.c4+v.c5,nom=raw('cl')||'Ligne '+(n+1);
+  $(`t${n}_pe`).textContent=ok?pe:'';
+  const why=ok&&pe<0?'le temps effectué dépasse le temps dû':(ok||causes)&&causes!==Math.max(0,pe)?`temps perdu ${Math.max(0,pe)} min, mais les causes totalisent ${causes} min`:'';
+  if(why)err.push('⚠ '+nom+' : '+why);
+  $(`t${n}_pe`).className=why?'err':'';
+  if(ok){tot.du+=v.du;tot.ef+=v.ef;tot.pe+=pe}
+  for(let i=1;i<6;i++)tot['c'+i]+=v['c'+i];
+ }
+ $('t_tot').innerHTML='<td colspan="6">Synthèse mensuelle</td>'+Object.values(tot).map(x=>`<td>${x}</td>`).join('');
+ $('t_msg').textContent=err.join('\n');
+}
+const tsState=()=>{const s={};tsIds.forEach(i=>s[i]=$(i).value);return s};
+const tsLoad=s=>{tsIds.forEach(i=>$(i).value=s[i]??'');tsRefresh()};
+const tsBlank=ecole=>{const s={t_ecole:ecole||'',t_annee:'2026-2027'};['CM2','CM1','CE2','CE1','CP','CI'].forEach((c,n)=>s[`t${n}_cl`]=c);return s};
+const tsKey=()=>'ts_brouillon_'+cur.uid;
+const tsDraft=()=>{try{localStorage.setItem(tsKey(),JSON.stringify(tsState()))}catch(e){}};
+const tsMenu=()=>{const l=$('t_list');l.length=0;l.add(new Option('Fiches enregistrées…',''));Object.keys(mem.ts).forEach(m=>l.add(new Option(m,m)))};
+function tsStart(ecole){tsMenu();let dr=null;try{dr=JSON.parse(localStorage.getItem(tsKey()))}catch(e){}tsLoad(dr||tsBlank(ecole))}
+const tsSave=(m,s)=>cloudSave('TS '+m,s);
+$('tots').onclick=()=>{$('app').hidden=true;$('ts').hidden=false};
+$('t_back').onclick=()=>{$('ts').hidden=true;$('app').hidden=false};
+$('ts').addEventListener('input',e=>{if(e.target.id==='t_list')return;
+ if(e.target.id==='t_all')for(let n=0;n<TN;n++)if($(`t${n}_cl`).value)$(`t${n}_du`).value=$('t_all').value;
+ tsRefresh();tsDraft()});
+$('t_save').onclick=async()=>{const m=$('t_mois').value.trim();if(!m)return say('Indiquez le mois.');
+ if(mem.ts[m]&&!await sure('Remplacer la fiche « '+m+' » ?'))return;
+ try{const s=tsState();await tsSave(m,s);mem.ts[m]=s;tsMenu();say('Fiche enregistrée en ligne.')}catch(e){denied(e)}};
+$('t_list').onchange=async e=>{const s=mem.ts[e.target.value];e.target.value='';
+ if(s&&await sure('Ouvrir cette fiche ? La saisie non enregistrée sera remplacée.')){tsLoad(s);tsDraft()}};
+$('t_new').onclick=async()=>{if(!await sure('Nouvelle fiche ? Les classes sont gardées, les minutes effacées. Enregistrez d\'abord la fiche actuelle.'))return;
+ for(let n=0;n<TN;n++)TV.forEach(k=>$(`t${n}_${k}`).value='');$('t_mois').value='';$('t_date').value='';$('t_all').value='';tsRefresh();tsDraft()};
+$('t_print').onclick=()=>window.print();
+function tsPdf(){
+ const W=842,H=595,M=22;let c='0.6 w\n';
+ const v=id=>$(id).value,fr=d=>d.split('-').reverse().join('/');
+ const e2=t=>String(t).replace(/’/g,"'").replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(t,z)=>[...String(t)].reduce((a,ch)=>a+(/\d/.test(ch)?.556:/[ ,.|:\/']/.test(ch)?.278:/[A-Z%]/.test(ch)?.68:.5),0)*z;
+ const text=(t,x,y,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const cell=(t,x,y,w,h,b,fill,z=8)=>{if(fill)c+=`0.91 g ${x} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${w} ${h} re S\n`;
+  const L=String(t).split('\n');L.forEach((l,i)=>{if(l==='')return;const s=Math.min(z,(w-3)/tw(l,1));text(l,x+(w-tw(l,s))/2,y+h/2+3+(i-(L.length-1)/2)*(z+1),s,b)})};
+ text('FICHE DE SYNTHÈSE MENSUELLE DU SUIVI DU TEMPS SCOLAIRE PAR ÉCOLE',M,M+10,12,1);
+ [['École de','ecole'],['Région/DREN','dren'],['Département/DDEN','dden'],['Commune/IEPP/IEFA','iepp'],['Secteur pédagogique','sp']].forEach(([l,k],i)=>{
+  const x=M+i*159.6;cell('',x,M+18,159.6,30);text(l+' :',x+3,M+28,7,1);text(v('t_'+k),x+3,M+43,10)});
+ text(`Année scolaire : ${v('t_annee')}          Mois de : ${v('t_mois')}`,M,M+62,10,1);
+ text('H/F : Homme ou Femme. T/S : Titulaire ou Suppléant. C/F : Contractuel ou Fonctionnaire. DE : directeur chargé de cours.',M,M+74,7);
+ const cw=[18,58,27,27,27,27,48,48,42,104,72,112,90,98],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));
+ const y0=M+80,h1=16,h2=28,rh=20.5,sum=(a,b)=>X[b]-X[a];
+ ['N°','Classe','H/F','T/S','C/F','DE'].forEach((t,i)=>cell(t,X[i],y0,cw[i],h1+h2,1,1));
+ cell('Temps scolaire (en minutes)',X[6],y0,sum(6,9),h1,1,1);['dû','effectué','perdu'].forEach((t,i)=>cell(t,X[6+i],y0+h1,cw[6+i],h2,1,1));
+ cell('Temps scolaire perdu en fonction des causes (en minutes)',X[9],y0,sum(9,14),h1,1,1);TC.forEach((t,i)=>cell(t,X[9+i],y0+h1,cw[9+i],h2,1,1,7.5));
+ for(let n=0;n<TN;n++){const y=y0+h1+h2+n*rh;[n+1,...TI.map(k=>v(`t${n}_${k}`)),v(`t${n}_du`),v(`t${n}_ef`),$(`t${n}_pe`).textContent,...[1,2,3,4,5].map(i=>v(`t${n}_c${i}`))].forEach((t,i)=>cell(t,X[i],y,cw[i],rh,0,0,9))}
+ const yt=y0+h1+h2+TN*rh;cell('Synthèse mensuelle',X[0],yt,sum(0,6),22,1,1,9);[...$('t_tot').children].slice(1).forEach((td,i)=>cell(td.textContent,X[6+i],yt,cw[6+i],22,1,1,9));
+ const yb=yt+38;
+ text('Date : '+(fr(v('t_date'))||'____ / ____ / ______'),M,yb,10,1);
+ text("Nom et signature du directeur d'école",M+230,yb,10,1);text(v('t_dir'),M+230,yb+16,10);
+ text('Nom et visa du représentant du CGDES',M+560,yb,10,1);text(v('t_cgdes'),M+560,yb+16,10);
+ return pdfBlob(c,W,H);
+}
+$('t_pdf').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(tsPdf());
+ a.download='Temps scolaire '+($('t_mois').value.replace(/[^\w\- ]/g,'').trim()||'mensuel')+'.pdf';document.body.appendChild(a);a.click();a.remove()};
+
 /* ---------- écran d'accueil (connexion) ---------- */
 const gate=$('gate');
-function showGate(inner){gate.innerHTML=`<div class="card"><h2 style="margin:0">Relevé mensuel des présences</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true}
+function showGate(inner){gate.innerHTML=`<div class="card"><h2 style="margin:0">Relevé mensuel des présences</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true;$('ts').hidden=true}
 
 if(CFG.apiKey.startsWith('COLLER')){
  showGate('<b>Configuration manquante</b><div>Le logiciel n\'est pas encore relié à Firebase. Suivez le « Guide de mise en ligne » pour coller votre configuration dans le fichier.</div>');
@@ -192,7 +295,7 @@ const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
 const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
 const isInternal=m=>String(m||'').endsWith(DOM);
 const MSG={'auth/invalid-credential':'Numéro ou code secret incorrect.','auth/wrong-password':'Numéro ou code secret incorrect.','auth/user-not-found':'Numéro ou code secret incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Code secret trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre code secret.'};
-let profile={},cur=null,isAdmin=false,mem={months:{}};
+let profile={},cur=null,isAdmin=false,mem={months:{},ts:{}};
 
 function authScreen(mode,legacy){
  const reg=mode==='register';
@@ -261,15 +364,16 @@ async function cloudSave(m,s){await F.setDoc(D('releves',cur.uid,'mois',mkey(m))
 async function denied(e){console.error(e);if(e&&e.code==='permission-denied'){await say('Accès refusé. Votre compte a peut-être été bloqué.');enter(cur).catch(fail)}else say('Opération impossible : vérifiez votre connexion Internet.')}
 
 async function startApp(u,d){
- gate.hidden=true;$('admin').hidden=true;$('app').hidden=false;
+ gate.hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('app').hidden=false;
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'');
  $('toadmin').hidden=!isAdmin;
- mem={months:{}};
- try{(await F.getDocs(F.collection(db,'releves',u.uid,'mois'))).docs.forEach(x=>{const v=x.data();mem.months[v.mois||x.id]=v.state})}catch(e){console.error(e)}
+ mem={months:{},ts:{}};
+ try{(await F.getDocs(F.collection(db,'releves',u.uid,'mois'))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
  if(!$('ecole').value)$('ecole').value=d.ecole||'';
+ tsStart(d.ecole);
 }
 document.addEventListener('input',e=>{if(e.target.closest('#app')&&e.target.id!=='imp'&&e.target.id!=='list'){
  if(e.target.id==='all')C.forEach(c=>{if($(c+'_ig').value||$(c+'_if').value)$(c+'_j').value=$('all').value});
@@ -281,11 +385,11 @@ $('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='
  if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
 $('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
  C.forEach(c=>['j','ag','af'].forEach(k=>$(c+'_'+k).value=''));$('mois').value='';$('date').value='';$('all').value='';refresh();saveDraft()};
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state()})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
 $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  f.text().then(async x=>{const d=JSON.parse(x);if(!d.months||!d.draft)throw 0;
-  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}}catch(er){return denied(er)}
-  menu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
+  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}}catch(er){return denied(er)}
+  menu();tsMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
 
 /* ---------- administration ---------- */
