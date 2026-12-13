@@ -45,6 +45,7 @@ button.red{background:#b00020;border-color:#b00020}
 #ts table{min-width:1100px}
 #ts td input{width:58px}#ts td input.cl{width:64px}#ts td input.mini{width:30px}
 #ts .head label{font-size:12px}
+#app,#ts,#app input,#ts input{font-weight:bold}
 @media print{#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -69,8 +70,8 @@ button.red{background:#b00020;border-color:#b00020}
 <div><b>République du Niger</b></div>
 <div class="head">
 <label>DREN DE <input id="dren"></label>
-<label>DDEN DE <input id="dden"></label>
-<label>IEPP DE <input id="iepp"></label>
+<label>IDENA DE <input id="dden"></label>
+<label>ICEP DE <input id="iepp"></label>
 <label>SP DE <input id="sp"></label>
 <label>ÉCOLE DE <input id="ecole"></label>
 </div>
@@ -89,15 +90,15 @@ button.red{background:#b00020;border-color:#b00020}
 <div class="head">
 <label>École de <input id="t_ecole"></label>
 <label>Région / DREN <input id="t_dren"></label>
-<label>Département / DDEN <input id="t_dden"></label>
-<label>Commune / IEPP / IEFA <input id="t_iepp"></label>
+<label>Département / IDENA <input id="t_dden"></label>
+<label>Commune / ICEP / IEFA <input id="t_iepp"></label>
 <label>Secteur pédagogique <input id="t_sp"></label>
 <label>Année scolaire <input id="t_annee"></label>
 <label>Mois de <input id="t_mois" placeholder="Novembre 2026"></label>
 </div>
 <p style="font-size:12px">H/F : Homme ou Femme. T/S : Titulaire ou Suppléant. C/F : Contractuel ou Fonctionnaire. DE : directeur chargé de cours.</p>
 <div class="wrap"><table><thead><tr><th rowspan="2">N°</th><th rowspan="2">Classe</th><th rowspan="2">H/F</th><th rowspan="2">T/S</th><th rowspan="2">C/F</th><th rowspan="2">DE</th><th colspan="3">Temps scolaire (minutes)</th><th colspan="5">Temps perdu selon les causes (minutes)</th></tr>
-<tr><th>dû</th><th>effectué</th><th>perdu</th><th>Environne&shy;ment / Infrastructures</th><th>Raisons sociales</th><th>Raisons administratives et professionnelles</th><th>Perception salaires / pécules</th><th>Autres</th></tr></thead><tbody id="t_body"></tbody><tfoot><tr id="t_tot"></tr></tfoot></table></div>
+<tr><th>dû</th><th>perdu</th><th>effectué</th><th>Environne&shy;ment / Infrastructures</th><th>Raisons sociales</th><th>Raisons administratives et professionnelles</th><th>Perception salaires / pécules</th><th>Autres</th></tr></thead><tbody id="t_body"></tbody><tfoot><tr id="t_tot"></tr></tfoot></table></div>
 <p id="t_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div class="head">
 <label>Date <input id="t_date" type="date"></label>
@@ -176,7 +177,7 @@ function makePdf(){
  const cell=(t,x,y,w,h,b,fill)=>{if(fill)c+=`0.91 g ${x} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${w} ${h} re S\n`;if(t!=='')text(t,x+(w-tw(t,8.5))/2,y+h/2+3,8.5,b)};
  const v=id=>$(id).value;
  text('République du Niger',M,M+8,10,1);
- text(`DREN DE : ${v('dren')}        DDEN DE : ${v('dden')}        IEPP DE : ${v('iepp')}`,M,M+24,9.5);
+ text(`DREN DE : ${v('dren')}        IDENA DE : ${v('dden')}        ICEP DE : ${v('iepp')}`,M,M+24,9.5);
  text(`SP DE : ${v('sp')}        ÉCOLE DE : ${v('ecole')}`,M,M+38,9.5);
  const ti='Relevé mensuel du mois de '+v('mois');text(ti,(W-tw(ti,13)*1.05)/2,M+66,13,1);
  const cw=[50,34,...Array(18).fill(39)],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));
@@ -193,7 +194,7 @@ function makePdf(){
 }
 function pdfBlob(c,W,H){
  const o=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>',`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Contents 6 0 R/Resources<</Font<</F1 4 0 R/F2 5 0 R>>>>>>`,
-  '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>',`<</Length ${c.length}>>\nstream\n${c}endstream`];
+  '<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>',`<</Length ${c.length}>>\nstream\n${c}endstream`];
  let out='%PDF-1.4\n';const off=[];o.forEach((b,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${b}\nendobj\n`});
  const xr=out.length;out+=`xref\n0 ${o.length+1}\n0000000000 65535 f \n`+off.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
  return new Blob([Uint8Array.from(out,ch=>ch.charCodeAt(0))],{type:'application/pdf'});
@@ -207,9 +208,9 @@ const TN=15,TI=['cl','hf','tsu','fc','de'],TV=['du','ef','c1','c2','c3','c4','c5
 const TH=['ecole','dren','dden','iepp','sp','annee','mois','date','dir','cgdes'];
 const TC=['Causes environnementales /\nInfrastructures','Raisons\nsociales','Raisons administratives\net professionnelles','Perception\nsalaires/pécules','Autres'];
 const tsIds=[...TH.map(k=>'t_'+k),...Array.from({length:TN},(_,n)=>[...TI,...TV].map(k=>`t${n}_${k}`)).flat()];
-$('t_body').innerHTML=Array.from({length:TN},(_,n)=>`<tr><th>${n+1}</th>${TI.map(k=>`<td><input class="${k==='cl'?'cl':'mini'}" id="t${n}_${k}" aria-label="${k} ligne ${n+1}"></td>`).join('')}${['du','ef'].map(k=>`<td><input type="number" min="0" inputmode="numeric" id="t${n}_${k}"></td>`).join('')}<td id="t${n}_pe"></td>${[1,2,3,4,5].map(i=>`<td><input type="number" min="0" inputmode="numeric" id="t${n}_c${i}"></td>`).join('')}</tr>`).join('');
+$('t_body').innerHTML=Array.from({length:TN},(_,n)=>`<tr><th>${n+1}</th>${TI.map(k=>`<td><input class="${k==='cl'?'cl':'mini'}" id="t${n}_${k}" aria-label="${k} ligne ${n+1}"></td>`).join('')}<td><input type="number" min="0" inputmode="numeric" id="t${n}_du"></td><td id="t${n}_pe"></td><td><input type="number" min="0" inputmode="numeric" id="t${n}_ef"></td>${[1,2,3,4,5].map(i=>`<td><input type="number" min="0" inputmode="numeric" id="t${n}_c${i}"></td>`).join('')}</tr>`).join('');
 function tsRefresh(){
- const tot={du:0,ef:0,pe:0,c1:0,c2:0,c3:0,c4:0,c5:0},err=[];
+ const tot={du:0,pe:0,ef:0,c1:0,c2:0,c3:0,c4:0,c5:0},err=[];
  for(let n=0;n<TN;n++){
   const raw=k=>$(`t${n}_${k}`).value,v={};TV.forEach(k=>v[k]=num(`t${n}_${k}`));
   const ok=raw('du')!==''&&raw('ef')!=='',pe=ok?v.du-v.ef:0,causes=v.c1+v.c2+v.c3+v.c4+v.c5,nom=raw('cl')||'Ligne '+(n+1);
@@ -253,16 +254,16 @@ function tsPdf(){
  const cell=(t,x,y,w,h,b,fill,z=8)=>{if(fill)c+=`0.91 g ${x} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${w} ${h} re S\n`;
   const L=String(t).split('\n');L.forEach((l,i)=>{if(l==='')return;const s=Math.min(z,(w-3)/tw(l,1));text(l,x+(w-tw(l,s))/2,y+h/2+3+(i-(L.length-1)/2)*(z+1),s,b)})};
  text('FICHE DE SYNTHÈSE MENSUELLE DU SUIVI DU TEMPS SCOLAIRE PAR ÉCOLE',M,M+10,12,1);
- [['École de','ecole'],['Région/DREN','dren'],['Département/DDEN','dden'],['Commune/IEPP/IEFA','iepp'],['Secteur pédagogique','sp']].forEach(([l,k],i)=>{
+ [['École de','ecole'],['Région/DREN','dren'],['Département/IDENA','dden'],['Commune/ICEP/IEFA','iepp'],['Secteur pédagogique','sp']].forEach(([l,k],i)=>{
   const x=M+i*159.6;cell('',x,M+18,159.6,30);text(l+' :',x+3,M+28,7,1);text(v('t_'+k),x+3,M+43,10)});
  text(`Année scolaire : ${v('t_annee')}          Mois de : ${v('t_mois')}`,M,M+62,10,1);
  text('H/F : Homme ou Femme. T/S : Titulaire ou Suppléant. C/F : Contractuel ou Fonctionnaire. DE : directeur chargé de cours.',M,M+74,7);
  const cw=[18,58,27,27,27,27,48,48,42,104,72,112,90,98],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));
  const y0=M+80,h1=16,h2=28,rh=20.5,sum=(a,b)=>X[b]-X[a];
  ['N°','Classe','H/F','T/S','C/F','DE'].forEach((t,i)=>cell(t,X[i],y0,cw[i],h1+h2,1,1));
- cell('Temps scolaire (en minutes)',X[6],y0,sum(6,9),h1,1,1);['dû','effectué','perdu'].forEach((t,i)=>cell(t,X[6+i],y0+h1,cw[6+i],h2,1,1));
+ cell('Temps scolaire (en minutes)',X[6],y0,sum(6,9),h1,1,1);['dû','perdu','effectué'].forEach((t,i)=>cell(t,X[6+i],y0+h1,cw[6+i],h2,1,1));
  cell('Temps scolaire perdu en fonction des causes (en minutes)',X[9],y0,sum(9,14),h1,1,1);TC.forEach((t,i)=>cell(t,X[9+i],y0+h1,cw[9+i],h2,1,1,7.5));
- for(let n=0;n<TN;n++){const y=y0+h1+h2+n*rh;[n+1,...TI.map(k=>v(`t${n}_${k}`)),v(`t${n}_du`),v(`t${n}_ef`),$(`t${n}_pe`).textContent,...[1,2,3,4,5].map(i=>v(`t${n}_c${i}`))].forEach((t,i)=>cell(t,X[i],y,cw[i],rh,0,0,9))}
+ for(let n=0;n<TN;n++){const y=y0+h1+h2+n*rh;[n+1,...TI.map(k=>v(`t${n}_${k}`)),v(`t${n}_du`),$(`t${n}_pe`).textContent,v(`t${n}_ef`),...[1,2,3,4,5].map(i=>v(`t${n}_c${i}`))].forEach((t,i)=>cell(t,X[i],y,cw[i],rh,0,0,9))}
  const yt=y0+h1+h2+TN*rh;cell('Synthèse mensuelle',X[0],yt,sum(0,6),22,1,1,9);[...$('t_tot').children].slice(1).forEach((td,i)=>cell(td.textContent,X[6+i],yt,cw[6+i],22,1,1,9));
  const yb=yt+38;
  text('Date : '+(fr(v('t_date'))||'____ / ____ / ______'),M,yb,10,1);
