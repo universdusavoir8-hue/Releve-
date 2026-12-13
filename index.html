@@ -218,7 +218,8 @@ function tsRefresh(){
   const why=ok&&pe<0?'le temps effectué dépasse le temps dû':(ok||causes)&&causes!==Math.max(0,pe)?`temps perdu ${Math.max(0,pe)} min, mais les causes totalisent ${causes} min`:'';
   if(why)err.push('⚠ '+nom+' : '+why);
   $(`t${n}_pe`).className=why?'err':'';
-  if(ok){tot.du+=v.du;tot.ef+=v.ef;tot.pe+=pe}
+  tot.du+=v.du; /* synthèse : temps dû de toutes les classes, même avant la saisie de l'effectué */
+  if(ok){tot.ef+=v.ef;tot.pe+=pe}
   for(let i=1;i<6;i++)tot['c'+i]+=v['c'+i];
  }
  $('t_tot').innerHTML='<td colspan="6">Synthèse mensuelle</td>'+Object.values(tot).map(x=>`<td>${x}</td>`).join('');
