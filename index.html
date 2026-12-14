@@ -37,6 +37,7 @@ button.red{background:#b00020;border-color:#b00020}
 #admin td,#admin th{padding:4px 6px;text-align:left;height:auto}
 #admin td.b{white-space:nowrap}
 #admin button.wa{background:#25d366;color:#fff;border-color:#25d366}
+button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #admin button.al{background:#a15c00;border-color:#a15c00}
 .st-pending{color:#a15c00;font-weight:bold}.st-approved{color:#146c2e;font-weight:bold}.st-blocked{color:#b00020;font-weight:bold}
 #dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;align-items:flex-start;justify-content:center;padding:60px 16px}
@@ -63,6 +64,7 @@ button.red{background:#b00020;border-color:#b00020}
 <button id="exp" class="sec">Sauvegarde (fichier)</button>
 <label class="file">Restaurer<input id="imp" type="file" accept=".json" hidden></label>
 <span id="who"></span>
+<button id="contact" class="wa2">💬 Contacter l'administrateur</button>
 <button id="toadmin" class="sec" hidden>Administration</button>
 <button id="out" class="sec">Déconnexion</button>
 </div>
@@ -291,6 +293,11 @@ const fapp=initializeApp(CFG),auth=A.getAuth(fapp),db=F.getFirestore(fapp);
 const D=(...p)=>F.doc(db,...p);
 
 const PAY_NUM='97 19 61 43',DOM='@releve.app';
+let me={};
+function contactAdmin(){
+ const t=`Bonjour Monsieur l'administrateur 👋\n\nJe suis ${me.nom||'[mon nom]'}${me.ecole?' de l\'école '+me.ecole:''}.\nMon compte sur le logiciel de relevé : ${telOf({tel:me.tel,email:me.email||(cur&&cur.email)})}\n\nJe souhaite avoir plus d'informations sur : \n`;
+ window.open('https://wa.me/'+normTel(PAY_NUM)+'?text='+encodeURIComponent(t),'_blank');
+}
 /* Numéro WhatsApp -> chiffres (8 chiffres = Niger, on ajoute 227) */
 /* Firebase exige 6 caractères minimum : on complète en interne les mots de passe courts (4 ou 5) */
 const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
@@ -327,7 +334,7 @@ function authScreen(mode,legacy){
  gate.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
 }
 const logout=()=>A.signOut(auth);
-function waitScreen(html){showGate(html+'<button type="button" id="g_rf">Actualiser</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_rf').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
+function waitScreen(html){showGate(html+'<button type="button" id="g_info" class="wa2">💬 Plus d\'informations (WhatsApp)</button><button type="button" id="g_rf">Actualiser</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_info').onclick=contactAdmin;$('g_rf').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
 function fail(e){console.error(e);const c=(e&&e.code)||'';
  const why=c==='permission-denied'?'La base de données a refusé l\'accès (règles de sécurité). Prévenez l\'administrateur.':(c==='unavailable'||c==='auth/network-request-failed'||!c)?'Vérifiez votre connexion Internet.':'Erreur : '+esc(c);
  showGate('<b>Impossible de lire votre compte.</b><div>'+why+'</div><button type="button" id="g_rt">Réessayer</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_rt').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
@@ -341,7 +348,7 @@ async function enter(u){
   try{await F.setDoc(D('users',u.uid),{...base,tel})}
   catch(x){if(x&&x.code==='permission-denied')await F.setDoc(D('users',u.uid),base);else throw x} /* anciennes règles sans le champ tel */
   s=await F.getDoc(D('users',u.uid))}
- const d=s.data();
+ const d=s.data();me=d;
  if(isAdmin||d.status==='approved')return startApp(u,d);
  if(d.status==='blocked')return waitScreen('<b>Compte bloqué</b><div>L\'accès à ce compte a été suspendu par l\'administrateur.</div>');
  if(d.status==='deleted')return waitScreen('<b>Compte supprimé</b><div>Ce compte a été supprimé par l\'administrateur (abonnement non payé). Pour le réactiver, écrivez à l\'administrateur sur WhatsApp au <b>'+PAY_NUM+'</b>.</div>');
@@ -368,7 +375,7 @@ async function denied(e){console.error(e);if(e&&e.code==='permission-denied'){aw
 async function startApp(u,d){
  gate.hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('app').hidden=false;
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'');
- $('toadmin').hidden=!isAdmin;
+ $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
  mem={months:{},ts:{}};
  try{(await F.getDocs(F.collection(db,'releves',u.uid,'mois'))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
