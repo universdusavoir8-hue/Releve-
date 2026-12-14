@@ -554,6 +554,11 @@ const enregistre=(quoi,ok)=>ok?quoi+' en ligne.':quoi+' sur le téléphone. L\'e
 const D=(...p)=>F.doc(db,...p);
 
 const PAY_NUM='97 19 61 43',DOM='@releve.app';
+/* ---------- abonnement : durée en mois ---------- */
+const DUREE=10;
+const ajouteMois=t=>{const d=new Date(t),j=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+DUREE);d.setDate(Math.min(j,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));d.setHours(23,59,59,0);return d.getTime()};
+const expire=u=>!!u.fin&&Date.now()>u.fin;
+const jour=t=>new Date(t).toLocaleDateString('fr-FR');
 let me={};
 function contactAdmin(){
  const t=`Bonjour Monsieur l'administrateur 👋\n\nJe suis ${me.nom||'[mon nom]'}${me.ecole?' de l\'école '+me.ecole:''}.\nMon compte sur le logiciel de relevé : ${telOf({tel:me.tel,email:me.email||(cur&&cur.email)})}\n\nJe souhaite avoir plus d'informations sur : \n`;
@@ -611,13 +616,21 @@ async function enter(u){
   catch(x){if(x&&x.code==='permission-denied')await F.setDoc(D('users',u.uid),base);else throw x} /* anciennes règles sans le champ tel */
   s=await F.getDoc(D('users',u.uid))}
  const d=s.data();me=d;
- if(isAdmin||d.status==='approved')return startApp(u,d);
+ if(isAdmin||(d.status==='approved'&&!expire(d)))return startApp(u,d);
+ if(d.status==='approved'){
+  waitScreen(`<b>Abonnement expiré</b><div>Votre abonnement de ${DUREE} mois a pris fin le <b>${jour(d.fin)}</b>. Vos relevés enregistrés sont conservés.</div>
+<div>Pour continuer, réglez <b>1000 F</b> (valable ${DUREE} mois).</div>
+<div>💳 Paiement au : <b>${PAY_NUM}</b><br>Par : Nita, Amana, Airtel Money ou Wave</div>
+<div>Après le paiement, envoyez la preuve. Ensuite, touchez « Actualiser ».</div>
+<button type="button" id="g_wa" style="background:#25d366;border-color:#25d366">Envoyer ma preuve sur WhatsApp</button>`);
+  $('g_wa').onclick=()=>window.open('https://wa.me/'+normTel(PAY_NUM)+'?text='+encodeURIComponent(`Bonjour, je renouvelle mon abonnement au logiciel de relevé (numéro ${telOf({tel:d.tel,email:u.email})}). Voici la preuve de paiement de 1000 F pour ${DUREE} mois.`),'_blank');
+  return}
  if(d.status==='blocked')return waitScreen('<b>Compte bloqué</b><div>L\'accès à ce compte a été suspendu par l\'administrateur.</div>');
  if(d.status==='deleted')return waitScreen('<b>Compte supprimé</b><div>Ce compte a été supprimé par l\'administrateur (abonnement non payé). Pour le réactiver, écrivez à l\'administrateur sur WhatsApp au <b>'+PAY_NUM+'</b>.</div>');
  /* instructions de paiement affichées dès la création du compte */
  const num=telOf({tel:d.tel,email:u.email});
  waitScreen(`<b>Compte créé</b><div>Votre compte est <b>en attente d'approbation</b> par l'administrateur.</div>
-<div>Pour qu'il soit approuvé, réglez l'abonnement annuel de <b>1000 F</b> (valable pour toute l'année).</div>
+<div>Pour qu'il soit approuvé, réglez l'abonnement de <b>1000 F</b> (valable <b>${DUREE} mois</b>).</div>
 <div style="color:#b00020"><b>⚠ Attention :</b> un compte dont l'abonnement n'est pas payé peut être supprimé.</div>
 <div>💳 Paiement au : <b>${PAY_NUM}</b><br>Par : Nita, Amana, Airtel Money ou Wave</div>
 <div>Après le paiement, touchez le bouton vert et envoyez la preuve (capture ou SMS). Ensuite, revenez et touchez « Actualiser ».</div>
@@ -636,7 +649,7 @@ async function denied(e){console.error(e);if(e&&e.code==='permission-denied'){aw
 
 async function startApp(u,d){
  gate.hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('bl').hidden=true;$('app').hidden=false;
- $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'');
+ $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
  mem={months:{},ts:{},bl:{}};
  try{const col=F.collection(db,'releves',u.uid,'mois');
@@ -676,6 +689,8 @@ function actions(u){
  let h='';
  if(u.status!=='approved')h+=b('approved',u.status==='blocked'?'Débloquer':'Approuver');
  if(u.status==='pending')h+=b('wa','WhatsApp','wa')+b('alert','Alerter','al');
+ if(u.status==='approved')h+=b('paye','Payé '+DUREE+' mois');
+ if(u.status==='approved'&&expire(u))h+=b('renouv','WhatsApp','wa');
  if(u.status!=='blocked')h+=b('blocked','Bloquer','red');
  if(u.status!=='approved')h+=b('deleted','Supprimer','red');
  return h;
@@ -690,7 +705,7 @@ function renderAdmin(){
  const L=users.filter(u=>(f?u.status===f:u.status!=='deleted')&&(!q||[u.nom,u.ecole,telOf(u)].join(' ').toLowerCase().includes(q)))
   .sort((a,b)=>o==='first'?num.get(a.id)-num.get(b.id):o==='last'?num.get(b.id)-num.get(a.id):(rank[a.status]-rank[b.status])||num.get(a.id)-num.get(b.id));
  const dt=u=>{try{return u.createdAt.toDate().toLocaleDateString('fr')}catch(e){return ''}};
- $('a_list').innerHTML=L.length?`<table><thead><tr><th>N°</th><th>Nom</th><th>École</th><th>WhatsApp</th><th>Inscrit le</th><th>Statut</th><th>Action</th></tr></thead><tbody>${L.map(u=>`<tr><td>${num.get(u.id)}</td><td>${esc(u.nom)}</td><td>${esc(u.ecole)}</td><td>${esc(telOf(u))}</td><td>${dt(u)}</td><td class="st-${esc(u.status)}">${ST[u.status]||esc(u.status)}</td><td class="b">${actions(u)}</td></tr>`).join('')}</tbody></table>`:'Aucun utilisateur.';
+ $('a_list').innerHTML=L.length?`<table><thead><tr><th>N°</th><th>Nom</th><th>École</th><th>WhatsApp</th><th>Inscrit le</th><th>Statut</th><th>Fin d'abonnement</th><th>Action</th></tr></thead><tbody>${L.map(u=>`<tr><td>${num.get(u.id)}</td><td>${esc(u.nom)}</td><td>${esc(u.ecole)}</td><td>${esc(telOf(u))}</td><td>${dt(u)}</td><td class="st-${esc(u.status)}">${u.status==='approved'&&expire(u)?'<b style="color:#b00020">Expiré</b>':ST[u.status]||esc(u.status)}</td><td>${u.fin?jour(u.fin):'—'}</td><td class="b">${actions(u)}</td></tr>`).join('')}</tbody></table>`:'Aucun utilisateur.';
 }
 const telOf=u=>u.tel||(isInternal(u.email)?String(u.email).replace(DOM,''):(u.email||''));
 function waAlerte(u){
@@ -698,7 +713,7 @@ function waAlerte(u){
  window.open('https://wa.me/'+normTel(telOf(u))+'?text='+encodeURIComponent(t),'_blank');
 }
 function waRappel(u){
- const t=`Bonjour ${u.nom||''} 👋\n\nMerci d'avoir créé votre compte sur le logiciel de relevé. Pour que votre compte soit approuvé par l'administrateur, il faut régler l'abonnement annuel de *1000 F* (valable pour toute l'année).\n\n💳 Paiement au : *${PAY_NUM}*\nPar : Nita, Amana, Airtel Money ou Wave\n\nAprès le paiement, envoyez-moi ici sur WhatsApp :\n• le numéro utilisé pour votre compte\n• la preuve de paiement (capture ou SMS)\n\nVotre compte sera approuvé dès réception. Merci !\n\nOumarou Moussa`;
+ const t=`Bonjour ${u.nom||''} 👋\n\nMerci d'avoir créé votre compte sur le logiciel de relevé. Pour que votre compte soit approuvé par l'administrateur, il faut régler l'abonnement de *1000 F* (valable ${DUREE} mois).\n\n💳 Paiement au : *${PAY_NUM}*\nPar : Nita, Amana, Airtel Money ou Wave\n\nAprès le paiement, envoyez-moi ici sur WhatsApp :\n• le numéro utilisé pour votre compte\n• la preuve de paiement (capture ou SMS)\n\nVotre compte sera approuvé dès réception. Merci !\n\nOumarou Moussa`;
  const n=normTel(telOf(u));
  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank');
 }
@@ -709,10 +724,20 @@ $('a_list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)
  const u=users.find(x=>x.id===b.dataset.id);if(!u)return;
  if(b.dataset.s==='wa'){waRappel(u);return}
  if(b.dataset.s==='alert'){waAlerte(u);return}
+ if(b.dataset.s==='renouv'){window.open('https://wa.me/'+normTel(telOf(u))+'?text='+encodeURIComponent(`Bonjour ${u.nom||''} 👋\n\nVotre abonnement au logiciel de relevé a pris fin le ${jour(u.fin)}. Pour continuer, réglez *1000 F* (valable ${DUREE} mois) au *${PAY_NUM}* (Nita, Amana, Airtel Money ou Wave), puis envoyez la preuve ici. Merci !`),'_blank');return}
+ if(b.dataset.s==='paye'){
+  const fin=ajouteMois(Math.max(Date.now(),u.fin||0));
+  if(!await sure('Paiement reçu de '+(u.nom||telOf(u))+' ? Abonnement valable jusqu\'au '+jour(fin)+'.'))return;
+  b.disabled=true;
+  try{await F.updateDoc(D('users',u.id),{fin});u.fin=fin;renderAdmin()}catch(er){console.error(er);b.disabled=false;say('Modification impossible : '+(er.code||er.message))}
+  return}
  if(b.dataset.s==='deleted'&&!await sure('Supprimer le compte '+(u.nom||telOf(u))+' ? Il ne pourra plus utiliser le logiciel. Vous pourrez le restaurer avec le filtre « Supprimés ».'))return;
  if(b.dataset.s==='blocked'&&!await sure('Bloquer '+(u.nom||telOf(u))+' ?'))return;
  b.disabled=true;
- try{await F.updateDoc(D('users',u.id),{status:b.dataset.s});u.status=b.dataset.s;renderAdmin()}catch(er){console.error(er);b.disabled=false;say('Modification impossible : '+(er.code||er.message))}};
+ const maj={status:b.dataset.s};
+ /* à l'approbation : 10 mois, sauf s'il reste déjà un abonnement en cours */
+ if(maj.status==='approved'&&!(u.fin>Date.now()))maj.fin=ajouteMois(Date.now());
+ try{await F.updateDoc(D('users',u.id),maj);Object.assign(u,maj);renderAdmin()}catch(er){console.error(er);b.disabled=false;say('Modification impossible : '+(er.code||er.message))}};
 </script>
 </body>
 </html>
