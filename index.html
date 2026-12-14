@@ -271,7 +271,7 @@ $('ts').addEventListener('input',e=>{if(e.target.id==='t_list')return;
  tsRefresh();tsDraft()});
 $('t_save').onclick=async()=>{const m=$('t_mois').value.trim();if(!m)return say('Indiquez le mois.');
  if(mem.ts[m]&&!await sure('Remplacer la fiche « '+m+' » ?'))return;
- try{const s=tsState();await tsSave(m,s);mem.ts[m]=s;tsMenu();say('Fiche enregistrée en ligne.')}catch(e){denied(e)}};
+ try{const s=tsState();const ok=await tsSave(m,s);mem.ts[m]=s;tsMenu();say(enregistre('Fiche enregistrée',ok))}catch(e){denied(e)}};
 $('t_list').onchange=async e=>{const s=mem.ts[e.target.value];e.target.value='';
  if(s&&await sure('Ouvrir cette fiche ? La saisie non enregistrée sera remplacée.')){tsLoad(s);tsDraft()}};
 $('t_new').onclick=async()=>{if(!await sure('Nouvelle fiche ? Les classes sont gardées, les minutes effacées. Enregistrez d\'abord la fiche actuelle.'))return;
@@ -379,7 +379,7 @@ $('b_add').onclick=()=>{const noms=$('b_new').value.split('\n').map(x=>x.trim())
 $('b_del').onclick=async()=>{const e=blEl();if(!e||!await sure('Supprimer l\'élève « '+e.nom+' » et ses notes ?'))return;bl.el=bl.el.filter(x=>x!==e);bl.sel='';blShow();blDraft()};
 $('b_save').onclick=async()=>{const m=blName(bl);
  if(mem.bl[m]&&!await sure('Remplacer la classe « '+m+' » déjà enregistrée ?'))return;
- try{const d=JSON.parse(JSON.stringify(bl));await blSave(m,d);mem.bl[m]=d;blMenu();say('Classe « '+m+' » enregistrée en ligne.')}catch(e){denied(e)}};
+ try{const d=JSON.parse(JSON.stringify(bl));const ok=await blSave(m,d);mem.bl[m]=d;blMenu();say(enregistre('Classe « '+m+' » enregistrée',ok))}catch(e){denied(e)}};
 $('b_list').onchange=async ev=>{const d=mem.bl[ev.target.value];ev.target.value='';
  if(d&&await sure('Ouvrir cette classe ? La saisie non enregistrée sera remplacée.')){bl=JSON.parse(JSON.stringify(d));blShow();blDraft()}};
 $('b_clear').onclick=async()=>{if(!await sure('Nouvelle classe vide ? Enregistrez d\'abord la classe actuelle.'))return;
@@ -498,7 +498,7 @@ $('b_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!
   if(x.mle)e.mle=x.mle;e.notes[t]={...e.notes[t],...x.notes}});
  if(!blEl()&&bl.el[0])bl.sel=bl.el[0].id;blShow();blDraft();
  const bad=bl.el.filter(e=>blRes(e,t).bad).map(e=>e.nom);
- say('Notes importées.'+(bad.length?'\n\n⚠ Notes à corriger (supérieures au coefficient) pour : '+bad.slice(0,10).join(', ')+(bad.length>10?'…':''):'')+'\n\nTouchez « Enregistrer la classe » pour les garder en ligne.')};
+ say('Notes importées.'+(bad.length?'\n\n⚠ Notes à corriger (supérieures au coefficient) pour : '+bad.slice(0,10).join(', ')+(bad.length>10?'…':''):'')+'\n\nTouchez « Enregistrer la classe » pour les garder.')};
 /* écriture d'un .xlsx simple (zip sans compression) */
 function zip(files){
  const enc=new TextEncoder(),crc=b=>{let c=-1;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(0xedb88320&-(c&1))}return~c>>>0};
@@ -532,11 +532,25 @@ if(CFG.apiKey.startsWith('COLLER')){
  showGate('<b>Configuration manquante</b><div>Le logiciel n\'est pas encore relié à Firebase. Suivez le « Guide de mise en ligne » pour coller votre configuration dans le fichier.</div>');
  throw new Error('config');
 }
+/* Hors connexion : sw.js garde une copie de la page et de Firebase sur le téléphone */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.error(e));
 let fb;
 try{fb=await Promise.all(['app','auth','firestore'].map(n=>import(G+'firebase-'+n+'.js')))}
 catch(e){showGate('<b>Impossible de se connecter au service.</b><div>Vérifiez votre connexion Internet.</div><button type="button" id="g_re">Réessayer</button>');$('g_re').onclick=()=>location.reload();throw e}
 const [{initializeApp},A,F]=fb;
-const fapp=initializeApp(CFG),auth=A.getAuth(fapp),db=F.getFirestore(fapp);
+const fapp=initializeApp(CFG),auth=A.getAuth(fapp),db=ouvrirBase();
+/* Les données restent aussi sur le téléphone et les envois en attente partent au retour de la connexion */
+function ouvrirBase(){try{return F.initializeFirestore(fapp,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){console.error(e);return F.getFirestore(fapp)}}
+const delai=(p,ms=6000)=>new Promise((ok,non)=>{const t=setTimeout(()=>non({code:'unavailable'}),ms);p.then(v=>{clearTimeout(t);ok(v)},e=>{clearTimeout(t);non(e)})});
+/* Lecture : le serveur d'abord, sinon la copie du téléphone */
+async function lire(serveur,copie){
+ if(navigator.onLine){try{return await delai(serveur())}catch(e){if(e&&e.code==='permission-denied')throw e}}
+ return copie()}
+const lireDoc=r=>lire(()=>F.getDocFromServer(r),()=>F.getDocFromCache(r));
+/* Écriture : faite tout de suite sur le téléphone ; renvoie false si le serveur ne l'a pas encore reçue */
+async function envoyer(p){p.catch(e=>console.error(e));
+ try{await delai(p,navigator.onLine?5000:300);return true}catch(e){if(e&&e.code==='unavailable')return false;throw e}}
+const enregistre=(quoi,ok)=>ok?quoi+' en ligne.':quoi+' sur le téléphone. L\'envoi en ligne se fera au retour de la connexion (ouvrez alors l\'application).';
 const D=(...p)=>F.doc(db,...p);
 
 const PAY_NUM='97 19 61 43',DOM='@releve.app';
@@ -580,16 +594,17 @@ function authScreen(mode,legacy){
  $('g_go').onclick=go;
  gate.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')go()});
 }
-const logout=()=>A.signOut(auth);
+const logout=async()=>{if(!navigator.onLine&&!await sure('Vous êtes hors connexion. Après la déconnexion, il faudra Internet pour vous reconnecter. Se déconnecter quand même ?'))return;A.signOut(auth)};
 function waitScreen(html){showGate(html+'<button type="button" id="g_info" class="wa2">💬 Plus d\'informations (WhatsApp)</button><button type="button" id="g_rf">Actualiser</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_info').onclick=contactAdmin;$('g_rf').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
 function fail(e){console.error(e);const c=(e&&e.code)||'';
  const why=c==='permission-denied'?'La base de données a refusé l\'accès (règles de sécurité). Prévenez l\'administrateur.':(c==='unavailable'||c==='auth/network-request-failed'||!c)?'Vérifiez votre connexion Internet.':'Erreur : '+esc(c);
  showGate('<b>Impossible de lire votre compte.</b><div>'+why+'</div><button type="button" id="g_rt">Réessayer</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_rt').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
 
 async function enter(u){
- isAdmin=(await F.getDoc(D('admins',u.uid))).exists();
- let s=await F.getDoc(D('users',u.uid));
+ try{isAdmin=(await lireDoc(D('admins',u.uid))).exists()}catch(e){if(e&&e.code==='permission-denied')throw e;isAdmin=false}
+ let s=await lireDoc(D('users',u.uid));
  if(!s.exists()){
+  if(s.metadata.fromCache)throw{code:'unavailable'};
   const base={email:u.email,nom:profile.nom||'',ecole:profile.ecole||'',status:'pending',createdAt:F.serverTimestamp()};
   const tel=profile.tel||(isInternal(u.email)?u.email.replace(DOM,''):'');
   try{await F.setDoc(D('users',u.uid),{...base,tel})}
@@ -616,7 +631,7 @@ const mkey=m=>m.trim().replace(/[\/.]/g,'-');
 const draftKey=()=>'releve_brouillon_'+cur.uid;
 const saveDraft=()=>{try{localStorage.setItem(draftKey(),JSON.stringify(state()))}catch(e){}};
 const menu=()=>{const l=$('list');l.length=0;l.add(new Option('Mois enregistrés…',''));Object.keys(mem.months).forEach(m=>l.add(new Option(m,m)))};
-async function cloudSave(m,s){await F.setDoc(D('releves',cur.uid,'mois',mkey(m)),{mois:m,state:s,updatedAt:F.serverTimestamp()})}
+function cloudSave(m,s){return envoyer(F.setDoc(D('releves',cur.uid,'mois',mkey(m)),{mois:m,state:s,updatedAt:F.serverTimestamp()}))}
 async function denied(e){console.error(e);if(e&&e.code==='permission-denied'){await say('Accès refusé. Votre compte a peut-être été bloqué.');enter(cur).catch(fail)}else say('Opération impossible : vérifiez votre connexion Internet.')}
 
 async function startApp(u,d){
@@ -624,7 +639,8 @@ async function startApp(u,d){
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
  mem={months:{},ts:{},bl:{}};
- try{(await F.getDocs(F.collection(db,'releves',u.uid,'mois'))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
+ try{const col=F.collection(db,'releves',u.uid,'mois');
+  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
@@ -637,7 +653,7 @@ document.addEventListener('input',e=>{if(e.target.closest('#app')&&e.target.id!=
  refresh();saveDraft()}});
 $('save').onclick=async()=>{const m=$('mois').value.trim();if(!m)return say('Indiquez le mois.');
  if(mem.months[m]&&!await sure('Remplacer le relevé « '+m+' » ?'))return;
- try{await cloudSave(m,state());mem.months[m]=state();menu();say('Relevé enregistré en ligne.')}catch(e){denied(e)}};
+ try{const ok=await cloudSave(m,state());mem.months[m]=state();menu();say(enregistre('Relevé enregistré',ok))}catch(e){denied(e)}};
 $('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='';
  if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
 $('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
