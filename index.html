@@ -49,11 +49,19 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #app,#ts,#bl,#app input,#ts input,#bl input,#bl select,#bl textarea{font-weight:bold}
 #bl table{min-width:560px}#bl td input{width:62px}#bl td input.mn{width:128px}
 #bl select,#bl textarea{padding:8px;font-size:14px}#bl textarea{width:100%;box-sizing:border-box}
+#nonpaye{display:none}
+@media print{body.nonpaye>*{display:none!important}body.nonpaye>#nonpaye{display:block!important}}
 @media print{#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
 <div id="gate" class="noprint"></div>
+
+<div id="pay" class="noprint" hidden style="border:2px solid #b00020;border-radius:8px;padding:10px;margin-bottom:10px;background:#fff3f3;font-size:14px">
+<div id="pay_txt"></div>
+<div class="bar" style="margin-bottom:0"><button type="button" id="pay_wa" style="background:#25d366;border-color:#25d366">Envoyer ma preuve sur WhatsApp</button><button type="button" id="pay_rf" class="sec">Actualiser</button></div>
+</div>
+<div id="nonpaye">Impression réservée aux comptes dont l'abonnement est payé.</div>
 
 <div id="app" hidden>
 <div class="bar noprint">
@@ -526,7 +534,7 @@ $('b_model').onclick=()=>{const t=+$('b_trim').value,a=document.createElement('a
 
 /* ---------- écran d'accueil (connexion) ---------- */
 const gate=$('gate');
-function showGate(inner){gate.innerHTML=`<div class="card"><h2 style="margin:0">Relevé mensuel des présences</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('bl').hidden=true}
+function showGate(inner){document.getElementById('pay').hidden=true;gate.innerHTML=`<div class="card"><h2 style="margin:0">Relevé mensuel des présences</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('bl').hidden=true}
 
 if(CFG.apiKey.startsWith('COLLER')){
  showGate('<b>Configuration manquante</b><div>Le logiciel n\'est pas encore relié à Firebase. Suivez le « Guide de mise en ligne » pour coller votre configuration dans le fichier.</div>');
@@ -570,7 +578,7 @@ const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
 const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
 const isInternal=m=>String(m||'').endsWith(DOM);
 const MSG={'auth/invalid-credential':'Numéro ou code secret incorrect.','auth/wrong-password':'Numéro ou code secret incorrect.','auth/user-not-found':'Numéro ou code secret incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Code secret trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre code secret.'};
-let profile={},cur=null,isAdmin=false,mem={months:{},ts:{},bl:{}};
+let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},bl:{}};
 
 function authScreen(mode,legacy){
  const reg=mode==='register';
@@ -616,26 +624,13 @@ async function enter(u){
   catch(x){if(x&&x.code==='permission-denied')await F.setDoc(D('users',u.uid),base);else throw x} /* anciennes règles sans le champ tel */
   s=await F.getDoc(D('users',u.uid))}
  const d=s.data();me=d;
- if(isAdmin||(d.status==='approved'&&!expire(d)))return startApp(u,d);
- if(d.status==='approved'){
-  waitScreen(`<b>Abonnement expiré</b><div>Votre abonnement de ${DUREE} mois a pris fin le <b>${jour(d.fin)}</b>. Vos relevés enregistrés sont conservés.</div>
-<div>Pour continuer, réglez <b>1000 F</b> (valable ${DUREE} mois).</div>
-<div>💳 Paiement au : <b>${PAY_NUM}</b><br>Par : Nita, Amana, Airtel Money ou Wave</div>
-<div>Après le paiement, envoyez la preuve. Ensuite, touchez « Actualiser ».</div>
-<button type="button" id="g_wa" style="background:#25d366;border-color:#25d366">Envoyer ma preuve sur WhatsApp</button>`);
-  $('g_wa').onclick=()=>window.open('https://wa.me/'+normTel(PAY_NUM)+'?text='+encodeURIComponent(`Bonjour, je renouvelle mon abonnement au logiciel de relevé (numéro ${telOf({tel:d.tel,email:u.email})}). Voici la preuve de paiement de 1000 F pour ${DUREE} mois.`),'_blank');
-  return}
- if(d.status==='blocked')return waitScreen('<b>Compte bloqué</b><div>L\'accès à ce compte a été suspendu par l\'administrateur.</div>');
- if(d.status==='deleted')return waitScreen('<b>Compte supprimé</b><div>Ce compte a été supprimé par l\'administrateur (abonnement non payé). Pour le réactiver, écrivez à l\'administrateur sur WhatsApp au <b>'+PAY_NUM+'</b>.</div>');
- /* instructions de paiement affichées dès la création du compte */
- const num=telOf({tel:d.tel,email:u.email});
- waitScreen(`<b>Compte créé</b><div>Votre compte est <b>en attente d'approbation</b> par l'administrateur.</div>
-<div>Pour qu'il soit approuvé, réglez l'abonnement de <b>1000 F</b> (valable <b>${DUREE} mois</b>).</div>
-<div style="color:#b00020"><b>⚠ Attention :</b> un compte dont l'abonnement n'est pas payé peut être supprimé.</div>
-<div>💳 Paiement au : <b>${PAY_NUM}</b><br>Par : Nita, Amana, Airtel Money ou Wave</div>
-<div>Après le paiement, touchez le bouton vert et envoyez la preuve (capture ou SMS). Ensuite, revenez et touchez « Actualiser ».</div>
-<button type="button" id="g_wa" style="background:#25d366;border-color:#25d366">Envoyer ma preuve sur WhatsApp</button>`);
- $('g_wa').onclick=()=>window.open('https://wa.me/'+normTel(PAY_NUM)+'?text='+encodeURIComponent(`Bonjour, j'ai créé un compte sur le logiciel de relevé avec le numéro ${num}. Voici la preuve de paiement de l'abonnement de 1000 F.`),'_blank');
+ if(!isAdmin){
+  if(d.status==='blocked')return waitScreen('<b>Compte bloqué</b><div>L\'accès à ce compte a été suspendu par l\'administrateur.</div>');
+  if(d.status==='deleted')return waitScreen('<b>Compte supprimé</b><div>Ce compte a été supprimé par l\'administrateur (abonnement non payé). Pour le réactiver, écrivez à l\'administrateur sur WhatsApp au <b>'+PAY_NUM+'</b>.</div>');
+ }
+ /* tout compte voit l'application ; PDF et impression seulement si l'abonnement est payé */
+ paye=isAdmin||(d.status==='approved'&&!expire(d));
+ return startApp(u,d);
 }
 A.onAuthStateChanged(auth,u=>{cur=u;if(!u){isAdmin=false;authScreen('login');return}enter(u).catch(fail)});
 
@@ -645,9 +640,25 @@ const draftKey=()=>'releve_brouillon_'+cur.uid;
 const saveDraft=()=>{try{localStorage.setItem(draftKey(),JSON.stringify(state()))}catch(e){}};
 const menu=()=>{const l=$('list');l.length=0;l.add(new Option('Mois enregistrés…',''));Object.keys(mem.months).forEach(m=>l.add(new Option(m,m)))};
 function cloudSave(m,s){return envoyer(F.setDoc(D('releves',cur.uid,'mois',mkey(m)),{mois:m,state:s,updatedAt:F.serverTimestamp()}))}
-async function denied(e){console.error(e);if(e&&e.code==='permission-denied'){await say('Accès refusé. Votre compte a peut-être été bloqué.');enter(cur).catch(fail)}else say('Opération impossible : vérifiez votre connexion Internet.')}
+async function denied(e){console.error(e);if(!paye&&e&&e.code==='permission-denied')return say('L\'enregistrement en ligne sera possible après le paiement. Votre saisie reste sur ce téléphone.');if(e&&e.code==='permission-denied'){await say('Accès refusé. Votre compte a peut-être été bloqué.');enter(cur).catch(fail)}else say('Opération impossible : vérifiez votre connexion Internet.')}
+
+function bandeau(u,d){
+ $('pay').hidden=paye;document.body.classList.toggle('nonpaye',!paye);
+ if(paye)return;
+ const fini=d.status==='approved';
+ $('pay_txt').innerHTML=`<b>${fini?'Abonnement expiré le '+jour(d.fin):'Abonnement non payé'}</b><br>Vous pouvez voir et remplir l'application, mais le <b>PDF et l'impression sont bloqués</b>.<br>Réglez <b>1000 F</b> (valable ${DUREE} mois) au <b>${PAY_NUM}</b> par Nita, Amana, Airtel Money ou Wave, envoyez la preuve, puis touchez « Actualiser ».`;
+ $('pay_wa').onclick=()=>window.open('https://wa.me/'+normTel(PAY_NUM)+'?text='+encodeURIComponent(`Bonjour, je paie l'abonnement de 1000 F du logiciel de relevé (numéro ${telOf({tel:d.tel,email:u.email})}). Voici la preuve de paiement.`),'_blank');
+ $('pay_rf').onclick=()=>enter(u).catch(fail);
+}
+/* arrête le clic avant qu'il atteigne le bouton PDF ou Imprimer */
+document.addEventListener('click',async e=>{
+ if(paye||!e.target.closest('#dlpdf,#print,#t_pdf,#t_print,#b_pdf1,#b_pdfall'))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(await sure('Le PDF et l\'impression sont réservés aux abonnés : 1000 F pour '+DUREE+' mois.\n\nTouchez OK pour envoyer votre preuve de paiement sur WhatsApp.'))$('pay_wa').click();
+},true);
 
 async function startApp(u,d){
+ bandeau(u,d);
  gate.hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('bl').hidden=true;$('app').hidden=false;
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
@@ -681,7 +692,7 @@ $('out').onclick=logout;$('out2').onclick=logout;
 /* ---------- administration ---------- */
 let users=[];
 const ST={pending:'En attente',approved:'Approuvé',blocked:'Bloqué',deleted:'Supprimé'};
-async function openAdmin(){$('app').hidden=true;$('admin').hidden=false;$('a_list').textContent='Chargement…';
+async function openAdmin(){$('pay').hidden=true;$('app').hidden=true;$('admin').hidden=false;$('a_list').textContent='Chargement…';
  try{users=(await F.getDocs(F.collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}));renderAdmin()}catch(e){$('a_list').textContent='Chargement impossible : '+(e.code||e.message)}}
 function actions(u){
  const b=(s,t,c='')=>`<button class="${c}" data-id="${esc(u.id)}" data-s="${s}">${t}</button> `;
@@ -718,7 +729,7 @@ function waRappel(u){
  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank');
 }
 $('toadmin').onclick=openAdmin;$('refr').onclick=openAdmin;
-$('back').onclick=()=>{$('admin').hidden=true;$('app').hidden=false};
+$('back').onclick=()=>{$('pay').hidden=paye;$('admin').hidden=true;$('app').hidden=false};
 $('a_q').oninput=renderAdmin;$('a_f').onchange=renderAdmin;$('a_s').onchange=renderAdmin;
 $('a_list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;
  const u=users.find(x=>x.id===b.dataset.id);if(!u)return;
