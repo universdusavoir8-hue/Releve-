@@ -66,7 +66,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div id="app" hidden>
 <div class="bar noprint">
 <button id="tots" class="sec">📘 Fiche temps scolaire</button>
-<button id="tobl" class="sec">📗 Bulletin CM / CE</button>
+<button id="tobl" class="sec">📗 Carnet de correspondance</button>
 <button id="save">Enregistrer le mois</button>
 <select id="list"></select>
 <button id="new" class="sec">Nouveau mois</button>
@@ -122,8 +122,8 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 </div>
 
 <div id="bl" class="noprint" hidden>
-<div class="bar"><button id="b_back" class="sec">← Relevé des présences</button><button id="b_save">Enregistrer la classe</button><select id="b_list"></select><button id="b_clear" class="sec">Nouvelle classe</button><label>Modèle <select id="b_niv"><option value="CM">CM1 / CM2</option><option value="CE">CE1 / CE2</option></select></label></div>
-<h2>Carnet de correspondance (bulletin CM / CE)</h2>
+<div class="bar"><button id="b_back" class="sec">← Relevé des présences</button><button id="b_save">Enregistrer la classe</button><select id="b_list"></select><button id="b_clear" class="sec">Nouvelle classe</button><label>Modèle <select id="b_niv"><option value="CM">CM1 / CM2</option><option value="CE">CE1 / CE2</option><option value="CP">CI / CP</option></select></label></div>
+<h2>Carnet de correspondance (bulletin CM / CE / CP-CI)</h2>
 <div class="head">
 <label>DREN <input id="b_dren"></label>
 <label>ICEP <input id="b_icep"></label>
@@ -319,7 +319,8 @@ const EMBLEM='/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCw
 const BL_MAT=[['LECTURE',10],['RÉDACTION',15],['DICTÉE',10],['CHANT',10],['FRANÇAIS',40],['MATHS',40],['EPS',10],['ETUDE DU MILIEU',30],['DESSIN',5],['',0]];
 /* modèles de carnet : CM (CM1, CM2) et CE (CE1, CE2) */
 const BL_CE=[['LECTURE',10],['COPIE',10],['ÉCRITURE',5],['MATHS',20],['HISTOIRE',10],['GÉOGRAPHIE',10],['SCIENCES',10],['RÉCIT/CHANT',10],['GRAMMAIRE',10],['CONJUGAISON',5],['ORTHOGRAPHE',10],['DESSIN',5],['EPS',10],['',0]];
-const BL_MOD={CM:{mat:BL_MAT,classe:'CM2'},CE:{mat:BL_CE,classe:'CE1'}};
+const BL_CP=[['LECTURE',10],['LANGAGE',10],['ÉCRITURE',5],['MATHS',10],['DESSIN',5],['COPIE',10],['EPS',10],['',0]];
+const BL_MOD={CM:{mat:BL_MAT,classe:'CM2'},CE:{mat:BL_CE,classe:'CE1'},CP:{mat:BL_CP,classe:'CP'}};
 const BL_H=['dren','icep','ecole','annee','classe','ens','dir'];
 const blBlank=(ecole,niv='CM')=>({niv,dren:'',icep:'',ecole:ecole||'',annee:'2026-2027',classe:BL_MOD[niv].classe,ens:'',dir:'',mat:BL_MOD[niv].mat.map(([n,c])=>({n,c:c||''})),el:[],sel:''});
 let bl=blBlank();
@@ -408,7 +409,7 @@ $('b_niv').onchange=async ev=>{const n=ev.target.value;
  const ancien=BL_MOD[bl.niv||'CM'].classe;
  bl.niv=n;bl.mat=BL_MOD[n].mat.map(([a,c])=>({n:a,c:c||''}));
  bl.el.forEach(e=>{e.notes=[{},{},{}]});
- if(!bl.classe||bl.classe===ancien||/^(CM|CE)\d?$/i.test(bl.classe.trim()))bl.classe=BL_MOD[n].classe;
+ if(!bl.classe||bl.classe===ancien||/^(CM|CE|CP|CI)\d?$/i.test(bl.classe.trim()))bl.classe=BL_MOD[n].classe;
  blShow();blDraft()};
 $('b_clear').onclick=async()=>{if(!await sure('Nouvelle classe vide ? Enregistrez d\'abord la classe actuelle.'))return;
  const o=bl;bl={...blBlank(o.ecole,o.niv),dren:o.dren,icep:o.icep,dir:o.dir};blShow();blDraft()};
