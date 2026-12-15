@@ -42,6 +42,10 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 .st-pending{color:#a15c00;font-weight:bold}.st-approved{color:#146c2e;font-weight:bold}.st-blocked{color:#b00020;font-weight:bold}
 #dlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;align-items:flex-start;justify-content:center;padding:60px 16px}
 #dlg.on{display:flex}
+#odlg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:21;align-items:flex-start;justify-content:center;padding:60px 16px}
+#odlg.on{display:flex}
+#obox{background:#fff;padding:16px;border-radius:8px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+#otxt{font-size:15px}
 #dbox{background:#fff;padding:16px;border-radius:8px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
 #ts table{min-width:1100px}
 #ts td input{width:58px}#ts td input.cl{width:64px}#ts td input.mini{width:30px}
@@ -156,6 +160,8 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="wrap"><div id="a_list"></div></div>
 </div>
 
+<div id="odlg" class="noprint"><div id="obox"><div id="otxt"></div>
+<button type="button" id="o_open">📄 Ouvrir le fichier</button><button type="button" id="o_share" class="sec">Partager (WhatsApp...)</button><button type="button" id="o_close" class="sec">Fermer</button></div></div>
 <div id="dlg" class="noprint"><div id="dbox"><div id="dtxt"></div><button type="button" id="dok">OK</button><button type="button" id="dno" class="sec">Annuler</button></div></div>
 
 <script type="module">
@@ -170,6 +176,23 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function box(text,two){return new Promise(done=>{$('dtxt').textContent=text;$('dno').style.display=two?'':'none';$('dlg').className='noprint on';
  const end=v=>{$('dlg').className='noprint';done(v)};$('dok').onclick=()=>end(true);$('dno').onclick=()=>end(false)})}
 const say=t=>box(t,false),sure=t=>box(t,true);
+
+/* ---------- PDF : téléchargement, puis choix « Ouvrir le fichier » ---------- */
+function livrePdf(blob,nom){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=nom;document.body.appendChild(a);a.click();a.remove();
+ const f=new File([blob],nom,{type:'application/pdf'});
+ const partager=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nom});return true}}catch(e){if(e&&e.name==='AbortError')return true}return false};
+ $('otxt').innerHTML='<b>PDF créé</b><br>'+esc(nom)+'<br><small>Il a été enregistré sur votre téléphone.</small>';
+ $('odlg').className='noprint on';
+ $('o_close').onclick=()=>{$('odlg').className='noprint'};
+ $('o_open').onclick=async()=>{
+  let w=null;try{w=window.open(url,'_blank')}catch(e){}
+  if(w)return;
+  if(await partager())return;
+  $('otxt').innerHTML='<b>Ouverture impossible ici.</b><br>Ouvrez l\'application « Fichiers » (ou « Mes fichiers »), dossier <b>Téléchargements</b>, puis touchez <b>'+esc(nom)+'</b>.'};
+ $('o_share').onclick=async()=>{if(!await partager())$('otxt').innerHTML='<b>Le partage n\'est pas disponible sur cet appareil.</b><br>Ouvrez « Fichiers » > Téléchargements, appuyez longuement sur <b>'+esc(nom)+'</b>, puis « Partager ».'};
+}
 
 /* ---------- calculs ---------- */
 const C=['JE','CI','CP','CE1','CE2','CM1','CM2'];
@@ -238,8 +261,7 @@ function pdfBlob(c,W,H){
  const xr=out.length;out+=`xref\n0 ${o.length+1}\n0000000000 65535 f \n`+off.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
  return new Blob([Uint8Array.from(out,ch=>ch.charCodeAt(0))],{type:'application/pdf'});
 }
-$('dlpdf').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(makePdf());
- a.download='Releve '+($('mois').value.replace(/[^\w\- ]/g,'').trim()||'mensuel')+'.pdf';document.body.appendChild(a);a.click();a.remove()};
+$('dlpdf').onclick=()=>livrePdf(makePdf(),'Releve '+($('mois').value.replace(/[^\w\- ]/g,'').trim()||'mensuel')+'.pdf');
 $('print').onclick=()=>window.print();
 
 /* ---------- fiche de synthèse mensuelle du temps scolaire ---------- */
@@ -311,8 +333,7 @@ function tsPdf(){
  text('Nom et visa du représentant du CGDES',M+560,yb,10,1);text(v('t_cgdes'),M+560,yb+16,10);
  return pdfBlob(c,W,H);
 }
-$('t_pdf').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(tsPdf());
- a.download='Temps scolaire '+($('t_mois').value.replace(/[^\w\- ]/g,'').trim()||'mensuel')+'.pdf';document.body.appendChild(a);a.click();a.remove()};
+$('t_pdf').onclick=()=>livrePdf(tsPdf(),'Temps scolaire '+($('t_mois').value.replace(/[^\w\- ]/g,'').trim()||'mensuel')+'.pdf');
 
 /* ---------- bulletin scolaire CM (carnet de correspondance) ---------- */
 const EMBLEM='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';
@@ -462,7 +483,7 @@ function blPdf(list){
  const xr=out.length;out+=`xref\n0 ${o.length+1}\n0000000000 65535 f \n`+off.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
  return new Blob([Uint8Array.from(out,ch=>ch.charCodeAt(0))],{type:'application/pdf'});
 }
-function blDownload(list,nom){const a=document.createElement('a');a.href=URL.createObjectURL(blPdf(list));a.download='Bulletin '+(nom.replace(/[^\p{L}\d\- ]/gu,'').trim()||'CM')+'.pdf';document.body.appendChild(a);a.click();a.remove()}
+function blDownload(list,nom){livrePdf(blPdf(list),'Bulletin '+(nom.replace(/[^\p{L}\d\- ]/gu,'').trim()||'CM')+'.pdf')}
 $('b_pdf1').onclick=()=>{const e=blEl();if(!e)return say('Ajoutez d\'abord un élève.');blDownload([e],e.nom)};
 $('b_pdfall').onclick=()=>{if(!bl.el.length)return say('Ajoutez d\'abord des élèves.');blDownload(bl.el,blName(bl))};
 
