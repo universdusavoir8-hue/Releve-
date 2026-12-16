@@ -19,6 +19,8 @@ td input{width:44px;border:0;background:#fff8d6;text-align:center;font-size:13px
 tfoot td{font-weight:bold;background:#eee}
 td.err{background:#ffc9c9}
 input.auto{background:#e8f5e9;font-weight:bold;color:#1b5e20}
+input.pe{background:#fff8dc}
+input.pe.err{background:#ffc9c9}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
 button,.file{padding:9px 12px;border:1px solid #1d4e89;background:#1d4e89;color:#fff;border-radius:6px;font-size:13px;cursor:pointer}
 button.sec{background:#fff;color:#1d4e89}
@@ -115,7 +117,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <label>Mois de <input id="t_mois" placeholder="Novembre 2026"></label>
 </div>
 <p style="font-size:12px">H/F : Homme ou Femme. T/S : Titulaire ou Suppléant. C/F : Contractuel ou Fonctionnaire. DE : directeur chargé de cours.</p>
-<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Saisissez seulement le temps dû et les causes de temps perdu.</b> Le temps perdu et le temps effectué se calculent tout seuls.</p>
+<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Saisissez seulement le temps perdu.</b> Le temps effectué se calcule tout seul (dû − perdu). Les causes sont facultatives : si vous ne saisissez pas le temps perdu, il est égal au total des causes.</p>
 <div class="wrap"><table><thead><tr><th rowspan="2">N°</th><th rowspan="2">Classe</th><th rowspan="2">H/F</th><th rowspan="2">T/S</th><th rowspan="2">C/F</th><th rowspan="2">DE</th><th colspan="3">Temps scolaire (minutes)</th><th colspan="5">Temps perdu selon les causes (minutes)</th></tr>
 <tr><th>dû</th><th>perdu</th><th>effectué</th><th>Environne&shy;ment / Infrastructures</th><th>Raisons sociales</th><th>Raisons administratives et professionnelles</th><th>Perception salaires / pécules</th><th>Autres</th></tr></thead><tbody id="t_body"></tbody><tfoot><tr id="t_tot"></tr></tfoot></table></div>
 <p id="t_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
@@ -267,22 +269,24 @@ $('dlpdf').onclick=()=>livrePdf(makePdf(),'Releve '+($('mois').value.replace(/[^
 $('print').onclick=()=>window.print();
 
 /* ---------- fiche de synthèse mensuelle du temps scolaire ---------- */
-const TN=15,TI=['cl','hf','tsu','fc','de'],TV=['du','ef','c1','c2','c3','c4','c5'];
+const TN=15,TI=['cl','hf','tsu','fc','de'],TV=['du','pe','ef','c1','c2','c3','c4','c5'];
 const TH=['ecole','dren','dden','iepp','sp','annee','mois','date','dir','cgdes'];
 const TC=['Causes environnementales /\nInfrastructures','Raisons\nsociales','Raisons administratives\net professionnelles','Perception\nsalaires/pécules','Autres'];
 const tsIds=[...TH.map(k=>'t_'+k),...Array.from({length:TN},(_,n)=>[...TI,...TV].map(k=>`t${n}_${k}`)).flat()];
-$('t_body').innerHTML=Array.from({length:TN},(_,n)=>`<tr><th>${n+1}</th>${TI.map(k=>`<td><input class="${k==='cl'?'cl':'mini'}" id="t${n}_${k}" aria-label="${k} ligne ${n+1}"></td>`).join('')}<td><input type="number" min="0" inputmode="numeric" id="t${n}_du"></td><td id="t${n}_pe"></td><td><input class="auto" readonly tabindex="-1" aria-label="Temps effectué ligne ${n+1} (calculé)" id="t${n}_ef"></td>${[1,2,3,4,5].map(i=>`<td><input type="number" min="0" inputmode="numeric" id="t${n}_c${i}"></td>`).join('')}</tr>`).join('');
+$('t_body').innerHTML=Array.from({length:TN},(_,n)=>`<tr><th>${n+1}</th>${TI.map(k=>`<td><input class="${k==='cl'?'cl':'mini'}" id="t${n}_${k}" aria-label="${k} ligne ${n+1}"></td>`).join('')}<td><input type="number" min="0" inputmode="numeric" id="t${n}_du"></td><td><input type="number" min="0" inputmode="numeric" class="pe" id="t${n}_pe" aria-label="Temps perdu ligne ${n+1}"></td><td><input class="auto" readonly tabindex="-1" aria-label="Temps effectué ligne ${n+1} (calculé)" id="t${n}_ef"></td>${[1,2,3,4,5].map(i=>`<td><input type="number" min="0" inputmode="numeric" id="t${n}_c${i}"></td>`).join('')}</tr>`).join('');
 function tsRefresh(){
  const tot={du:0,pe:0,ef:0,c1:0,c2:0,c3:0,c4:0,c5:0},err=[];
  for(let n=0;n<TN;n++){
   const raw=k=>$(`t${n}_${k}`).value,v={};TV.forEach(k=>v[k]=num(`t${n}_${k}`));
-  /* on saisit seulement le temps dû et les causes : perdu = total des causes ; effectué = dû − perdu */
-  const ok=raw('du')!=='',causes=v.c1+v.c2+v.c3+v.c4+v.c5,nom=raw('cl')||'Ligne '+(n+1),pe=ok?causes:0,ef=ok?Math.max(0,v.du-causes):0;
-  $(`t${n}_pe`).textContent=ok?pe:'';
+  /* on saisit seulement le temps perdu (le temps dû reste rempli) : effectué = dû − perdu.
+     Si le temps perdu n'est pas saisi mais que des causes le sont, perdu = total des causes. */
+  const ok=raw('du')!=='',causes=v.c1+v.c2+v.c3+v.c4+v.c5,nom=raw('cl')||'Ligne '+(n+1);
+  const pe=ok?(raw('pe')!==''?v.pe:causes):0,ef=ok?Math.max(0,v.du-pe):0;
+  $(`t${n}_pe`).placeholder=ok&&raw('pe')===''&&causes?String(causes):'';
   $(`t${n}_ef`).value=ok?ef:'';
-  const why=ok&&causes>v.du?'les causes ('+causes+' min) dépassent le temps dû':(!ok&&causes)?'saisissez le temps dû':'';
+  const why=!ok&&(raw('pe')!==''||causes)?'saisissez le temps dû':ok&&pe>v.du?'le temps perdu ('+pe+' min) dépasse le temps dû':ok&&causes&&causes!==pe?`temps perdu ${pe} min, mais les causes totalisent ${causes} min`:'';
   if(why)err.push('⚠ '+nom+' : '+why);
-  $(`t${n}_pe`).className=why?'err':'';
+  $(`t${n}_pe`).className=why?'pe err':'pe';
   tot.du+=v.du; /* synthèse : temps dû de toutes les classes, même avant la saisie de l'effectué */
   if(ok){tot.ef+=ef;tot.pe+=pe}
   for(let i=1;i<6;i++)tot['c'+i]+=v['c'+i];
@@ -308,8 +312,8 @@ $('t_save').onclick=async()=>{const m=$('t_mois').value.trim();if(!m)return say(
  try{const s=tsState();const ok=await tsSave(m,s);mem.ts[m]=s;tsMenu();say(enregistre('Fiche enregistrée',ok))}catch(e){denied(e)}};
 $('t_list').onchange=async e=>{const s=mem.ts[e.target.value];e.target.value='';
  if(s&&await sure('Ouvrir cette fiche ? La saisie non enregistrée sera remplacée.')){tsLoad(s);tsDraft()}};
-$('t_new').onclick=async()=>{if(!await sure('Nouvelle fiche ? Les classes sont gardées, les minutes effacées. Enregistrez d\'abord la fiche actuelle.'))return;
- for(let n=0;n<TN;n++)TV.forEach(k=>$(`t${n}_${k}`).value='');$('t_mois').value='';$('t_date').value='';$('t_all').value='';tsRefresh();tsDraft()};
+$('t_new').onclick=async()=>{if(!await sure('Nouvelle fiche ? Les classes et le temps dû sont gardés, le temps perdu et les causes sont effacés. Enregistrez d\'abord la fiche actuelle.'))return;
+ for(let n=0;n<TN;n++)TV.filter(k=>k!=='du').forEach(k=>$(`t${n}_${k}`).value='');$('t_mois').value='';$('t_date').value='';tsRefresh();tsDraft()};
 $('t_print').onclick=()=>window.print();
 function tsPdf(){
  const W=842,H=595,M=22;let c='0.6 w\n';
@@ -329,7 +333,7 @@ function tsPdf(){
  ['N°','Classe','H/F','T/S','C/F','DE'].forEach((t,i)=>cell(t,X[i],y0,cw[i],h1+h2,1,1));
  cell('Temps scolaire (en minutes)',X[6],y0,sum(6,9),h1,1,1);['dû','perdu','effectué'].forEach((t,i)=>cell(t,X[6+i],y0+h1,cw[6+i],h2,1,1));
  cell('Temps scolaire perdu en fonction des causes (en minutes)',X[9],y0,sum(9,14),h1,1,1);TC.forEach((t,i)=>cell(t,X[9+i],y0+h1,cw[9+i],h2,1,1,7.5));
- for(let n=0;n<TN;n++){const y=y0+h1+h2+n*rh;[n+1,...TI.map(k=>v(`t${n}_${k}`)),v(`t${n}_du`),$(`t${n}_pe`).textContent,v(`t${n}_ef`),...[1,2,3,4,5].map(i=>v(`t${n}_c${i}`))].forEach((t,i)=>cell(t,X[i],y,cw[i],rh,0,0,9))}
+ for(let n=0;n<TN;n++){const y=y0+h1+h2+n*rh;[n+1,...TI.map(k=>v(`t${n}_${k}`)),v(`t${n}_du`),v(`t${n}_du`)===''?'':(v(`t${n}_pe`)||$(`t${n}_pe`).placeholder||'0'),v(`t${n}_ef`),...[1,2,3,4,5].map(i=>v(`t${n}_c${i}`))].forEach((t,i)=>cell(t,X[i],y,cw[i],rh,0,0,9))}
  const yt=y0+h1+h2+TN*rh;cell('Synthèse mensuelle',X[0],yt,sum(0,6),22,1,1,9);[...$('t_tot').children].slice(1).forEach((td,i)=>cell(td.textContent,X[6+i],yt,cw[6+i],22,1,1,9));
  const yb=yt+38;
  text('Date : '+(fr(v('t_date'))||'____ / ____ / ______'),M,yb,10,1);
