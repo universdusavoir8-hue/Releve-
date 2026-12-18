@@ -6,6 +6,24 @@
 <title>Relevé mensuel des présences</title>
 <style>
 [hidden]{display:none!important}
+/* tableau de bord (vert naturel) */
+#home{--f:#2f5d3a;--l:#5a8f3c;--m:#8aa85f;--c:#f3f6ec;margin:0 -12px -12px;min-height:100vh;background:var(--c);color:#1f3324}
+#pay[hidden]+#nonpaye+#home{margin-top:-12px}
+#home .top{background:linear-gradient(135deg,#2f5d3a,#4a7c3a);color:#fff;padding:22px 18px 26px;border-radius:0 0 22px 22px}
+#home .top small{opacity:.85;font-size:13px}
+#home h1{margin:4px 0 6px;font-size:22px}
+#home .abo{display:inline-block;margin-top:8px;background:rgba(255,255,255,.18);padding:5px 12px;border-radius:14px;font-size:13px}
+#home .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;padding:18px;max-width:980px;margin:0 auto}
+#home .tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#fff;color:#1f3324;border:1px solid #d5e0c6;border-top:5px solid var(--l);border-radius:14px;padding:18px 16px;min-height:150px;box-shadow:0 2px 6px rgba(47,93,58,.10);font-size:14px;cursor:pointer}
+#home .tile:active{transform:scale(.98);background:#eef4e2}
+#home .tile .ic{font-size:32px;line-height:1}
+#home .tile b{font-size:17px;color:var(--f)}
+#home .tile span{color:#4b5f4f;font-size:13px}
+#home .tile em{margin-top:auto;font-style:normal;font-size:12px;color:#fff;background:var(--l);padding:3px 10px;border-radius:12px}
+#home .foot{display:flex;flex-wrap:wrap;gap:10px;padding:0 18px 24px;max-width:980px;margin:0 auto}
+#home .foot button{background:#fff;color:var(--f);border:1px solid var(--m)}
+#home .foot button.wa2{background:#25d366;color:#fff;border-color:#25d366}
+#home .foot button.red{background:#fff;color:#8a3b2e;border-color:#c9a59b}
 body{font-family:Arial,sans-serif;margin:0;padding:12px;background:#fff;color:#111}
 h2{text-align:center;font-size:17px;margin:12px 0}
 .head{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}
@@ -70,10 +88,21 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 </div>
 <div id="nonpaye">Impression réservée aux comptes dont l'abonnement est payé.</div>
 
+<div id="home" class="noprint" hidden>
+<div class="top"><small>Tableau de bord</small><h1 id="h_ecole">École</h1><div id="h_nom"></div><div class="abo" id="h_abo"></div></div>
+<div class="grid">
+<button type="button" class="tile" id="h_rel"><span class="ic">📊</span><b>Relevé mensuel</b><span>Présences et absences du mois, totaux et pourcentages</span><em id="h_n1"></em></button>
+<button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
+<button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet de correspondance</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
+</div>
+<div class="foot"><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button><button type="button" id="h_out" class="red">Déconnexion</button></div>
+</div>
+
 <div id="app" hidden>
 <div class="bar noprint">
-<button id="tots" class="sec">📘 Fiche temps scolaire</button>
-<button id="tobl" class="sec">📗 Carnet de correspondance</button>
+<button id="tohome" class="sec">🏠 Tableau de bord</button>
+<button id="tots" class="sec" hidden>📘 Fiche temps scolaire</button>
+<button id="tobl" class="sec" hidden>📗 Carnet de correspondance</button>
 <button id="save">Enregistrer le mois</button>
 <select id="list"></select>
 <button id="new" class="sec">Nouveau mois</button>
@@ -104,7 +133,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 </div>
 
 <div id="ts" hidden>
-<div class="bar noprint"><button id="t_back" class="sec">← Relevé des présences</button><button id="t_save">Enregistrer la fiche</button><select id="t_list"></select><button id="t_new" class="sec">Nouvelle fiche</button><button id="t_pdf">Télécharger le PDF</button><button id="t_print" class="sec">Imprimer</button></div>
+<div class="bar noprint"><button id="t_back" class="sec">← Tableau de bord</button><button id="t_save">Enregistrer la fiche</button><select id="t_list"></select><button id="t_new" class="sec">Nouvelle fiche</button><button id="t_pdf">Télécharger le PDF</button><button id="t_print" class="sec">Imprimer</button></div>
 <div class="noprint bar"><label>Temps dû (minutes) pour toutes les classes <input id="t_all" type="number" min="0" style="width:80px"></label></div>
 <h2>Fiche de synthèse mensuelle du suivi du temps scolaire par école</h2>
 <div class="head">
@@ -130,7 +159,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 </div>
 
 <div id="bl" class="noprint" hidden>
-<div class="bar"><button id="b_back" class="sec">← Relevé des présences</button><button id="b_save">Enregistrer la classe</button><select id="b_list"></select><button id="b_clear" class="sec">Nouvelle classe</button><label>Modèle <select id="b_niv"><option value="CM">CM1 / CM2</option><option value="CE">CE1 / CE2</option><option value="CP">CI / CP</option></select></label></div>
+<div class="bar"><button id="b_back" class="sec">← Tableau de bord</button><button id="b_save">Enregistrer la classe</button><select id="b_list"></select><button id="b_clear" class="sec">Nouvelle classe</button><label>Modèle <select id="b_niv"><option value="CM">CM1 / CM2</option><option value="CE">CE1 / CE2</option><option value="CP">CI / CP</option></select></label></div>
 <h2>Carnet de correspondance (bulletin CM / CE / CP-CI)</h2>
 <div class="head">
 <label>DREN <input id="b_dren"></label>
@@ -302,8 +331,8 @@ const tsDraft=()=>{try{localStorage.setItem(tsKey(),JSON.stringify(tsState()))}c
 const tsMenu=()=>{const l=$('t_list');l.length=0;l.add(new Option('Fiches enregistrées…',''));Object.keys(mem.ts).forEach(m=>l.add(new Option(m,m)))};
 function tsStart(ecole){tsMenu();let dr=null;try{dr=JSON.parse(localStorage.getItem(tsKey()))}catch(e){}tsLoad(dr||tsBlank(ecole))}
 const tsSave=(m,s)=>cloudSave('TS '+m,s);
-$('tots').onclick=()=>{$('app').hidden=true;$('ts').hidden=false};
-$('t_back').onclick=()=>{$('ts').hidden=true;$('app').hidden=false};
+$('tots').onclick=()=>nav('ts');
+$('t_back').onclick=()=>nav('home');
 $('ts').addEventListener('input',e=>{if(e.target.id==='t_list')return;
  if(e.target.id==='t_all')for(let n=0;n<TN;n++)if($(`t${n}_cl`).value)$(`t${n}_du`).value=$('t_all').value;
  tsRefresh();tsDraft()});
@@ -410,8 +439,8 @@ function blCalc(){
 }
 function blStart(ecole){blMenu();let dr=null;try{dr=JSON.parse(localStorage.getItem(blKey()))}catch(e){}bl=dr||blBlank(ecole);blShow()}
 const blSave=(m,d)=>cloudSave('BL '+m,{json:JSON.stringify(d)});
-$('tobl').onclick=()=>{$('app').hidden=true;$('bl').hidden=false};
-$('b_back').onclick=()=>{$('bl').hidden=true;$('app').hidden=false};
+$('tobl').onclick=()=>nav('bl');
+$('b_back').onclick=()=>nav('home');
 $('bl').addEventListener('input',ev=>{const x=ev.target,d=x.dataset,e=blEl();
  if(['b_list','b_el','b_new','b_trim','b_xl'].includes(x.id))return;
  if(d.m!==undefined)bl.mat[d.m].n=x.value;
@@ -584,7 +613,20 @@ $('b_model').onclick=()=>{const t=+$('b_trim').value,a=document.createElement('a
 
 /* ---------- écran d'accueil (connexion) ---------- */
 const gate=$('gate');
-function showGate(inner){document.getElementById('pay').hidden=true;gate.innerHTML=`<div class="card"><h2 style="margin:0">Relevé mensuel des présences</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('bl').hidden=true}
+/* navigation : un seul écran à la fois */
+let homeUser=null;
+function nav(nom){['home','app','ts','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
+function homeStats(){
+ if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
+ $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
+ $('h_nom').textContent=d.nom||telOf({email:u.email});
+ $('h_abo').textContent=isAdmin?'Administrateur':paye?(d.fin?'✅ Abonnement actif jusqu\'au '+jour(d.fin):'✅ Abonnement actif'):(d.status==='approved'?'⚠ Abonnement expiré le '+jour(d.fin):'⚠ Abonnement non payé : PDF et impression bloqués');
+ const t=(k,un,pl)=>k?k+' '+(k>1?pl:un):'Rien d\'enregistré';
+ $('h_n1').textContent=t(n(mem.months),'mois enregistré','mois enregistrés');
+ $('h_n2').textContent=t(n(mem.ts),'fiche enregistrée','fiches enregistrées');
+ $('h_n3').textContent=t(n(mem.bl),'classe enregistrée','classes enregistrées');
+}
+function showGate(inner){document.getElementById('pay').hidden=true;$('home').hidden=true;gate.innerHTML=`<div class="card"><h2 style="margin:0">Relevé mensuel des présences</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('bl').hidden=true}
 
 if(CFG.apiKey.startsWith('COLLER')){
  showGate('<b>Configuration manquante</b><div>Le logiciel n\'est pas encore relié à Firebase. Suivez le « Guide de mise en ligne » pour coller votre configuration dans le fichier.</div>');
@@ -709,7 +751,7 @@ document.addEventListener('click',async e=>{
 
 async function startApp(u,d){
  bandeau(u,d);
- gate.hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('bl').hidden=true;$('app').hidden=false;
+ gate.hidden=true;homeUser={u,d};nav('home');
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
  mem={months:{},ts:{},bl:{}};
@@ -721,6 +763,8 @@ async function startApp(u,d){
  if(!$('ecole').value)$('ecole').value=d.ecole||'';
  tsStart(d.ecole);
  blStart(d.ecole);
+ $('h_adm').hidden=!isAdmin;$('h_wa').hidden=isAdmin;
+ homeStats();
 }
 document.addEventListener('input',e=>{if(e.target.closest('#app')&&e.target.id!=='imp'&&e.target.id!=='list'){
  if(e.target.id==='all')C.forEach(c=>{if($(c+'_ig').value||$(c+'_if').value)$(c+'_j').value=$('all').value});
@@ -738,11 +782,13 @@ $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
   menu();tsMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');
+$('h_adm').onclick=()=>$('toadmin').click();$('h_wa').onclick=()=>contactAdmin();$('h_out').onclick=logout;
 
 /* ---------- administration ---------- */
 let users=[];
 const ST={pending:'En attente',approved:'Approuvé',blocked:'Bloqué',deleted:'Supprimé'};
-async function openAdmin(){$('pay').hidden=true;$('app').hidden=true;$('admin').hidden=false;$('a_list').textContent='Chargement…';
+async function openAdmin(){nav('admin');$('a_list').textContent='Chargement…';
  try{users=(await F.getDocs(F.collection(db,'users'))).docs.map(d=>({id:d.id,...d.data()}));renderAdmin()}catch(e){$('a_list').textContent='Chargement impossible : '+(e.code||e.message)}}
 function actions(u){
  const b=(s,t,c='')=>`<button class="${c}" data-id="${esc(u.id)}" data-s="${s}">${t}</button> `;
@@ -779,7 +825,7 @@ function waRappel(u){
  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t),'_blank');
 }
 $('toadmin').onclick=openAdmin;$('refr').onclick=openAdmin;
-$('back').onclick=()=>{$('pay').hidden=paye;$('admin').hidden=true;$('app').hidden=false};
+$('back').onclick=()=>nav('home');
 $('a_q').oninput=renderAdmin;$('a_f').onchange=renderAdmin;$('a_s').onchange=renderAdmin;
 $('a_list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;
  const u=users.find(x=>x.id===b.dataset.id);if(!u)return;
