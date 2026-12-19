@@ -15,6 +15,8 @@
 #pay[hidden]+#nonpaye+#home{margin-top:-12px}
 #home .top{background:linear-gradient(135deg,#2f5d3a,#4a7c3a);color:#fff;padding:22px 18px 26px;border-radius:0 0 22px 22px}
 #home .top small{opacity:.85;font-size:13px}
+#home .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#home .topbar button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:16px;padding:5px 12px;font-size:12px}
 #home h1{margin:4px 0 6px;font-size:22px}
 #home .abo{display:inline-block;margin-top:8px;background:rgba(255,255,255,.18);padding:5px 12px;border-radius:14px;font-size:13px}
 #home .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;padding:18px;max-width:980px;margin:0 auto}
@@ -93,13 +95,13 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div id="nonpaye">Impression réservée aux comptes dont l'abonnement est payé.</div>
 
 <div id="home" class="noprint" hidden>
-<div class="top"><small>Tableau de bord</small><h1 id="h_ecole">École</h1><div id="h_nom"></div><div class="abo" id="h_abo"></div></div>
+<div class="top"><div class="topbar"><small>Tableau de bord</small><button type="button" id="h_out">Se déconnecter</button></div><h1 id="h_ecole">École</h1><div id="h_nom"></div><div class="abo" id="h_abo"></div></div>
 <div class="grid">
 <button type="button" class="tile" id="h_rel"><span class="ic">📊</span><b>Relevé mensuel</b><span>Présences et absences du mois, totaux et pourcentages</span><em id="h_n1"></em></button>
 <button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
 <button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet de correspondance</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
 </div>
-<div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button><button type="button" id="h_out" class="red">Déconnexion</button></div>
+<div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
 <div id="app" hidden>
@@ -793,7 +795,7 @@ const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;if(!installee())$('h_inst').hidden=false});
 addEventListener('appinstalled',()=>{invite=null;$('h_inst').hidden=true;say('Application installée. Ouvrez-la depuis votre écran d\'accueil.')});
 $('h_inst').onclick=async()=>{if(!invite)return;invite.prompt();await invite.userChoice.catch(()=>{});invite=null;$('h_inst').hidden=true};
-$('h_adm').onclick=()=>$('toadmin').click();$('h_wa').onclick=()=>contactAdmin();$('h_out').onclick=logout;
+$('h_adm').onclick=()=>$('toadmin').click();$('h_wa').onclick=()=>contactAdmin();$('h_out').onclick=async()=>{if(await sure('Se déconnecter ?'))logout()};
 
 /* ---------- administration ---------- */
 let users=[];
