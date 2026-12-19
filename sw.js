@@ -17,14 +17,14 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   if (req.mode === 'navigate') {
-    /* La page : version en ligne si elle répond en 4 s (pour recevoir les mises à jour), sinon la copie */
+    /* La page : version en ligne si elle répond en 8 s (pour recevoir les mises à jour), sinon la copie */
     const reseau = fetch(req).then(async r => {
       if (!r.ok) throw new Error(r.status);
       await (await caches.open(CACHE)).put('./', r.clone());
       return r;
     });
     e.waitUntil(reseau.catch(() => {}));
-    const lent = new Promise((_, non) => setTimeout(non, 4000));
+    const lent = new Promise((_, non) => setTimeout(non, 8000));
     e.respondWith(Promise.race([reseau, lent])
       .catch(async () => (await caches.match('./')) || reseau));
     return;

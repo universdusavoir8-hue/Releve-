@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Relevé mensuel des présences</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f5d3a">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 [hidden]{display:none!important}
 /* tableau de bord (vert naturel) */
@@ -95,7 +99,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
 <button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet de correspondance</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
 </div>
-<div class="foot"><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button><button type="button" id="h_out" class="red">Déconnexion</button></div>
+<div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button><button type="button" id="h_out" class="red">Déconnexion</button></div>
 </div>
 
 <div id="app" hidden>
@@ -783,6 +787,12 @@ $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   menu();tsMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
 $('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');
+/* installation comme application (sans APK) */
+let invite=null;
+const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();invite=e;if(!installee())$('h_inst').hidden=false});
+addEventListener('appinstalled',()=>{invite=null;$('h_inst').hidden=true;say('Application installée. Ouvrez-la depuis votre écran d\'accueil.')});
+$('h_inst').onclick=async()=>{if(!invite)return;invite.prompt();await invite.userChoice.catch(()=>{});invite=null;$('h_inst').hidden=true};
 $('h_adm').onclick=()=>$('toadmin').click();$('h_wa').onclick=()=>contactAdmin();$('h_out').onclick=logout;
 
 /* ---------- administration ---------- */
