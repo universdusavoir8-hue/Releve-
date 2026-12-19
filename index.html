@@ -19,6 +19,8 @@
 #home .topbar button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:16px;padding:5px 12px;font-size:12px}
 #home h1{margin:4px 0 6px;font-size:22px}
 #home .abo{display:inline-block;margin-top:8px;background:rgba(255,255,255,.18);padding:5px 12px;border-radius:14px;font-size:13px}
+#home .sec3{max-width:980px;margin:18px auto 0;padding:8px 18px;font-size:15px;letter-spacing:.5px;color:#fff;background:var(--f);border-radius:0}
+#home .sec3+.grid{padding-top:12px}
 #home .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;padding:18px;max-width:980px;margin:0 auto}
 #home .tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#fff;color:#1f3324;border:1px solid #d5e0c6;border-top:5px solid var(--l);border-radius:14px;padding:18px 16px;min-height:150px;box-shadow:0 2px 6px rgba(47,93,58,.10);font-size:14px;cursor:pointer}
 #home .tile:active{transform:scale(.98);background:#eef4e2}
@@ -98,12 +100,16 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 
 <div id="home" class="noprint" hidden>
 <div class="top"><div class="topbar"><small>Tableau de bord</small><button type="button" id="h_out">Se déconnecter</button></div><h1 id="h_ecole">École</h1><div id="h_nom"></div><div class="abo" id="h_abo"></div></div>
+<h3 class="sec3">🏫 ÉCOLE PRIMAIRE</h3>
 <div class="grid">
 <button type="button" class="tile" id="h_rel"><span class="ic">📊</span><b>Relevé mensuel</b><span>Présences et absences du mois, totaux et pourcentages</span><em id="h_n1"></em></button>
 <button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
-<button type="button" class="tile" id="h_sx"><span class="ic">🏫</span><b>Secteur pédagogique</b><span>Relevé mensuel de toutes les écoles du secteur, avec total général</span><em id="h_n4"></em></button>
-<button type="button" class="tile" id="h_st"><span class="ic">⏱</span><b>Temps scolaire du secteur</b><span>Suivi du temps scolaire des enseignants du secteur pédagogique</span><em id="h_n5"></em></button>
 <button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet de correspondance</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
+</div>
+<h3 class="sec3">📋 SECTEUR PÉDAGOGIQUE</h3>
+<div class="grid">
+<button type="button" class="tile" id="h_sx"><span class="ic">🏫</span><b>Relevé mensuel du secteur</b><span>Relevé mensuel de toutes les écoles du secteur, avec total général</span><em id="h_n4"></em></button>
+<button type="button" class="tile" id="h_st"><span class="ic">⏱</span><b>Temps scolaire du secteur</b><span>Suivi du temps scolaire des enseignants du secteur pédagogique</span><em id="h_n5"></em></button>
 </div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
