@@ -44,6 +44,7 @@ tfoot td{font-weight:bold;background:#eee}
 td.err{background:#ffc9c9}
 input.auto{background:#e8f5e9;font-weight:bold;color:#1b5e20}
 input.pe{background:#fff8dc}
+#sx td input{width:62px}#sx td input.nm{width:200px;text-align:left}#sx td.c{font-size:12px;white-space:nowrap}#sx th{background:#e6efdc}
 input.pe.err{background:#ffc9c9}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
 button,.file{padding:9px 12px;border:1px solid #1d4e89;background:#1d4e89;color:#fff;border-radius:6px;font-size:13px;cursor:pointer}
@@ -82,7 +83,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #bl select,#bl textarea{padding:8px;font-size:14px}#bl textarea{width:100%;box-sizing:border-box}
 #nonpaye{display:none}
 @media print{body.nonpaye>*{display:none!important}body.nonpaye>#nonpaye{display:block!important}}
-@media print{#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
+@media print{#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -99,6 +100,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="grid">
 <button type="button" class="tile" id="h_rel"><span class="ic">📊</span><b>Relevé mensuel</b><span>Présences et absences du mois, totaux et pourcentages</span><em id="h_n1"></em></button>
 <button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
+<button type="button" class="tile" id="h_sx"><span class="ic">🏫</span><b>Secteur pédagogique</b><span>Relevé mensuel de toutes les écoles du secteur, avec total général</span><em id="h_n4"></em></button>
 <button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet de correspondance</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
 </div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
@@ -160,6 +162,32 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <label>Date <input id="t_date" type="date"></label>
 <label>Directeur d'école <input id="t_dir"></label>
 <label>Représentant du CGDES <input id="t_cgdes"></label>
+</div>
+<div style="height:60px"></div>
+</div>
+
+<div id="sx" hidden>
+<div class="bar noprint"><button id="x_back" class="sec">← Tableau de bord</button><button id="x_save">Enregistrer le relevé</button><select id="x_list"></select><button id="x_new" class="sec">Nouveau mois</button><button id="x_pdf">Télécharger le PDF</button></div>
+<div class="noprint bar"><label>Demi-journées ouvrées pour toutes les écoles <input id="x_all" type="number" min="0" style="width:80px"></label></div>
+<div class="head" style="margin-top:6px"><b style="grid-column:1/-1;font-size:16px">RÉPUBLIQUE DU NIGER</b>
+<label>DREN DE <input id="x_dren"></label>
+<label>IDENA DE <input id="x_dden"></label>
+<label>ICEP DE <input id="x_iepp"></label>
+<label>SECTEUR PÉDAGOGIQUE DE <input id="x_sp"></label>
+</div>
+<h2>Relevé mensuel des présences et absences par école du secteur pédagogique</h2>
+<div class="head">
+<label>Mois de <input id="x_mois" placeholder="Novembre 2026"></label>
+<label>Année scolaire <input id="x_annee"></label>
+</div>
+<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Pour chaque école, saisissez :</b> le nom, les demi-journées ouvrées, les inscrits (G et F) et les absences (G et F). Les présences possibles, les présences effectives et les pourcentages se calculent tout seuls, avec le total général.</p>
+<div class="wrap"><table id="x_tab"><thead><tr><th rowspan="2">N°</th><th rowspan="2">Nom de l'école</th><th rowspan="2">Demi-journées ouvrées</th><th colspan="3">Inscrits</th><th colspan="3">Absences du mois</th><th colspan="3">Présences possibles</th><th colspan="3">Présences effectives</th><th colspan="3">% des présences</th><th colspan="3">% des absences</th></tr><tr id="x_sub"></tr></thead><tbody id="x_body"></tbody><tfoot><tr id="x_tot"></tr></tfoot></table></div>
+<p id="x_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
+<div class="head">
+<label>Fait à <input id="x_lieu"></label>
+<label>Date <input id="x_date" type="date"></label>
+<label>Fonction du signataire <input id="x_fonc"></label>
+<label>Nom du signataire <input id="x_nom"></label>
 </div>
 <div style="height:60px"></div>
 </div>
@@ -377,6 +405,104 @@ function tsPdf(){
  return pdfBlob(c,W,H);
 }
 $('t_pdf').onclick=()=>livrePdf(tsPdf(),'Temps scolaire '+($('t_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
+
+/* ---------- relevé mensuel du secteur pédagogique (une ligne par école) ---------- */
+const XN=50,XK=['j','ig','if','ag','af'],XH=['dren','dden','iepp','sp','mois','annee','lieu','date','fonc','nom'];
+const xIds=[...XH.map(k=>'x_'+k),...Array.from({length:XN},(_,n)=>['ec',...XK].map(k=>`x${n}_${k}`)).flat()];
+$('x_sub').innerHTML='<th>G</th><th>F</th><th>T</th>'.repeat(6);
+$('x_body').innerHTML=Array.from({length:XN},(_,n)=>`<tr><th>${n+1}</th><td><input class="nm" id="x${n}_ec" aria-label="Nom de l'école ${n+1}"></td>${XK.slice(0,1).map(k=>`<td><input type="number" min="0" inputmode="numeric" id="x${n}_${k}"></td>`).join('')}<td><input type="number" min="0" inputmode="numeric" id="x${n}_ig"></td><td><input type="number" min="0" inputmode="numeric" id="x${n}_if"></td><td class="c"></td><td><input type="number" min="0" inputmode="numeric" id="x${n}_ag"></td><td><input type="number" min="0" inputmode="numeric" id="x${n}_af"></td>${'<td class="c"></td>'.repeat(13)}</tr>`).join('');
+const xPct=(a,b)=>b>0?(a*100/b).toFixed(1).replace('.',',')+' %':'';
+/* valeurs calculées d'une ligne (ou du total) : possibles G/F/T, effectives G/F/T, % présences G/F/T, % absences G/F/T */
+function xCalc(r){
+ const pg=r.pg,pf=r.pf,pt=pg+pf,eg=pg-r.ag,ef=pf-r.af,et=pt-r.ag-r.af,at=r.ag+r.af;
+ return [pg,pf,pt,eg,ef,et,xPct(eg,pg),xPct(ef,pf),xPct(et,pt),xPct(r.ag,pg),xPct(r.af,pf),xPct(at,pt)];
+}
+function xRefresh(){
+ const T={ig:0,if:0,ag:0,af:0,pg:0,pf:0},err=[];let sj=0,nj=0;
+ for(let n=0;n<XN;n++){
+  const raw=k=>$(`x${n}_${k}`).value,v={};XK.forEach(k=>v[k]=num(`x${n}_${k}`));
+  const tr=$(`x${n}_ec`).closest('tr').children,nom=raw('ec')||'Ligne '+(n+1);
+  const used=XK.some(k=>raw(k)!==''),r={ig:v.ig,if:v.if,ag:v.ag,af:v.af,pg:v.j*v.ig,pf:v.j*v.if};
+  /* colonnes : 0 N°, 1 école, 2 demi-j, 3 ig, 4 if, 5 it, 6 ag, 7 af, 8 at, 9.. calculées */
+  tr[5].textContent=raw('ig')!==''||raw('if')!==''?v.ig+v.if:'';
+  tr[8].textContent=raw('ag')!==''||raw('af')!==''?v.ag+v.af:'';
+  const c=xCalc(r),ok=raw('j')!==''&&(raw('ig')!==''||raw('if')!=='');
+  [...tr].slice(9).forEach((td,i)=>td.textContent=ok?c[i]:'');
+  let why='';
+  if(used&&raw('j')==='')why='demi-journées manquantes';else if(ok&&(r.ag>r.pg||r.af>r.pf))why='absences supérieures aux présences possibles';
+  if(why)err.push('⚠ '+nom+' : '+why);
+  $(`x${n}_ec`).closest('tr').firstChild.className=why?'err':'';
+  if(raw('j')!==''){sj+=v.j;nj++}
+  if(ok)for(const k of ['pg','pf'])T[k]+=r[k];
+  for(const k of ['ig','if','ag','af'])T[k]+=r[k];
+ }
+ const c=xCalc(T);
+ $('x_tot').innerHTML=['Total général','',nj?String(Math.round(sj*10/nj)/10).replace('.',','):'',T.ig,T.if,T.ig+T.if,T.ag,T.af,T.ag+T.af,...c].map((t,i)=>`<td${i===0?' colspan="2"':''}>${t}</td>`).join('').replace('<td></td>','');
+ $('x_msg').textContent=err.join('\n');
+}
+const xState=()=>{const s={};xIds.forEach(i=>s[i]=$(i).value);return s};
+const xLoad=s=>{xIds.forEach(i=>$(i).value=s[i]??'');xRefresh()};
+const xBlank=()=>({x_annee:'2026-2027',x_fonc:'Le Conseiller pédagogique'});
+const xKey=()=>'sx_brouillon_'+cur.uid;
+const xDraft=()=>{try{localStorage.setItem(xKey(),JSON.stringify(xState()))}catch(e){}};
+const xMenu=()=>{const l=$('x_list');l.length=0;l.add(new Option('Relevés enregistrés…',''));Object.keys(mem.sx).forEach(m=>l.add(new Option(m,m)))};
+function xStart(){xMenu();let dr=null;try{dr=JSON.parse(localStorage.getItem(xKey()))}catch(e){}xLoad(dr||xBlank())}
+const xSave=(m,s)=>cloudSave('SP '+m,s);
+$('x_back').onclick=()=>nav('home');
+$('sx').addEventListener('input',e=>{if(e.target.id==='x_list')return;
+ if(e.target.id==='x_all')for(let n=0;n<XN;n++)if($(`x${n}_ec`).value)$(`x${n}_j`).value=$('x_all').value;
+ xRefresh();xDraft()});
+$('x_save').onclick=async()=>{const m=$('x_mois').value.trim();if(!m)return say('Indiquez le mois.');
+ if(mem.sx[m]&&!await sure('Remplacer le relevé « '+m+' » ?'))return;
+ try{const s=xState();const ok=await xSave(m,s);mem.sx[m]=s;xMenu();say(enregistre('Relevé enregistré',ok))}catch(e){denied(e)}};
+$('x_list').onchange=async e=>{const s=mem.sx[e.target.value];e.target.value='';
+ if(s&&await sure('Ouvrir ce relevé ? La saisie non enregistrée sera remplacée.')){xLoad(s);xDraft()}};
+$('x_new').onclick=async()=>{if(!await sure('Nouveau mois ? Les noms des écoles sont gardés, les nombres sont effacés. Enregistrez d\'abord le relevé actuel.'))return;
+ for(let n=0;n<XN;n++)XK.forEach(k=>$(`x${n}_${k}`).value='');$('x_mois').value='';$('x_date').value='';$('x_all').value='';xRefresh();xDraft()};
+
+/* PDF sur plusieurs pages (paysage A4) : seules les écoles renseignées sont imprimées */
+function pdfBlobN(pages,W,H){
+ const o=['<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Kids[${pages.map((_,i)=>`${5+2*i} 0 R`).join(' ')}]/Count ${pages.length}>>`,
+  '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'];
+ pages.forEach((c,i)=>{o.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Contents ${6+2*i} 0 R/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>>>`);o.push(`<</Length ${c.length}>>\nstream\n${c}endstream`)});
+ let out='%PDF-1.4\n';const off=[];o.forEach((b,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${b}\nendobj\n`});
+ const xr=out.length;out+=`xref\n0 ${o.length+1}\n0000000000 65535 f \n`+off.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+ return new Blob([Uint8Array.from(out,ch=>ch.charCodeAt(0))],{type:'application/pdf'});
+}
+function xPdf(){
+ const W=842,H=595,M=22,v=id=>$(id).value,fr=d=>d.split('-').reverse().join('/');
+ const e2=t=>String(t).replace(/’/g,"'").replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(t,z)=>[...String(t)].reduce((a,ch)=>a+(/\d/.test(ch)?.556:/[ ,.|:\/'%]/.test(ch)?.278:/[A-Z]/.test(ch)?.68:.5),0)*z;
+ const pages=[];let c='';
+ const text=(t,x,y,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const cell=(t,x,y,w,h,b,fill,z=7.5,left)=>{if(fill)c+=`0.91 g ${x} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${w} ${h} re S\n`;
+  const L=String(t).split('\n');L.forEach((l,i)=>{if(l==='')return;const s=Math.min(z,(w-3)/tw(l,1));text(l,left?x+2:x+(w-tw(l,s))/2,y+h/2+2.7+(i-(L.length-1)/2)*(z+1),s,b)})};
+ const cw=[18,128,36,...Array(18).fill(33.5)],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));
+ const h1=14,h2=12,rh=14.5;
+ const tableHead=y0=>{c+='0.5 w\n';['N°','Nom de l\'école','Demi-\njournées\nouvrées'].forEach((t,i)=>cell(t,X[i],y0,cw[i],h1+h2,1,1,i===2?6:7));
+  ['Inscrits','Absences du mois','Présences possibles','Présences effectives','% des présences','% des absences'].forEach((t,i)=>{cell(t,X[3+3*i],y0,100.5,h1,1,1,7);['G','F','T'].forEach((l,j)=>cell(l,X[3+3*i+j],y0+h1,33.5,h2,1,1,7))});return y0+h1+h2};
+ const rows=[];
+ for(let n=0;n<XN;n++){if(![`ec`,...XK].some(k=>v(`x${n}_${k}`)!==''))continue;const td=[...$(`x${n}_ec`).closest('tr').children];
+  rows.push([rows.length+1,v(`x${n}_ec`),v(`x${n}_j`),v(`x${n}_ig`),v(`x${n}_if`),td[5].textContent,v(`x${n}_ag`),v(`x${n}_af`),td[8].textContent,...td.slice(9).map(x=>x.textContent)])}
+ const tot=[...$('x_tot').children].map(x=>x.textContent);
+ /* première page : en-tête complet ; pages suivantes : titre court */
+ let y=M;
+ const premiere=()=>{text('RÉPUBLIQUE DU NIGER',M,M+8,11,1);
+  [['DREN DE','dren'],['IDENA DE','dden'],['ICEP DE','iepp'],['SECTEUR PÉDAGOGIQUE DE','sp']].forEach(([l,k],i)=>{const x=M+i*199.5;cell('',x,M+16,199.5,26);text(l+' :',x+3,M+25,7,1);text(v('x_'+k),x+3,M+37,9.5)});
+  const ti='RELEVÉ MENSUEL DES PRÉSENCES ET ABSENCES PAR ÉCOLE - MOIS DE '+v('x_mois').toUpperCase();text(ti,(W-tw(ti,11)*1.1)/2,M+60,11,1);
+  text('Année scolaire : '+v('x_annee'),M,M+74,9,1);return tableHead(M+82)};
+ const suite=()=>{text('Secteur pédagogique de '+v('x_sp')+' - '+v('x_mois')+' (suite)',M,M+8,9,1);return tableHead(M+16)};
+ y=premiere();
+ const nouvellePage=()=>{pages.push(c);c='';y=suite()};
+ rows.forEach(r=>{if(y+rh>H-M-30)nouvellePage();r.forEach((t,i)=>cell(t,X[i],y,cw[i],rh,0,0,7,i===1));y+=rh});
+ if(y+rh>H-M-60)nouvellePage();
+ cell('Total général',X[0],y,cw[0]+cw[1],rh+2,1,1,8);tot.slice(1).forEach((t,i)=>cell(t,X[2+i],y,cw[2+i],rh+2,1,1,7));y+=rh+2+22;
+ text('Fait à '+(v('x_lieu')||'____________')+', le '+(fr(v('x_date'))||'____ / ____ / ______'),M,y,10,0);
+ const f=v('x_fonc')||'Le Conseiller pédagogique';text(f,W-M-tw(f,10)*1.1-20,y,10,1);if(v('x_nom'))text(v('x_nom'),W-M-tw(v('x_nom'),10)*1.1-20,y+28,10,0);
+ pages.push(c);
+ return pdfBlobN(pages,W,H);
+}
+$('x_pdf').onclick=()=>livrePdf(xPdf(),'Secteur pedagogique '+($('x_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
 
 /* ---------- bulletin scolaire CM (carnet de correspondance) ---------- */
 const EMBLEM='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';
@@ -621,7 +747,7 @@ $('b_model').onclick=()=>{const t=+$('b_trim').value,a=document.createElement('a
 const gate=$('gate');
 /* navigation : un seul écran à la fois */
 let homeUser=null;
-function nav(nom){['home','app','ts','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
+function nav(nom){['home','app','ts','sx','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
 function homeStats(){
  if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
  $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
@@ -630,6 +756,7 @@ function homeStats(){
  const t=(k,un,pl)=>k?k+' '+(k>1?pl:un):'Rien d\'enregistré';
  $('h_n1').textContent=t(n(mem.months),'mois enregistré','mois enregistrés');
  $('h_n2').textContent=t(n(mem.ts),'fiche enregistrée','fiches enregistrées');
+ $('h_n4').textContent=t(n(mem.sx),'relevé enregistré','relevés enregistrés');
  $('h_n3').textContent=t(n(mem.bl),'classe enregistrée','classes enregistrées');
 }
 function showGate(inner){document.getElementById('pay').hidden=true;$('home').hidden=true;gate.innerHTML=`<div class="card"><h2 style="margin:0">Relevé mensuel des présences</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('bl').hidden=true}
@@ -676,7 +803,7 @@ const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
 const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
 const isInternal=m=>String(m||'').endsWith(DOM);
 const MSG={'auth/invalid-credential':'Numéro ou code secret incorrect.','auth/wrong-password':'Numéro ou code secret incorrect.','auth/user-not-found':'Numéro ou code secret incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Code secret trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre code secret.'};
-let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},bl:{}};
+let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},bl:{}};
 
 function authScreen(mode,legacy){
  const reg=mode==='register';
@@ -750,7 +877,7 @@ function bandeau(u,d){
 }
 /* arrête le clic avant qu'il atteigne le bouton PDF ou Imprimer */
 document.addEventListener('click',async e=>{
- if(paye||!e.target.closest('#dlpdf,#print,#t_pdf,#t_print,#b_pdf1,#b_pdfall'))return;
+ if(paye||!e.target.closest('#dlpdf,#print,#t_pdf,#t_print,#x_pdf,#b_pdf1,#b_pdfall'))return;
  e.preventDefault();e.stopImmediatePropagation();
  if(await sure('Le PDF et l\'impression sont réservés aux abonnés : 1000 F pour '+DUREE+' mois.\n\nTouchez OK pour envoyer votre preuve de paiement sur WhatsApp.'))$('pay_wa').click();
 },true);
@@ -760,14 +887,15 @@ async function startApp(u,d){
  gate.hidden=true;homeUser={u,d};nav('home');
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
- mem={months:{},ts:{},bl:{}};
+ mem={months:{},ts:{},sx:{},bl:{}};
  try{const col=F.collection(db,'releves',u.uid,'mois');
-  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
+  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
  if(!$('ecole').value)$('ecole').value=d.ecole||'';
  tsStart(d.ecole);
+ xStart();
  blStart(d.ecole);
  $('h_adm').hidden=!isAdmin;$('h_wa').hidden=isAdmin;
  homeStats();
@@ -782,13 +910,13 @@ $('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='
  if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
 $('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
  C.forEach(c=>['j','ag','af'].forEach(k=>$(c+'_'+k).value=''));$('mois').value='';$('date').value='';$('all').value='';refresh();saveDraft()};
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
 $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  f.text().then(async x=>{const d=JSON.parse(x);if(!d.months||!d.draft)throw 0;
-  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
-  menu();tsMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
+  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
+  menu();tsMenu();xMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
