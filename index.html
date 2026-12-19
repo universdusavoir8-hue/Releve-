@@ -47,6 +47,7 @@ tfoot td{font-weight:bold;background:#eee}
 td.err{background:#ffc9c9}
 input.auto{background:#e8f5e9;font-weight:bold;color:#1b5e20}
 input.pe{background:#fff8dc}
+#x_gtab td,#x_gtab th{padding:4px 8px;text-align:center}#x_gtab td:first-child{text-align:left;font-weight:bold}
 #st table{min-width:1100px}#st td input{width:58px}#st td input.nm{width:150px;text-align:left}#st td input.mini{width:34px}#st th{background:#e6efdc}
 #sx td input{width:62px}#sx td input.nm{width:200px;text-align:left}#sx td.c{font-size:12px;white-space:nowrap}#sx th{background:#e6efdc}
 input.pe.err{background:#ffc9c9}
@@ -192,6 +193,9 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <p class="noprint" style="font-size:13px;color:#1b5e20"><b>Pour chaque école, saisissez :</b> le nom, les demi-journées ouvrées, les inscrits (G et F) et les absences (G et F). Les présences possibles, les présences effectives et les pourcentages se calculent tout seuls, avec le total général.</p>
 <div class="wrap"><table id="x_tab"><thead><tr><th rowspan="2">N°</th><th rowspan="2">Nom de l'école</th><th rowspan="2">Demi-journées ouvrées</th><th colspan="3">Inscrits</th><th colspan="3">Absences du mois</th><th colspan="3">Présences possibles</th><th colspan="3">Présences effectives</th><th colspan="3">% des présences</th><th colspan="3">% des absences</th></tr><tr id="x_sub"></tr></thead><tbody id="x_body"></tbody><tfoot><tr id="x_tot"></tr></tfoot></table></div>
 <p id="x_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
+<div id="x_graph" style="margin-top:14px"><h3 id="x_gt" style="margin:8px 0;font-size:15px"></h3>
+<div class="wrap"><table id="x_gtab" style="min-width:0"></table></div>
+<svg id="x_svg" viewBox="0 0 600 300" style="width:100%;max-width:640px;display:block;margin:8px auto;background:#fff;border:1px solid #d5e0c6;border-radius:8px" role="img" aria-label="Graphique des taux de présence et d'absence"></svg></div>
 <div class="head">
 <label>Fait à <input id="x_lieu"></label>
 <label>Date <input id="x_date" type="date"></label>
@@ -474,6 +478,26 @@ function xRefresh(){
  const c=xCalc(T);
  $('x_tot').innerHTML=['Total général','',nj?String(Math.round(sj*10/nj)/10).replace('.',','):'',T.ig,T.if,T.ig+T.if,T.ag,T.af,T.ag+T.af,...c].map((t,i)=>`<td${i===0?' colspan="2"':''}>${t}</td>`).join('').replace('<td></td>','');
  $('x_msg').textContent=err.join('\n');
+ xT=T;xGraph(T);
+}
+let xT=null;
+const xFmt=v=>v===null?'':String(Math.round(v*10)/10).replace('.',',')+' %';
+function xRates(T){const f=(a,b)=>b>0?a*100/b:null;
+ const pres=[f(T.pg-T.ag,T.pg),f(T.pf-T.af,T.pf),f(T.pg+T.pf-T.ag-T.af,T.pg+T.pf)];
+ return {pres,ab:pres.map(p=>p===null?null:100-p)}}
+function xGraphRows(T){const c=xCalc(T);
+ return [['Inscrits',T.ig,T.if,T.ig+T.if],['Absences du mois',T.ag,T.af,T.ag+T.af],['Présences possibles',c[0],c[1],c[2]],['Présences effectives',c[3],c[4],c[5]],['Taux de présence (%)',c[6],c[7],c[8]],["Taux d'absence (%)",c[9],c[10],c[11]]]}
+function xNb(){let k=0;for(let n=0;n<XN;n++)if($(`x${n}_ec`).value||XK.some(q=>$(`x${n}_${q}`).value!==''))k++;return k}
+function xGraph(T){
+ $('x_gt').textContent='Synthèse globale des présences et absences ('+xNb()+' école'+(xNb()>1?'s':'')+')';
+ $('x_gtab').innerHTML='<thead><tr><th>Indicateur</th><th>Garçons (G)</th><th>Filles (F)</th><th>Total (T)</th></tr></thead><tbody>'+xGraphRows(T).map(r=>'<tr>'+r.map((t,i)=>`<td>${t}</td>`).join('')+'</tr>').join('')+'</tbody>';
+ const {pres,ab}=xRates(T),L=['Garçons (G)','Filles (F)','Total (T)'],x0=70,w=490,y0=250,h=190,gw=w/3;
+ let g='<text x="300" y="20" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f3324">Taux de présence et d\'absence (G / F / T)</text>';
+ for(let i=0;i<=5;i++){const y=y0-h*i/5;g+=`<line x1="${x0}" y1="${y}" x2="${x0+w}" y2="${y}" stroke="#ddd"/><text x="${x0-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#555">${i*20} %</text>`}
+ L.forEach((l,i)=>{const cx=x0+gw*i+gw/2;g+=`<text x="${cx}" y="${y0+18}" text-anchor="middle" font-size="12" fill="#1f3324">${l}</text>`;
+  [[pres[i],'#2e7d32',-34],[ab[i],'#e65100',4]].forEach(([v,col,dx])=>{if(v===null)return;const bh=Math.max(v*h/100,v>0?1:0);g+=`<rect x="${cx+dx}" y="${y0-bh}" width="30" height="${bh}" fill="${col}"/><text x="${cx+dx+15}" y="${y0-bh-4}" text-anchor="middle" font-size="11" font-weight="bold" fill="${col}">${xFmt(v)}</text>`})});
+ g+=`<line x1="${x0}" y1="${y0}" x2="${x0+w}" y2="${y0}" stroke="#333"/><rect x="190" y="272" width="12" height="12" fill="#2e7d32"/><text x="206" y="282" font-size="12">Taux de présence</text><rect x="330" y="272" width="12" height="12" fill="#e65100"/><text x="346" y="282" font-size="12">Taux d'absence</text>`;
+ $('x_svg').innerHTML=g;
 }
 const xState=()=>{const s={};xIds.forEach(i=>s[i]=$(i).value);return s};
 const xLoad=s=>{xIds.forEach(i=>$(i).value=s[i]??'');xRefresh()};
@@ -534,6 +558,24 @@ function xPdf(){
  cell('Total général',X[0],y,cw[0]+cw[1],rh+2,1,1,8);tot.slice(1).forEach((t,i)=>cell(t,X[2+i],y,cw[2+i],rh+2,1,1,7));y+=rh+2+22;
  text('Fait à '+(v('x_lieu')||'____________')+', le '+(fr(v('x_date'))||'____ / ____ / ______'),M,y,10,0);
  const f=v('x_fonc')||'Le Conseiller pédagogique';text(f,W-M-tw(f,10)*1.1-20,y,10,1);if(v('x_nom'))text(v('x_nom'),W-M-tw(v('x_nom'),10)*1.1-20,y+28,10,0);
+ pages.push(c);
+ /* page de synthèse graphique */
+ c='0.5 w\n';
+ const nb=xNb(),T=xT||{ig:0,if:0,ag:0,af:0,pg:0,pf:0};
+ text('SYNTHÈSE GLOBALE DES PRÉSENCES ET ABSENCES ('+nb+' ÉCOLE'+(nb>1?'S':'')+')',M,M+10,12,1);
+ text('Secteur pédagogique de '+v('x_sp')+' - '+v('x_mois'),M,M+24,9,0);
+ const gy=M+36,gh=18;
+ ['Indicateur','Garçons (G)','Filles (F)','Total (T)'].forEach((t,i)=>cell(t,[M,M+120,M+220,M+320][i],gy,i?100:120,gh,1,1,8.5));
+ /* première colonne plus large : on redessine proprement */
+ xGraphRows(T).forEach((r,j)=>r.forEach((t,i)=>cell(t,i?[0,M+120,M+220,M+320][i]:M,gy+gh*(j+1),i?100:120,gh,i===0,0,8.5,i===0)));
+ const bx=M+70,by=495,bw=450,bh=220,gwid=bw/3,rt=xRates(T);
+ text("Taux de présence et d'absence (G / F / T)",bx+bw/2-100,gy+gh*7+22,11,1);
+ for(let i=0;i<=5;i++){const yy=by-bh*i/5;c+=`0.8 G ${bx} ${H-yy} m ${bx+bw} ${H-yy} l S 0 G\n`;text(i*20+' %',bx-30,yy+3,8,0)}
+ ['Garçons (G)','Filles (F)','Total (T)'].forEach((l,i)=>{const cx=bx+gwid*i+gwid/2;text(l,cx-tw(l,9)/2,by+14,9,0);
+  [[rt.pres[i],'0.18 0.49 0.20',-44],[rt.ab[i],'0.90 0.32 0',6]].forEach(([val,col,dx])=>{if(val===null)return;const hh=Math.max(val*bh/100,val>0?1:0);
+   c+=`${col} rg ${cx+dx} ${H-by} 38 ${hh} re f 0 g\n`;const lb=xFmt(val);text(lb,cx+dx+19-tw(lb,8.5)/2,by-hh-4,8.5,1)})});
+ c+=`0.18 0.49 0.20 rg ${bx+120} ${H-by-34} 10 10 re f 0 g\n`;text('Taux de présence',bx+134,by+30,9,0);
+ c+=`0.90 0.32 0 rg ${bx+250} ${H-by-34} 10 10 re f 0 g\n`;text("Taux d'absence",bx+264,by+30,9,0);
  pages.push(c);
  return pdfBlobN(pages,W,H);
 }
