@@ -47,7 +47,7 @@ tfoot td{font-weight:bold;background:#eee}
 td.err{background:#ffc9c9}
 input.auto{background:#e8f5e9;font-weight:bold;color:#1b5e20}
 input.pe{background:#fff8dc}
-#tx table{min-width:640px}#tx td input{width:70px}#tx th{background:#e6efdc}#tx td.r{background:#f4f8ee;font-weight:bold}#tx td.lv{font-weight:bold;background:#eef4e6}
+#tx table{min-width:720px}#tx td input{width:70px}#tx th{background:#e6efdc}#tx td.r{background:#f4f8ee;font-weight:bold}#tx td.lv{font-weight:bold;background:#eef4e6}
 #x_gtab td,#x_gtab th{padding:4px 8px;text-align:center}#x_gtab td:first-child{text-align:left;font-weight:bold}
 #st table{min-width:1100px}#st td input{width:58px}#st td input.nm{width:150px;text-align:left}#st td input.mini{width:34px}#st th{background:#e6efdc}
 #sx td input{width:62px}#sx td input.nm{width:200px;text-align:left}#sx td.c{font-size:12px;white-space:nowrap}#sx th{background:#e6efdc}
@@ -213,8 +213,8 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <label>DREN <input id="e_dren"></label><label>IDENA <input id="e_dden"></label><label>ICEP <input id="e_iepp"></label><label>SECTEUR <input id="e_sp"></label><label>ÉCOLE <input id="e_ecole"></label></div>
 <h2>Tableau de taux d'exécution du programme</h2>
 <div class="head"><label>Mois de <input id="e_mois" placeholder="Novembre 2026"></label></div>
-<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Pour chaque discipline :</b> saisissez le nombre de leçons prévues, les leçons exécutées ce mois et celles déjà réalisées avant. Le taux d'exécution actuel se calcule tout seul : (exécutées + déjà réalisées) ÷ prévues.</p>
-<div class="wrap"><table id="e_tab"><thead><tr><th>Niveau</th><th>Discipline</th><th>Nombre prévu (leçons)</th><th>Leçons exécutées</th><th>Déjà réalisées (précédent)</th><th>Taux d'exécution actuel</th></tr></thead><tbody id="e_body"></tbody></table></div>
+<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Pour chaque discipline :</b> saisissez le nombre de leçons prévues, les leçons exécutées précédemment et les leçons exécutées actuellement (ce mois). Les deux taux se calculent tout seuls : taux précédent = précédemment ÷ prévues ; taux actuel = (précédemment + actuellement) ÷ prévues.</p>
+<div class="wrap"><table id="e_tab"><thead><tr><th>Niveau</th><th>Discipline</th><th>Nombre prévu (leçons)</th><th>Leçons exécutées précédemment</th><th>Leçons exécutées actuellement</th><th>Taux d'exécution précédent (%)</th><th>Taux d'exécution actuel (%)</th></tr></thead><tbody id="e_body"></tbody></table></div>
 <p id="e_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div class="head"><label>Fait à <input id="e_lieu"></label><label>Le <input id="e_date" type="date"></label><label>Directeur / Directrice (nom et signature) <input id="e_dir"></label></div>
 <div style="height:60px"></div>
@@ -597,31 +597,33 @@ $('x_pdf').onclick=()=>livrePdf(xPdf(),'Secteur pedagogique '+($('x_mois').value
 
 /* ---------- taux d'exécution du programme (école primaire) ---------- */
 const EG=[['CM2',['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU']],['CM1',['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU']],['CE2',['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU']],['CE1',['FRANÇAIS / LANGUE','MATHÉMATIQUES','ÉTUDE DU MILIEU']],['CP',['FRANÇAIS / LANGUE','MATHÉMATIQUES']],['CI',['FRANÇAIS / LANGUE','MATHÉMATIQUES']]];
-const EKIND=['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU'],EH=['dren','dden','iepp','sp','ecole','mois','lieu','date','dir'];
-const eIds=[...EH.map(k=>'e_'+k),...EG.flatMap(([,ds],g)=>ds.flatMap((_,k)=>['c','d','e'].map(x=>`e${g}_${k}_${x}`)))];
+const EKIND=['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU'],EH=['dren','dden','iepp','sp','ecole','mois','lieu','date','dir'],EX=['c','p','a'];
+const eIds=[...EH.map(k=>'e_'+k),...EG.flatMap(([,ds],g)=>ds.flatMap((_,k)=>EX.map(x=>`e${g}_${k}_${x}`)))];
 (function(){let h='';
- EG.forEach(([niv,ds],g)=>{ds.forEach((dn,k)=>{h+=`<tr>${k?'':`<td class="lv" rowspan="${ds.length+1}">${niv}</td>`}<td>${dn}</td>${['c','d','e'].map(x=>`<td><input type="number" min="0" inputmode="numeric" id="e${g}_${k}_${x}" aria-label="${niv} ${dn}"></td>`).join('')}<td class="r" id="e${g}_${k}_f"></td></tr>`});
-  h+=`<tr><td><b>TOTAL ${niv}</b></td>${['c','d','e','f'].map(x=>`<td class="r" id="e${g}_T_${x}"></td>`).join('')}</tr>`});
- EKIND.forEach((kn,k)=>{h+=`<tr>${k?'':'<td class="lv" rowspan="3">TOTAL</td>'}<td><b>${kn}</b></td>${['c','d','e','f'].map(x=>`<td class="r" id="eG${k}_${x}"></td>`).join('')}</tr>`});
+ EG.forEach(([niv,ds],g)=>{ds.forEach((dn,k)=>{h+=`<tr>${k?'':`<td class="lv" rowspan="${ds.length+1}">${niv}</td>`}<td>${dn}</td>${EX.map(x=>`<td><input type="number" min="0" inputmode="numeric" id="e${g}_${k}_${x}" aria-label="${niv} ${dn} ${x}"></td>`).join('')}<td class="r" id="e${g}_${k}_fp"></td><td class="r" id="e${g}_${k}_fa"></td></tr>`});
+  h+=`<tr><td><b>TOTAL ${niv}</b></td>${[...EX,'fp','fa'].map(x=>`<td class="r" id="e${g}_T_${x}"></td>`).join('')}</tr>`});
+ EKIND.forEach((kn,k)=>{h+=`<tr>${k?'':'<td class="lv" rowspan="3">TOTAL</td>'}<td><b>${kn}</b></td>${[...EX,'fp','fa'].map(x=>`<td class="r" id="eG${k}_${x}"></td>`).join('')}</tr>`});
  $('e_body').innerHTML=h})();
 const ePct=v=>v===null?'':(Math.round(v*100)/100).toFixed(2).replace('.',',')+' %';
 function eRefresh(){
- const raw=id=>$(id).value,n=id=>+raw(id)||0,rate=(c,d,e)=>c>0?(d+e)*100/c:null;
- const G=EKIND.map(()=>({c:0,d:0,e:0,a:false})),err=[];
- EG.forEach(([niv,ds],g)=>{let sc=0,sd=0,se=0,any=false;
-  ds.forEach((dn,k)=>{const c=n(`e${g}_${k}_c`),d=n(`e${g}_${k}_d`),e=n(`e${g}_${k}_e`),a=['c','d','e'].some(x=>raw(`e${g}_${k}_${x}`)!=='');
-   $(`e${g}_${k}_f`).textContent=a?ePct(rate(c,d,e)):'';
-   if(a&&c===0)err.push(`⚠ ${niv} ${dn} : saisissez le nombre de leçons prévues`);
-   else if(c>0&&d+e>c)err.push(`⚠ ${niv} ${dn} : ${d+e} leçons réalisées pour ${c} prévues`);
-   sc+=c;sd+=d;se+=e;any=any||a;const T=EKIND.indexOf(dn.startsWith('FRAN')?'FRANÇAIS':dn.startsWith('MATH')?'MATHÉMATIQUES':'ÉTUDE DU MILIEU');
-   G[T].c+=c;G[T].d+=d;G[T].e+=e;G[T].a=G[T].a||a});
-  [['c',sc],['d',sd],['e',se]].forEach(([x,v])=>$(`e${g}_T_${x}`).textContent=any?v:'');
-  $(`e${g}_T_f`).textContent=any?ePct(rate(sc,sd,se)):''});
- G.forEach((t,k)=>{[['c',t.c],['d',t.d],['e',t.e]].forEach(([x,v])=>$(`eG${k}_${x}`).textContent=t.a?v:'');$(`eG${k}_f`).textContent=t.a?ePct(rate(t.c,t.d,t.e)):''});
+ const raw=id=>$(id).value,n=id=>+raw(id)||0,rp=(c,p)=>c>0?p*100/c:null;
+ const G=EKIND.map(()=>({c:0,p:0,a:0,u:false})),err=[];
+ EG.forEach(([niv,ds],g)=>{let sc=0,sp=0,sa=0,any=false;
+  ds.forEach((dn,k)=>{const c=n(`e${g}_${k}_c`),p=n(`e${g}_${k}_p`),a=n(`e${g}_${k}_a`),u=EX.some(x=>raw(`e${g}_${k}_${x}`)!=='');
+   $(`e${g}_${k}_fp`).textContent=u?ePct(rp(c,p)):'';$(`e${g}_${k}_fa`).textContent=u?ePct(rp(c,p+a)):'';
+   if(u&&c===0)err.push(`⚠ ${niv} ${dn} : saisissez le nombre de leçons prévues`);
+   else if(c>0&&p+a>c)err.push(`⚠ ${niv} ${dn} : ${p+a} leçons exécutées pour ${c} prévues`);
+   sc+=c;sp+=p;sa+=a;any=any||u;const T=dn.startsWith('FRAN')?0:dn.startsWith('MATH')?1:2;
+   G[T].c+=c;G[T].p+=p;G[T].a+=a;G[T].u=G[T].u||u});
+  [['c',sc],['p',sp],['a',sa]].forEach(([x,v])=>$(`e${g}_T_${x}`).textContent=any?v:'');
+  $(`e${g}_T_fp`).textContent=any?ePct(rp(sc,sp)):'';$(`e${g}_T_fa`).textContent=any?ePct(rp(sc,sp+sa)):''});
+ G.forEach((t,k)=>{[['c',t.c],['p',t.p],['a',t.a]].forEach(([x,v])=>$(`eG${k}_${x}`).textContent=t.u?v:'');$(`eG${k}_fp`).textContent=t.u?ePct(rp(t.c,t.p)):'';$(`eG${k}_fa`).textContent=t.u?ePct(rp(t.c,t.p+t.a)):''});
  $('e_msg').textContent=err.join('\n');
 }
 const eState=()=>{const s={};eIds.forEach(i=>s[i]=$(i).value);return s};
-const eLoad=s=>{eIds.forEach(i=>$(i).value=s[i]??'');eRefresh()};
+const eLoad=s=>{eIds.forEach(i=>{let v=s[i];
+  if(v===undefined){const m=i.match(/^(e\d+_\d+)_([pa])$/);if(m)v=s[m[1]+(m[2]==='p'?'_e':'_d')]}   /* anciennes fiches : e=déjà réalisées, d=ce mois */
+  $(i).value=v??''});eRefresh()};
 const eKey=()=>'tx_brouillon_'+cur.uid;
 const eDraft=()=>{try{localStorage.setItem(eKey(),JSON.stringify(eState()))}catch(e){}};
 const eMenu=()=>{const l=$('e_list');l.length=0;l.add(new Option('Fiches enregistrées…',''));Object.keys(mem.tx).forEach(m=>l.add(new Option(m,m)))};
@@ -634,8 +636,8 @@ $('e_save').onclick=async()=>{const m=$('e_mois').value.trim();if(!m)return say(
  try{const s=eState();const ok=await eSave(m,s);mem.tx[m]=s;eMenu();say(enregistre('Fiche enregistrée',ok))}catch(e){denied(e)}};
 $('e_list').onchange=async e=>{const s=mem.tx[e.target.value];e.target.value='';
  if(s&&await sure('Ouvrir cette fiche ? La saisie non enregistrée sera remplacée.')){eLoad(s);eDraft()}};
-$('e_new').onclick=async()=>{if(!await sure('Nouveau mois ? Les leçons exécutées ce mois sont ajoutées à « déjà réalisées », puis effacées. Le nombre prévu est gardé. Enregistrez d\'abord la fiche actuelle.'))return;
- EG.forEach(([,ds],g)=>ds.forEach((_,k)=>{const d=num(`e${g}_${k}_d`),e=num(`e${g}_${k}_e`);if($(`e${g}_${k}_d`).value!==''||$(`e${g}_${k}_e`).value!=='')$(`e${g}_${k}_e`).value=d+e;$(`e${g}_${k}_d`).value=''}));
+$('e_new').onclick=async()=>{if(!await sure('Nouveau mois ? Les leçons exécutées actuellement sont ajoutées aux leçons exécutées précédemment, puis effacées. Le nombre prévu est gardé. Enregistrez d\'abord la fiche actuelle.'))return;
+ EG.forEach(([,ds],g)=>ds.forEach((_,k)=>{const P=$(`e${g}_${k}_p`),A=$(`e${g}_${k}_a`);if(P.value!==''||A.value!=='')P.value=(+P.value||0)+(+A.value||0);A.value=''}));
  $('e_mois').value='';$('e_date').value='';eRefresh();eDraft()};
 function ePdf(){
  const W=595,H=842,M=28,v=id=>$(id).value,fr=d=>d.split('-').reverse().join('/');
@@ -645,24 +647,24 @@ function ePdf(){
  const text=(t,x,y,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
  const cell=(t,x,y,w,h,b,fill,z=9,left)=>{if(fill)c+=`0.91 g ${x} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${w} ${h} re S\n`;
   const L=String(t).split('\n');L.forEach((l,i)=>{if(l==='')return;const s=Math.min(z,(w-4)/tw(l,1));text(l,left?x+3:x+(w-tw(l,s))/2,y+h/2+3+(i-(L.length-1)/2)*(z+1),s,b)})};
- const cw=[48,166,72,76,88,89],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));
+ const cw=[42,132,66,74,74,74,77],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));
  text('MENA/P/L/N',M,M+8,10,1);
  [['DREN','dren'],['IDENA','dden']].forEach(([l,k],i)=>{const x=M+i*269.5;cell('',x,M+16,269.5,22);text(l+' : '+v('e_'+k),x+4,M+30,9.5,0)});
  [['ICEP','iepp'],['SECTEUR','sp'],['ÉCOLE','ecole']].forEach(([l,k],i)=>{const x=M+i*179.7;cell('',x,M+40,179.7,22);text(l+' : '+v('e_'+k),x+4,M+54,9.5,0)});
  text("TABLEAU DE TAUX D'EXÉCUTION - MOIS DE "+v('e_mois').toUpperCase(),M,M+84,12,1);
- let y=M+94;const hh=32;
- ['Niveau','Discipline','Nombre prévu\n(leçons)','Leçons\nexécutées','Déjà réalisées\n(précédent)',"Taux d'exécution\nactuel (%)"].forEach((t,i)=>cell(t,X[i],y,cw[i],hh,1,1,8.5));y+=hh;
+ let y=M+94;const hh=34;
+ ['Niveau','Discipline','Nombre prévu\n(leçons)','Leçons exécutées\nprécédemment','Leçons exécutées\nactuellement',"Taux d'exécution\nprécédent (%)","Taux d'exécution\nactuel (%)"].forEach((t,i)=>cell(t,X[i],y,cw[i],hh,1,1,8));y+=hh;
  const rh=19,P=id=>$(id).textContent,I=id=>v(id);
  EG.forEach(([niv,ds],g)=>{
   cell(niv,X[0],y,cw[0],rh*(ds.length+1),1,1,10);
-  ds.forEach((dn,k)=>{cell(dn,X[1],y,cw[1],rh,0,0,8.5,1);['c','d','e'].forEach((x,i)=>cell(I(`e${g}_${k}_${x}`),X[2+i],y,cw[2+i],rh,0,0,9));cell(P(`e${g}_${k}_f`),X[5],y,cw[5],rh,1,0,9);y+=rh});
-  cell('TOTAL '+niv,X[1],y,cw[1],rh,1,1,8.5,1);['c','d','e','f'].forEach((x,i)=>cell(P(`e${g}_T_${x}`),X[2+i],y,cw[2+i],rh,1,1,9));y+=rh});
+  ds.forEach((dn,k)=>{cell(dn,X[1],y,cw[1],rh,0,0,8.5,1);EX.forEach((x,i)=>cell(I(`e${g}_${k}_${x}`),X[2+i],y,cw[2+i],rh,0,0,9));['fp','fa'].forEach((x,i)=>cell(P(`e${g}_${k}_${x}`),X[5+i],y,cw[5+i],rh,1,0,9));y+=rh});
+  cell('TOTAL '+niv,X[1],y,cw[1],rh,1,1,8.5,1);[...EX,'fp','fa'].forEach((x,i)=>cell(P(`e${g}_T_${x}`),X[2+i],y,cw[2+i],rh,1,1,9));y+=rh});
  cell('TOTAL',X[0],y,cw[0],rh*3,1,1,10);
- EKIND.forEach((kn,k)=>{cell(kn,X[1],y,cw[1],rh,1,1,8.5,1);['c','d','e','f'].forEach((x,i)=>cell(P(`eG${k}_${x}`),X[2+i],y,cw[2+i],rh,1,1,9));y+=rh});
+ EKIND.forEach((kn,k)=>{cell(kn,X[1],y,cw[1],rh,1,1,8.5,1);[...EX,'fp','fa'].forEach((x,i)=>cell(P(`eG${k}_${x}`),X[2+i],y,cw[2+i],rh,1,1,9));y+=rh});
  y+=26;
  text('Fait à '+(v('e_lieu')||'.....................')+'          le '+(fr(v('e_date'))||'____ / ____ / ______'),M,y,10,0);
  text('Le / la Directeur / Directrice',M+360,y,10,1);text(v('e_dir'),M+360,y+16,10,0);
- text("Taux d'exécution = (leçons exécutées + déjà réalisées) / leçons prévues.",M,H-M,7.5,0);
+ text("Taux précédent = leçons exécutées précédemment / leçons prévues. Taux actuel = (précédemment + actuellement) / leçons prévues.",M,H-M,7.5,0);
  return pdfBlobN([c],W,H);
 }
 $('e_pdf').onclick=()=>livrePdf(ePdf(),'Taux execution programme '+($('e_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
