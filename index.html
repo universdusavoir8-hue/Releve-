@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Relevé mensuel des présences</title>
+<title>monecoledigital.com</title>
+<meta name="description" content="monecoledigital.com : relevés mensuels, temps scolaire, taux d'exécution et carnet de correspondance pour l'école primaire et le secteur pédagogique.">
+<meta property="og:type" content="website"><meta property="og:title" content="monecoledigital.com"><meta property="og:description" content="Relevés mensuels, temps scolaire, taux d'exécution et carnet de correspondance. Fonctionne aussi sans connexion."><meta property="og:image" content="https://universdusavoir8-hue.github.io/Releve-/cover.jpg"><meta property="og:url" content="https://universdusavoir8-hue.github.io/Releve-/"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2f5d3a">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -13,7 +15,7 @@
 /* tableau de bord (vert naturel) */
 #home{--f:#2f5d3a;--l:#5a8f3c;--m:#8aa85f;--c:#f3f6ec;margin:0 -12px -12px;min-height:100vh;background:var(--c);color:#1f3324}
 #pay[hidden]+#nonpaye+#home{margin-top:-12px}
-#home .top{background:linear-gradient(135deg,#2f5d3a,#4a7c3a);color:#fff;padding:22px 18px 26px;border-radius:0 0 22px 22px}
+#home .top{background:linear-gradient(135deg,rgba(31,74,44,.9),rgba(60,110,58,.78)),#2f5d3a url(bg.jpg) center right/cover;color:#fff;padding:22px 18px 26px;border-radius:0 0 22px 22px}
 #home .top small{opacity:.85;font-size:13px}
 #home .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #home .topbar button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:16px;padding:5px 12px;font-size:12px}
@@ -103,7 +105,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div id="nonpaye">Impression réservée aux comptes dont l'abonnement est payé.</div>
 
 <div id="home" class="noprint" hidden>
-<div class="top"><div class="topbar"><small>Tableau de bord</small><button type="button" id="h_out">Se déconnecter</button></div><h1 id="h_ecole">École</h1><div id="h_nom"></div><div class="abo" id="h_abo"></div></div>
+<div class="top"><div class="topbar"><small><b>monecoledigital.com</b> · Tableau de bord</small><button type="button" id="h_out">Se déconnecter</button></div><h1 id="h_ecole">École</h1><div id="h_nom"></div><div class="abo" id="h_abo"></div></div>
 <h3 class="sec3">🏫 ÉCOLE PRIMAIRE</h3>
 <div class="grid">
 <button type="button" class="tile" id="h_rel"><span class="ic">📊</span><b>Relevé mensuel</b><span>Présences et absences du mois, totaux et pourcentages</span><em id="h_n1"></em></button>
@@ -1099,7 +1101,7 @@ function homeStats(){
  $('h_n5').textContent=t(n(mem.st),'fiche enregistrée','fiches enregistrées');
  $('h_n3').textContent=t(n(mem.bl),'classe enregistrée','classes enregistrées');
 }
-function showGate(inner){document.getElementById('pay').hidden=true;$('home').hidden=true;gate.innerHTML=`<div class="card"><h2 style="margin:0">Relevé mensuel des présences</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('sx').hidden=true;$('st').hidden=true;$('tx').hidden=true;$('ev').hidden=true;$('bl').hidden=true}
+function showGate(inner){document.getElementById('pay').hidden=true;$('home').hidden=true;gate.innerHTML=`<div class="card"><img src="cover.jpg" alt="" style="width:100%;height:auto;border-radius:10px;display:block;margin:0 0 10px"><h2 style="margin:0">monecoledigital.com</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('sx').hidden=true;$('st').hidden=true;$('tx').hidden=true;$('ev').hidden=true;$('bl').hidden=true}
 
 if(CFG.apiKey.startsWith('COLLER')){
  showGate('<b>Configuration manquante</b><div>Le logiciel n\'est pas encore relié à Firebase. Suivez le « Guide de mise en ligne » pour coller votre configuration dans le fichier.</div>');
