@@ -47,6 +47,7 @@ tfoot td{font-weight:bold;background:#eee}
 td.err{background:#ffc9c9}
 input.auto{background:#e8f5e9;font-weight:bold;color:#1b5e20}
 input.pe{background:#fff8dc}
+#tx table{min-width:640px}#tx td input{width:70px}#tx th{background:#e6efdc}#tx td.r{background:#f4f8ee;font-weight:bold}#tx td.lv{font-weight:bold;background:#eef4e6}
 #x_gtab td,#x_gtab th{padding:4px 8px;text-align:center}#x_gtab td:first-child{text-align:left;font-weight:bold}
 #st table{min-width:1100px}#st td input{width:58px}#st td input.nm{width:150px;text-align:left}#st td input.mini{width:34px}#st th{background:#e6efdc}
 #sx td input{width:62px}#sx td input.nm{width:200px;text-align:left}#sx td.c{font-size:12px;white-space:nowrap}#sx th{background:#e6efdc}
@@ -83,12 +84,12 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #ts table{min-width:1100px}
 #ts td input{width:58px}#ts td input.cl{width:64px}#ts td input.mini{width:30px}
 #ts .head label{font-size:12px}
-#app,#ts,#st,#bl,#app input,#ts input,#st input,#bl input,#bl select,#bl textarea{font-weight:bold}
+#app,#ts,#st,#tx,#bl,#app input,#ts input,#st input,#tx input,#bl input,#bl select,#bl textarea{font-weight:bold}
 #bl table{min-width:560px}#bl td input{width:62px}#bl td input.mn{width:128px}
 #bl select,#bl textarea{padding:8px;font-size:14px}#bl textarea{width:100%;box-sizing:border-box}
 #nonpaye{display:none}
 @media print{body.nonpaye>*{display:none!important}body.nonpaye>#nonpaye{display:block!important}}
-@media print{#st table{min-width:0;font-size:9px}#st td input,#st td input.nm,#st td input.mini{width:100%}#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
+@media print{#tx table{min-width:0;font-size:10px}#tx td input{width:100%}#st table{min-width:0;font-size:9px}#st td input,#st td input.nm,#st td input.mini{width:100%}#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -107,6 +108,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <button type="button" class="tile" id="h_rel"><span class="ic">📊</span><b>Relevé mensuel</b><span>Présences et absences du mois, totaux et pourcentages</span><em id="h_n1"></em></button>
 <button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
 <button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet de correspondance</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
+<button type="button" class="tile" id="h_tx"><span class="ic">📈</span><b>Taux d'exécution du programme</b><span>Leçons prévues, exécutées et taux par classe</span><em id="h_n6"></em></button>
 </div>
 <h3 class="sec3">📋 SECTEUR PÉDAGOGIQUE</h3>
 <div class="grid">
@@ -205,6 +207,18 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div style="height:60px"></div>
 </div>
 
+<div id="tx" hidden>
+<div class="bar noprint"><button id="e_back" class="sec">← Tableau de bord</button><button id="e_save">Enregistrer la fiche</button><select id="e_list"></select><button id="e_new" class="sec">Nouveau mois</button><button id="e_pdf">Télécharger le PDF</button></div>
+<div class="head" style="margin-top:6px"><b style="grid-column:1/-1;font-size:15px">MENA/P/L/N</b>
+<label>DREN <input id="e_dren"></label><label>IDENA <input id="e_dden"></label><label>ICEP <input id="e_iepp"></label><label>SECTEUR <input id="e_sp"></label><label>ÉCOLE <input id="e_ecole"></label></div>
+<h2>Tableau de taux d'exécution du programme</h2>
+<div class="head"><label>Mois de <input id="e_mois" placeholder="Novembre 2026"></label></div>
+<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Pour chaque discipline :</b> saisissez le nombre de leçons prévues, les leçons exécutées ce mois et celles déjà réalisées avant. Le taux d'exécution actuel se calcule tout seul : (exécutées + déjà réalisées) ÷ prévues.</p>
+<div class="wrap"><table id="e_tab"><thead><tr><th>Niveau</th><th>Discipline</th><th>Nombre prévu (leçons)</th><th>Leçons exécutées</th><th>Déjà réalisées (précédent)</th><th>Taux d'exécution actuel</th></tr></thead><tbody id="e_body"></tbody></table></div>
+<p id="e_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
+<div class="head"><label>Fait à <input id="e_lieu"></label><label>Le <input id="e_date" type="date"></label><label>Directeur / Directrice (nom et signature) <input id="e_dir"></label></div>
+<div style="height:60px"></div>
+</div>
 <div id="st" hidden>
 <div class="bar noprint"><button id="q_back" class="sec">← Tableau de bord</button><button id="q_save">Enregistrer la fiche</button><select id="q_list"></select><button id="q_new" class="sec">Nouveau mois</button><button id="q_pdf">Télécharger le PDF</button></div>
 <div class="noprint bar"><label>Temps dû (minutes) pour tous les enseignants <input id="q_all" type="number" min="0" style="width:80px"></label></div>
@@ -581,6 +595,78 @@ function xPdf(){
 }
 $('x_pdf').onclick=()=>livrePdf(xPdf(),'Secteur pedagogique '+($('x_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
 
+/* ---------- taux d'exécution du programme (école primaire) ---------- */
+const EG=[['CM2',['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU']],['CM1',['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU']],['CE2',['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU']],['CE1',['FRANÇAIS / LANGUE','MATHÉMATIQUES','ÉTUDE DU MILIEU']],['CP',['FRANÇAIS / LANGUE','MATHÉMATIQUES']],['CI',['FRANÇAIS / LANGUE','MATHÉMATIQUES']]];
+const EKIND=['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU'],EH=['dren','dden','iepp','sp','ecole','mois','lieu','date','dir'];
+const eIds=[...EH.map(k=>'e_'+k),...EG.flatMap(([,ds],g)=>ds.flatMap((_,k)=>['c','d','e'].map(x=>`e${g}_${k}_${x}`)))];
+(function(){let h='';
+ EG.forEach(([niv,ds],g)=>{ds.forEach((dn,k)=>{h+=`<tr>${k?'':`<td class="lv" rowspan="${ds.length+1}">${niv}</td>`}<td>${dn}</td>${['c','d','e'].map(x=>`<td><input type="number" min="0" inputmode="numeric" id="e${g}_${k}_${x}" aria-label="${niv} ${dn}"></td>`).join('')}<td class="r" id="e${g}_${k}_f"></td></tr>`});
+  h+=`<tr><td><b>TOTAL ${niv}</b></td>${['c','d','e','f'].map(x=>`<td class="r" id="e${g}_T_${x}"></td>`).join('')}</tr>`});
+ EKIND.forEach((kn,k)=>{h+=`<tr>${k?'':'<td class="lv" rowspan="3">TOTAL</td>'}<td><b>${kn}</b></td>${['c','d','e','f'].map(x=>`<td class="r" id="eG${k}_${x}"></td>`).join('')}</tr>`});
+ $('e_body').innerHTML=h})();
+const ePct=v=>v===null?'':(Math.round(v*100)/100).toFixed(2).replace('.',',')+' %';
+function eRefresh(){
+ const raw=id=>$(id).value,n=id=>+raw(id)||0,rate=(c,d,e)=>c>0?(d+e)*100/c:null;
+ const G=EKIND.map(()=>({c:0,d:0,e:0,a:false})),err=[];
+ EG.forEach(([niv,ds],g)=>{let sc=0,sd=0,se=0,any=false;
+  ds.forEach((dn,k)=>{const c=n(`e${g}_${k}_c`),d=n(`e${g}_${k}_d`),e=n(`e${g}_${k}_e`),a=['c','d','e'].some(x=>raw(`e${g}_${k}_${x}`)!=='');
+   $(`e${g}_${k}_f`).textContent=a?ePct(rate(c,d,e)):'';
+   if(a&&c===0)err.push(`⚠ ${niv} ${dn} : saisissez le nombre de leçons prévues`);
+   else if(c>0&&d+e>c)err.push(`⚠ ${niv} ${dn} : ${d+e} leçons réalisées pour ${c} prévues`);
+   sc+=c;sd+=d;se+=e;any=any||a;const T=EKIND.indexOf(dn.startsWith('FRAN')?'FRANÇAIS':dn.startsWith('MATH')?'MATHÉMATIQUES':'ÉTUDE DU MILIEU');
+   G[T].c+=c;G[T].d+=d;G[T].e+=e;G[T].a=G[T].a||a});
+  [['c',sc],['d',sd],['e',se]].forEach(([x,v])=>$(`e${g}_T_${x}`).textContent=any?v:'');
+  $(`e${g}_T_f`).textContent=any?ePct(rate(sc,sd,se)):''});
+ G.forEach((t,k)=>{[['c',t.c],['d',t.d],['e',t.e]].forEach(([x,v])=>$(`eG${k}_${x}`).textContent=t.a?v:'');$(`eG${k}_f`).textContent=t.a?ePct(rate(t.c,t.d,t.e)):''});
+ $('e_msg').textContent=err.join('\n');
+}
+const eState=()=>{const s={};eIds.forEach(i=>s[i]=$(i).value);return s};
+const eLoad=s=>{eIds.forEach(i=>$(i).value=s[i]??'');eRefresh()};
+const eKey=()=>'tx_brouillon_'+cur.uid;
+const eDraft=()=>{try{localStorage.setItem(eKey(),JSON.stringify(eState()))}catch(e){}};
+const eMenu=()=>{const l=$('e_list');l.length=0;l.add(new Option('Fiches enregistrées…',''));Object.keys(mem.tx).forEach(m=>l.add(new Option(m,m)))};
+function eStart(){eMenu();let dr=null;try{dr=JSON.parse(localStorage.getItem(eKey()))}catch(e){}eLoad(dr||{})}
+const eSave=(m,s)=>cloudSave('TX '+m,s);
+$('e_back').onclick=()=>nav('home');
+$('tx').addEventListener('input',e=>{if(e.target.id==='e_list')return;eRefresh();eDraft()});
+$('e_save').onclick=async()=>{const m=$('e_mois').value.trim();if(!m)return say('Indiquez le mois.');
+ if(mem.tx[m]&&!await sure('Remplacer la fiche « '+m+' » ?'))return;
+ try{const s=eState();const ok=await eSave(m,s);mem.tx[m]=s;eMenu();say(enregistre('Fiche enregistrée',ok))}catch(e){denied(e)}};
+$('e_list').onchange=async e=>{const s=mem.tx[e.target.value];e.target.value='';
+ if(s&&await sure('Ouvrir cette fiche ? La saisie non enregistrée sera remplacée.')){eLoad(s);eDraft()}};
+$('e_new').onclick=async()=>{if(!await sure('Nouveau mois ? Les leçons exécutées ce mois sont ajoutées à « déjà réalisées », puis effacées. Le nombre prévu est gardé. Enregistrez d\'abord la fiche actuelle.'))return;
+ EG.forEach(([,ds],g)=>ds.forEach((_,k)=>{const d=num(`e${g}_${k}_d`),e=num(`e${g}_${k}_e`);if($(`e${g}_${k}_d`).value!==''||$(`e${g}_${k}_e`).value!=='')$(`e${g}_${k}_e`).value=d+e;$(`e${g}_${k}_d`).value=''}));
+ $('e_mois').value='';$('e_date').value='';eRefresh();eDraft()};
+function ePdf(){
+ const W=595,H=842,M=28,v=id=>$(id).value,fr=d=>d.split('-').reverse().join('/');
+ const e2=t=>String(t).replace(/’/g,"'").replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(t,z)=>[...String(t)].reduce((a,ch)=>a+(/\d/.test(ch)?.556:/[ ,.|:\/'%]/.test(ch)?.278:/[A-Z]/.test(ch)?.68:.5),0)*z;
+ let c='0.5 w\n';
+ const text=(t,x,y,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const cell=(t,x,y,w,h,b,fill,z=9,left)=>{if(fill)c+=`0.91 g ${x} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${w} ${h} re S\n`;
+  const L=String(t).split('\n');L.forEach((l,i)=>{if(l==='')return;const s=Math.min(z,(w-4)/tw(l,1));text(l,left?x+3:x+(w-tw(l,s))/2,y+h/2+3+(i-(L.length-1)/2)*(z+1),s,b)})};
+ const cw=[48,166,72,76,88,89],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));
+ text('MENA/P/L/N',M,M+8,10,1);
+ [['DREN','dren'],['IDENA','dden']].forEach(([l,k],i)=>{const x=M+i*269.5;cell('',x,M+16,269.5,22);text(l+' : '+v('e_'+k),x+4,M+30,9.5,0)});
+ [['ICEP','iepp'],['SECTEUR','sp'],['ÉCOLE','ecole']].forEach(([l,k],i)=>{const x=M+i*179.7;cell('',x,M+40,179.7,22);text(l+' : '+v('e_'+k),x+4,M+54,9.5,0)});
+ text("TABLEAU DE TAUX D'EXÉCUTION - MOIS DE "+v('e_mois').toUpperCase(),M,M+84,12,1);
+ let y=M+94;const hh=32;
+ ['Niveau','Discipline','Nombre prévu\n(leçons)','Leçons\nexécutées','Déjà réalisées\n(précédent)',"Taux d'exécution\nactuel (%)"].forEach((t,i)=>cell(t,X[i],y,cw[i],hh,1,1,8.5));y+=hh;
+ const rh=19,P=id=>$(id).textContent,I=id=>v(id);
+ EG.forEach(([niv,ds],g)=>{
+  cell(niv,X[0],y,cw[0],rh*(ds.length+1),1,1,10);
+  ds.forEach((dn,k)=>{cell(dn,X[1],y,cw[1],rh,0,0,8.5,1);['c','d','e'].forEach((x,i)=>cell(I(`e${g}_${k}_${x}`),X[2+i],y,cw[2+i],rh,0,0,9));cell(P(`e${g}_${k}_f`),X[5],y,cw[5],rh,1,0,9);y+=rh});
+  cell('TOTAL '+niv,X[1],y,cw[1],rh,1,1,8.5,1);['c','d','e','f'].forEach((x,i)=>cell(P(`e${g}_T_${x}`),X[2+i],y,cw[2+i],rh,1,1,9));y+=rh});
+ cell('TOTAL',X[0],y,cw[0],rh*3,1,1,10);
+ EKIND.forEach((kn,k)=>{cell(kn,X[1],y,cw[1],rh,1,1,8.5,1);['c','d','e','f'].forEach((x,i)=>cell(P(`eG${k}_${x}`),X[2+i],y,cw[2+i],rh,1,1,9));y+=rh});
+ y+=26;
+ text('Fait à '+(v('e_lieu')||'.....................')+'          le '+(fr(v('e_date'))||'____ / ____ / ______'),M,y,10,0);
+ text('Le / la Directeur / Directrice',M+360,y,10,1);text(v('e_dir'),M+360,y+16,10,0);
+ text("Taux d'exécution = (leçons exécutées + déjà réalisées) / leçons prévues.",M,H-M,7.5,0);
+ return pdfBlobN([c],W,H);
+}
+$('e_pdf').onclick=()=>livrePdf(ePdf(),'Taux execution programme '+($('e_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
+
 /* ---------- suivi du temps scolaire des enseignants du secteur pédagogique ---------- */
 const QN=50,QI=['ec','hf','tsu','fc','de'],QV=['du','pe','ef','c1','c2','c3','c4','c5'],QH=['dren','dden','iepp','sp','annee','mois','date','dir','cgdes'];
 const qIds=[...QH.map(k=>'q_'+k),...Array.from({length:QN},(_,n)=>[...QI,...QV].map(k=>`q${n}_${k}`)).flat()];
@@ -902,7 +988,7 @@ $('b_model').onclick=()=>{const t=+$('b_trim').value,a=document.createElement('a
 const gate=$('gate');
 /* navigation : un seul écran à la fois */
 let homeUser=null;
-function nav(nom){['home','app','ts','sx','st','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
+function nav(nom){['home','app','ts','sx','st','tx','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
 function homeStats(){
  if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
  $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
@@ -912,10 +998,11 @@ function homeStats(){
  $('h_n1').textContent=t(n(mem.months),'mois enregistré','mois enregistrés');
  $('h_n2').textContent=t(n(mem.ts),'fiche enregistrée','fiches enregistrées');
  $('h_n4').textContent=t(n(mem.sx),'relevé enregistré','relevés enregistrés');
+ $('h_n6').textContent=t(n(mem.tx),'fiche enregistrée','fiches enregistrées');
  $('h_n5').textContent=t(n(mem.st),'fiche enregistrée','fiches enregistrées');
  $('h_n3').textContent=t(n(mem.bl),'classe enregistrée','classes enregistrées');
 }
-function showGate(inner){document.getElementById('pay').hidden=true;$('home').hidden=true;gate.innerHTML=`<div class="card"><h2 style="margin:0">Relevé mensuel des présences</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('sx').hidden=true;$('st').hidden=true;$('bl').hidden=true}
+function showGate(inner){document.getElementById('pay').hidden=true;$('home').hidden=true;gate.innerHTML=`<div class="card"><h2 style="margin:0">Relevé mensuel des présences</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('sx').hidden=true;$('st').hidden=true;$('tx').hidden=true;$('bl').hidden=true}
 
 if(CFG.apiKey.startsWith('COLLER')){
  showGate('<b>Configuration manquante</b><div>Le logiciel n\'est pas encore relié à Firebase. Suivez le « Guide de mise en ligne » pour coller votre configuration dans le fichier.</div>');
@@ -959,7 +1046,7 @@ const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
 const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
 const isInternal=m=>String(m||'').endsWith(DOM);
 const MSG={'auth/invalid-credential':'Numéro ou code secret incorrect.','auth/wrong-password':'Numéro ou code secret incorrect.','auth/user-not-found':'Numéro ou code secret incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Code secret trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre code secret.'};
-let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},bl:{}};
+let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},bl:{}};
 
 function authScreen(mode,legacy){
  const reg=mode==='register';
@@ -1033,7 +1120,7 @@ function bandeau(u,d){
 }
 /* arrête le clic avant qu'il atteigne le bouton PDF ou Imprimer */
 document.addEventListener('click',async e=>{
- if(paye||!e.target.closest('#dlpdf,#print,#t_pdf,#t_print,#x_pdf,#q_pdf,#b_pdf1,#b_pdfall'))return;
+ if(paye||!e.target.closest('#dlpdf,#print,#t_pdf,#t_print,#x_pdf,#q_pdf,#e_pdf,#b_pdf1,#b_pdfall'))return;
  e.preventDefault();e.stopImmediatePropagation();
  if(await sure('Le PDF et l\'impression sont réservés aux abonnés : 1000 F pour '+DUREE+' mois.\n\nTouchez OK pour envoyer votre preuve de paiement sur WhatsApp.'))$('pay_wa').click();
 },true);
@@ -1043,9 +1130,9 @@ async function startApp(u,d){
  gate.hidden=true;homeUser={u,d};nav('home');
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
- mem={months:{},ts:{},sx:{},st:{},bl:{}};
+ mem={months:{},ts:{},sx:{},st:{},tx:{},bl:{}};
  try{const col=F.collection(db,'releves',u.uid,'mois');
-  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
+  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
@@ -1053,6 +1140,7 @@ async function startApp(u,d){
  tsStart(d.ecole);
  xStart();
  qStart();
+ eStart();
  blStart(d.ecole);
  $('h_adm').hidden=!isAdmin;$('h_wa').hidden=isAdmin;
  homeStats();
@@ -1067,13 +1155,13 @@ $('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='
  if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
 $('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
  C.forEach(c=>['j','ag','af'].forEach(k=>$(c+'_'+k).value=''));$('mois').value='';$('date').value='';$('all').value='';refresh();saveDraft()};
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
 $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  f.text().then(async x=>{const d=JSON.parse(x);if(!d.months||!d.draft)throw 0;
-  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
-  menu();tsMenu();xMenu();qMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
+  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
+  menu();tsMenu();xMenu();qMenu();eMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
