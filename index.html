@@ -112,8 +112,11 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
 <button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet de correspondance</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
 <button type="button" class="tile" id="h_tx"><span class="ic">📈</span><b>Taux d'exécution du programme</b><span>Leçons prévues, exécutées et taux par classe</span><em id="h_n6"></em></button>
-<button type="button" class="tile" id="h_cs"><span class="ic">🍲</span><b>CANTINE SCOLAIRE</b><span>Report mensuel des denrées : stock, livrées, consommées, stock de fin de mois</span><em id="h_n8"></em></button>
 <button type="button" class="tile" id="h_ev"><span class="ic">🎯</span><b>Synthèse de l'évaluation</b><span>Résultats des compositions par niveau et synthèse école</span><em id="h_n7"></em></button>
+</div>
+<h3 class="sec3">🍲 CANTINE SCOLAIRE</h3>
+<div class="grid">
+<button type="button" class="tile" id="h_cs"><span class="ic">🍲</span><b>CANTINE SCOLAIRE</b><span>Report mensuel des denrées : stock, livrées, consommées, stock de fin de mois</span><em id="h_n8"></em></button>
 </div>
 <h3 class="sec3">📋 SECTEUR PÉDAGOGIQUE</h3>
 <div class="grid">
@@ -230,7 +233,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="head" style="margin-top:6px"><b style="grid-column:1/-1;font-size:15px">CANTINE SCOLAIRE</b>
 <label>ICEP <input id="c_icep"></label><label>SP <input id="c_sp"></label><label>École primaire <input id="c_ecole"></label><label>Mois de <input id="c_mois" placeholder="Novembre 2026"></label></div>
 <h2>Report du mois</h2>
-<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Pour chaque denrée :</b> saisissez le stock, la quantité livrée, la quantité consommée, le retour des vivres et la quantité perdue (en kg, ou en litres pour l'huile). Le stock de fin du mois se calcule tout seul : stock + livrée + retour − consommée − perdue. Les lignes « Autre » servent à ajouter une autre denrée : écrivez son nom. « Nouveau mois » reporte le stock de fin du mois comme stock de départ.</p>
+<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Pour chaque denrée :</b> saisissez le stock, la quantité livrée, la quantité consommée, le retour des vivres et la quantité perdue (en kg, ou en litres pour l'huile). Le stock de fin du mois se calcule tout seul : stock + livrée + retour − consommée − perdue. La ligne « Autre » sert à ajouter une autre denrée : écrivez son nom. Les lignes non remplies n'apparaissent pas sur le PDF. « Nouveau mois » reporte le stock de fin du mois comme stock de départ.</p>
 <div class="wrap"><table id="c_tab"><thead><tr><th>Denrées</th><th>Stock</th><th>Quantité livrée</th><th>Quantité consommée</th><th>Retour des vivres</th><th>Quantité perdue</th><th>Stock de fin du mois</th></tr></thead><tbody id="c_body"></tbody></table></div>
 <p id="c_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div class="head"><label>Fait à <input id="c_lieu"></label><label>Le <input id="c_date" type="date"></label><label>Directeur / Directrice (nom et signature) <input id="c_dir"></label></div>
@@ -775,9 +778,9 @@ function ePdf(){
 $('e_pdf').onclick=()=>livrePdf(ePdf(),'Taux execution programme '+($('e_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
 
 /* ---------- cantine scolaire (école primaire) : report mensuel des denrées ---------- */
-const CD=['Mil','Niébé','Huile','Sel','Autre','Autre'],CX=['s','l','c','r','p'],CH=['icep','sp','ecole','mois','lieu','date','dir'];
+const CD=['Mil','Niébé','Huile','Sel','Autre'],CX=['s','l','c','r','p'],CH=['icep','sp','ecole','mois','lieu','date','dir'];
 const cIds=[...CH.map(k=>'c_'+k),...CD.flatMap((_,i)=>[...CX.map(x=>`c${i}_${x}`),...(i>3?[`c${i}_n`]:[])])];
-(function(){let h='';CD.forEach((d,i)=>{h+=`<tr><td>${i>3?`<input class="nm" id="c${i}_n" placeholder="Autre : écrire la denrée" aria-label="Autre denrée ${i-3}">`:'<b>'+d+'</b>'}</td>${CX.map(x=>`<td><input type="number" step="any" min="0" inputmode="decimal" id="c${i}_${x}" aria-label="${d} ${x}"></td>`).join('')}<td class="r" id="c${i}_f"></td></tr>`});$('c_body').innerHTML=h})();
+(function(){let h='';CD.forEach((d,i)=>{h+=`<tr><td>${i>3?`<input class="nm" id="c${i}_n" placeholder="Autre : écrire la denrée" aria-label="Autre denrée">`:'<b>'+d+'</b>'}</td>${CX.map(x=>`<td><input type="number" step="any" min="0" inputmode="decimal" id="c${i}_${x}" aria-label="${d} ${x}"></td>`).join('')}<td class="r" id="c${i}_f"></td></tr>`});$('c_body').innerHTML=h})();
 const cFmt=v=>(Math.round(v*1000)/1000).toString().replace('.',',');
 const cNum=id=>parseFloat(($(id).value||'').replace(',','.'))||0;
 const cFin=i=>Math.round((cNum(`c${i}_s`)+cNum(`c${i}_l`)+cNum(`c${i}_r`)-cNum(`c${i}_c`)-cNum(`c${i}_p`))*1000)/1000;
@@ -816,7 +819,7 @@ function cPdf(){
  const tot=cw.reduce((a,b)=>a+b,0),k=(W-2*M)/tot,cw2=cw.map(w=>w*k),X2=[M];cw2.forEach((w,i)=>X2.push(X2[i]+w));
  ['Denrées','Stock','Quantité\nlivrée','Quantité\nconsommée','Retour\ndes vivres','Quantité\nperdue','Stock de\nfin du mois'].forEach((t,i)=>cell(t,X2[i],y,cw2[i],hh,1,1,9));y+=hh;
  const rh=28;
- CD.forEach((d,i)=>{const nm=i>3?(v(`c${i}_n`)||'Autre'):d;cell(nm,X2[0],y,cw2[0],rh,1,1,10,1);
+ CD.forEach((d,i)=>{if(!CX.some(x=>v(`c${i}_${x}`)!==''))return;const nm=i>3?(v(`c${i}_n`)||'Autre'):d;cell(nm,X2[0],y,cw2[0],rh,1,1,10,1);
   CX.forEach((x,j)=>{const t=v(`c${i}_${x}`);cell(t===''?'':cFmt(cNum(`c${i}_${x}`)),X2[1+j],y,cw2[1+j],rh,0,0,10)});
   cell($(`c${i}_f`).textContent,X2[6],y,cw2[6],rh,1,1,10);y+=rh});
  y+=34;
