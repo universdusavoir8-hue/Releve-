@@ -221,9 +221,9 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <label>RÉGION DE <input id="v_reg"></label><label>IDEN/A/PL DE <input id="v_iden"></label><label>ICEP DE <input id="v_icep"></label><label>SP DE <input id="v_sp"></label><label>ÉCOLE <input id="v_ecole"></label>
 <label>Année scolaire <input id="v_annee" placeholder="2026-2027"></label>
 <label>Trimestre <select id="v_tri"><option value="">Choisir…</option><option>1er trimestre</option><option>2ème trimestre</option><option>3ème trimestre</option></select></label></div>
-<h2>Synthèse de de l'évaluation</h2>
+<h2>Synthèse de l'évaluation</h2>
 <p style="font-size:12px">Canevas renseigné par l'enseignant : il permet à l'administration de suivre les acquis scolaires par matière. De la fiabilité des informations fournies dépendront la qualité du diagnostic et des remédiations.</p>
-<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Pour chaque classe et chaque matière :</b> saisissez les garçons (M) et les filles (F) : inscrits, absents, puis le nombre d'élèves de chaque tranche de notes. Les totaux (T), les évalués (inscrits − absents) et les pourcentages se calculent tout seuls. Le tableau « Synthèse école » est indépendant : vous le remplissez vous-même, il n'est pas lié aux trois autres.</p>
+<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Pour chaque classe :</b> saisissez les garçons (M) et les filles (F) : inscrits, absents, puis le nombre d'élèves de chaque tranche de notes. Les totaux (T), les évalués (inscrits − absents) et les pourcentages se calculent tout seuls. La ligne « SYNTHÈSE ÉCOLE » est le total des six classes : elle se calcule seule.</p>
 <div id="v_tabs"></div>
 <p id="v_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div style="height:60px"></div>
@@ -628,18 +628,16 @@ function xPdf(){
 $('x_pdf').onclick=()=>livrePdf(xPdf(),'Secteur pedagogique '+($('x_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
 
 /* ---------- synthèse de l'évaluation (école primaire) ---------- */
-const VG=[['CI/CP','CI/CP','Moyenne générale'],['CE','CE','Moyenne générale'],['CM','CM','TOTAL']],VG4=[...VG,['SYNTHÈSE\nÉCOLE','SYNTHÈSE ÉCOLE','TOTAL']],VR=['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU'];
+const VL=['CI','CP','CE1','CE2','CM1','CM2','SYNTHÈSE ÉCOLE'];
 const VF=['im','if','am','af','xm','xf','ym','yf','zm','zf'],VJ={0:'im',1:'if',3:'am',4:'af',9:'xm',10:'xf',15:'ym',16:'yf',21:'zm',22:'zf'},VH=['reg','iden','icep','sp','ecole','annee','tri'];
-const vIds=[...VH.map(k=>'v_'+k),...[0,1,2,3].flatMap(g=>[0,1,2,3].flatMap(r=>VF.map(f=>`v${g}_${r}_${f}`)))];
+const vIds=[...VH.map(k=>'v_'+k),...[0,1,2,3,4,5].flatMap(r=>VF.map(f=>`w${r}_${f}`))];
 const VTITLES=['Nombre d\'élèves\ninscrits','Nombre d\'élèves\nabsents','Nombre d\'élèves\névalués','Nombre d\'élèves\nayant 0 à 2,49/10','Pourcentage\n%','Nombre d\'élèves\nayant 2,50 à 4,99/10','Pourcentage\n%','Nombre d\'élèves\nayant 5 à 10/10','Pourcentage\n%'];
 (function(){let h='';
- const head=`<thead><tr><th rowspan="2">Niveau</th><th rowspan="2">Disciplines</th>${VTITLES.map(t=>`<th colspan="3">${t.replace('\n',' ')}</th>`).join('')}</tr><tr>${VTITLES.map(()=>'<th>M</th><th>F</th><th>T</th>').join('')}</tr></thead>`;
- const row=(g,r,lab,niv,span,inp)=>{let t=`<tr>${niv?`<td class="lv" rowspan="${span}">${niv}</td>`:''}<td class="dn">${lab}</td>`;
-  for(let j=0;j<27;j++){const f=VJ[j];t+=inp&&f?`<td><input type="number" min="0" inputmode="numeric" id="v${g}_${r}_${f}" aria-label="${lab} ${f}"></td>`:`<td class="r" id="v${g}_${r}_o${j}"></td>`}return t+'</tr>'};
- VG.forEach(([niv,nom,mg],g)=>{h+=`<h3>${nom} : résultats des compositions</h3><div class="wrap"><table>${head}<tbody>`;
-  [...VR,mg].forEach((lab,r)=>h+=row(g,r,lab,r?'':niv,4,1));h+='</tbody></table></div>'});
- h+=`<h3>SYNTHÈSE ÉCOLE</h3><div class="wrap"><table>${head}<tbody>`;
- [...VR,'TOTAL'].forEach((lab,r)=>h+=row(3,r,lab,r?'':'SYNTHÈSE ÉCOLE',4,1));h+='</tbody></table></div>';
+ const head=`<thead><tr><th rowspan="2">Niveau</th>${VTITLES.map(t=>`<th colspan="3">${t.replace('\n',' ')}</th>`).join('')}</tr><tr>${VTITLES.map(()=>'<th>M</th><th>F</th><th>T</th>').join('')}</tr></thead>`;
+ h+=`<div class="wrap"><table>${head}<tbody>`;
+ VL.forEach((lab,r)=>{h+=`<tr><td class="lv">${lab}</td>`;
+  for(let j=0;j<27;j++){const f=VJ[j];h+=f&&r<6?`<td><input type="number" min="0" inputmode="numeric" id="w${r}_${f}" aria-label="${lab} ${f}"></td>`:`<td class="r" id="w${r}_o${j}"></td>`}h+='</tr>'});
+ h+='</tbody></table></div>';
  $('v_tabs').innerHTML=h})();
 const vPct=v=>v===null?'':String(Math.round(v*10)/10).replace('.',',');
 function vCalc(o){const ins=[o.im,o.if,o.im+o.if],ab=[o.am,o.af,o.am+o.af],ev=[Math.max(0,o.im-o.am),Math.max(0,o.if-o.af)];ev.push(ev[0]+ev[1]);
@@ -647,19 +645,19 @@ function vCalc(o){const ins=[o.im,o.if,o.im+o.if],ab=[o.am,o.af,o.am+o.af],ev=[M
  [['xm','xf'],['ym','yf'],['zm','zf']].forEach(([a,b])=>{const c=[o[a],o[b],o[a]+o[b]];out.push(...c);out.push(...c.map((x,i)=>vPct(P(x,ev[i]))))});return out}
 function vRefresh(){
  const raw=id=>$(id).value,err=[];
- const put=(g,r,o,u)=>{const out=vCalc(o);for(let j=0;j<27;j++)if(!(j in VJ))$(`v${g}_${r}_o${j}`).textContent=u?out[j]:''};
- VG4.forEach(([,nom],g)=>[0,1,2,3].forEach(r=>{
-  const o={},u=VF.some(f=>raw(`v${g}_${r}_${f}`)!=='');VF.forEach(f=>o[f]=+raw(`v${g}_${r}_${f}`)||0);
-  put(g,r,o,u);
-  const lab=nom+' '+(r<3?VR[r]:VG4[g][2]);
+ const put=(r,o,u)=>{const out=vCalc(o);for(let j=0;j<27;j++)if(!(j in VJ)||r===6)$(`w${r}_o${j}`).textContent=u?(r===6&&(j in VJ)?o[VJ[j]]:out[j]):''};
+ const tot={},any=[];VF.forEach(f=>tot[f]=0);
+ [0,1,2,3,4,5].forEach(r=>{
+  const o={},u=VF.some(f=>raw(`w${r}_${f}`)!=='');VF.forEach(f=>{o[f]=+raw(`w${r}_${f}`)||0;tot[f]+=o[f]});any.push(u);
+  put(r,o,u);const lab=VL[r];
   if(u){if(o.am>o.im||o.af>o.if)err.push('⚠ '+lab+' : plus d\'absents que d\'inscrits');
    const ev=[o.im-o.am,o.if-o.af],br=[o.xm+o.ym+o.zm,o.xf+o.yf+o.zf];
-   if(ev[0]>=0&&ev[1]>=0&&(br[0]!==ev[0]||br[1]!==ev[1]))err.push(`⚠ ${lab} : tranches de notes M ${br[0]}/${ev[0]} et F ${br[1]}/${ev[1]} (évalués)`)}}));
+   if(ev[0]>=0&&ev[1]>=0&&(br[0]!==ev[0]||br[1]!==ev[1]))err.push(`⚠ ${lab} : tranches de notes M ${br[0]}/${ev[0]} et F ${br[1]}/${ev[1]} (évalués)`)}});
+ put(6,tot,any.some(Boolean));
  $('v_msg').textContent=err.join('\n');
 }
 const vState=()=>{const s={};vIds.forEach(i=>s[i]=$(i).value);return s};
-const vLoad=s=>{const old=s['v0_4_im']!==undefined;   /* anciennes fiches : 5 lignes dont ARABE (ligne 3), la dernière passe en ligne 3 */
- vIds.forEach(i=>{let k=i;if(old){const m=i.match(/^v(\d)_3_(\w+)$/);if(m)k=`v${m[1]}_4_${m[2]}`}$(i).value=s[k]??''});vRefresh()};
+const vLoad=s=>{vIds.forEach(i=>$(i).value=s[i]??'');vRefresh()};
 const vKey=()=>'ev_brouillon_'+cur.uid;
 const vDraft=()=>{try{localStorage.setItem(vKey(),JSON.stringify(vState()))}catch(e){}};
 const vMenu=()=>{const l=$('v_list');l.length=0;l.add(new Option('Fiches enregistrées…',''));Object.keys(mem.ev).forEach(m=>l.add(new Option(m,m)))};
@@ -673,33 +671,31 @@ $('v_save').onclick=async()=>{const t=$('v_tri').value;if(!t)return say('Choisis
 $('v_list').onchange=async e=>{const s=mem.ev[e.target.value];e.target.value='';
  if(s&&await sure('Ouvrir cette fiche ? La saisie non enregistrée sera remplacée.')){vLoad(s);vDraft()}};
 $('v_new').onclick=async()=>{if(!await sure('Nouvelle fiche ? Tous les chiffres sont effacés (l\'en-tête est gardé). Enregistrez d\'abord la fiche actuelle.'))return;
- vIds.filter(i=>/^v\d/.test(i)).forEach(i=>$(i).value='');$('v_tri').value='';vRefresh();vDraft()};
+ vIds.filter(i=>/^w\d/.test(i)).forEach(i=>$(i).value='');$('v_tri').value='';vRefresh();vDraft()};
 function vPdf(){
  const W=842,H=595,M=20,v=id=>$(id).value;
  const e2=t=>String(t).replace(/’/g,"'").replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
  const tw=(t,z)=>[...String(t)].reduce((a,ch)=>a+(/\d/.test(ch)?.556:/[ ,.|:\/'%]/.test(ch)?.278:/[A-Z]/.test(ch)?.68:.5),0)*z;
- const pages=[];let c='';
+ let c='0.5 w\n';
  const text=(t,x,y,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
  const cell=(t,x,y,w,h,b,fill,z=7,left)=>{if(fill)c+=`0.91 g ${x} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${w} ${h} re S\n`;
   const L=String(t).split('\n');L.forEach((l,i)=>{if(l==='')return;const s=Math.min(z,(w-3)/tw(l,1));text(l,left?x+2:x+(w-tw(l,s))/2,y+h/2+2.5+(i-(L.length-1)/2)*(z+1),s,b)})};
- const wd=[34,84,...Array(27).fill(25.4)],X=[M];wd.forEach((w,i)=>X.push(X[i]+w));
+ const wd=[78,...Array(27).fill(27.5)],X=[M];wd.forEach((w,i)=>X.push(X[i]+w));
  const tri=v('v_tri')||'.... trimestre',an=v('v_annee');
- const page=(g)=>{c='0.5 w\n';
-  text('RÉGION DE : '+v('v_reg'),M,M+14,9,0);text('IDEN/A/PL DE : '+v('v_iden'),M,M+27,9,0);text('ICEP DE : '+v('v_icep'),M,M+40,9,0);text('SP DE : '+v('v_sp'),M,M+53,9,0);
-  text('Année scolaire : '+an,M+520,M+8,9,0);text('ÉCOLE : '+v('v_ecole'),M+520,M+27,9,0);text('CLASSE : '+(g<3?VG[g][1]:'TOUTES'),M+520,M+40,9,0);
-  const nom=g<3?VG[g][1]:null;
-  const title=g<3?`SYNTHÈSE DE LA ${tri.toUpperCase().replace('1ER TRIMESTRE','PREMIÈRE ÉVALUATION').replace('2ÈME TRIMESTRE','DEUXIÈME ÉVALUATION').replace('3ÈME TRIMESTRE','TROISIÈME ÉVALUATION')}`:`SYNTHÈSE ÉCOLE - ${tri.toUpperCase()} ${an}`;
-  text(title,M+(W-2*M-tw(title,11)*1.05)/2,M+88,11,1);
-  let y=M+100;const h1=34,h2=14,rh=30;
-  cell('Niveau',X[0],y,wd[0],h1+h2,1,1,7);cell('Disciplines',X[1],y,wd[1],h1+h2,1,1,7);
-  VTITLES.forEach((t,i)=>{const x=X[2+3*i];cell(t,x,y,wd[2]*3,h1,1,1,6.5);['M','F','T'].forEach((l,k)=>cell(l,X[2+3*i+k],y+h1,wd[2],h2,1,1,7))});
-  y+=h1+h2;
-  const lv=g<3?VG[g][0]:'SYNTHÈSE\nÉCOLE';cell(lv,X[0],y,wd[0],rh*4,1,1,g<3?7:5.5);
-  [...VR,g<3?VG[g][2]:'TOTAL'].forEach((lab,r)=>{cell(lab,X[1],y,wd[1],rh,1,1,7,1);
-   for(let j=0;j<27;j++){const f=VJ[j];cell(f?v(`v${g}_${r}_${f}`):$(`v${g}_${r}_o${j}`)?.textContent??'',X[2+j],y,wd[2+j],rh,0,0,7.5)}y+=rh});
-  pages.push(c)};
- [0,1,2,3].forEach(page);
- return pdfBlobN(pages,W,H);
+ text('RÉGION DE : '+v('v_reg'),M,M+14,9,0);text('IDEN/A/PL DE : '+v('v_iden'),M,M+27,9,0);text('ICEP DE : '+v('v_icep'),M,M+40,9,0);text('SP DE : '+v('v_sp'),M,M+53,9,0);
+ text('Année scolaire : '+an,M+520,M+8,9,0);text('ÉCOLE : '+v('v_ecole'),M+520,M+27,9,0);
+ const title=`SYNTHÈSE DE LA ${tri.toUpperCase().replace('1ER TRIMESTRE','PREMIÈRE ÉVALUATION').replace('2ÈME TRIMESTRE','DEUXIÈME ÉVALUATION').replace('3ÈME TRIMESTRE','TROISIÈME ÉVALUATION')}`;
+ text(title,M+(W-2*M-tw(title,11)*1.05)/2,M+88,11,1);
+ let y=M+100;const h1=40,h2=16,rh=34;
+ cell('NIVEAU',X[0],y,wd[0],h1+h2,1,1,8);
+ VTITLES.forEach((t,i)=>{const x=X[1+3*i];cell(t,x,y,wd[1]*3,h1,1,1,6.5);['M','F','T'].forEach((l,k)=>cell(l,X[1+3*i+k],y+h2*0+h1,wd[1],h2,1,1,7))});
+ y+=h1+h2;
+ VL.forEach((lab,r)=>{cell(lab,X[0],y,wd[0],rh,1,1,r===6?7:8.5,1);
+  for(let j=0;j<27;j++){const f=VJ[j];cell(f&&r<6?v(`w${r}_${f}`):$(`w${r}_o${j}`)?.textContent??'',X[1+j],y,wd[1+j],rh,r===6,r===6,7.5)}y+=rh});
+ y+=30;
+ text('Fait à ................................   le ......... / ......... / 20....',M+250,y,9,0);
+ text('LE/LA TITULAIRE DE LA CLASSE',M,y+40,9,1);text('LE/LA DIRECTEUR(TRICE)',M+560,y+40,9,1);
+ return pdfBlobN([c],W,H);
 }
 $('v_pdf').onclick=()=>livrePdf(vPdf(),'Synthese evaluation '+(($('v_tri').value+' '+$('v_annee').value).replace(/[^\p{L}\d\- ]/gu,'').trim()||'ecole')+'.pdf');
 
