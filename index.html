@@ -214,10 +214,10 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div id="ev" hidden>
 <div class="bar noprint"><button id="v_back" class="sec">← Tableau de bord</button><button id="v_save">Enregistrer la fiche</button><select id="v_list"></select><button id="v_new" class="sec">Nouvelle fiche</button><button id="v_pdf">Télécharger le PDF</button></div>
 <div class="head" style="margin-top:6px"><b style="grid-column:1/-1;font-size:15px">RÉPUBLIQUE DU NIGER</b>
-<label>ICEP/IEFA DE <input id="v_icep"></label><label>SECTEUR PÉDAGOGIQUE DE <input id="v_sp"></label><label>ÉCOLE PRIMAIRE DE <input id="v_ecole"></label>
+<label>RÉGION DE <input id="v_reg"></label><label>IDEN/A/PL DE <input id="v_iden"></label><label>ICEP DE <input id="v_icep"></label><label>SP DE <input id="v_sp"></label><label>ÉCOLE <input id="v_ecole"></label>
 <label>Année scolaire <input id="v_annee" placeholder="2026-2027"></label>
 <label>Trimestre <select id="v_tri"><option value="">Choisir…</option><option>1er trimestre</option><option>2ème trimestre</option><option>3ème trimestre</option></select></label></div>
-<h2>Synthèse de l'évaluation : résultats des compositions</h2>
+<h2>Synthèse de de l'évaluation</h2>
 <p style="font-size:12px">Canevas renseigné par l'enseignant : il permet à l'administration de suivre les acquis scolaires par matière. De la fiabilité des informations fournies dépendront la qualité du diagnostic et des remédiations.</p>
 <p class="noprint" style="font-size:13px;color:#1b5e20"><b>Pour chaque classe et chaque matière :</b> saisissez les garçons (M) et les filles (F) : inscrits, absents, puis le nombre d'élèves de chaque tranche de notes. Les totaux (T), les évalués (inscrits − absents) et les pourcentages se calculent tout seuls. Le tableau « Synthèse école » est indépendant : vous le remplissez vous-même, il n'est pas lié aux trois autres.</p>
 <div id="v_tabs"></div>
@@ -614,7 +614,7 @@ $('x_pdf').onclick=()=>livrePdf(xPdf(),'Secteur pedagogique '+($('x_mois').value
 
 /* ---------- synthèse de l'évaluation (école primaire) ---------- */
 const VG=[['CI/CP','CI/CP','Moyenne générale'],['CE','CE','Moyenne générale'],['CM','CM','TOTAL']],VG4=[...VG,['SYNTHÈSE\nÉCOLE','SYNTHÈSE ÉCOLE','TOTAL']],VR=['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU'];
-const VF=['im','if','am','af','xm','xf','ym','yf','zm','zf'],VJ={0:'im',1:'if',3:'am',4:'af',9:'xm',10:'xf',15:'ym',16:'yf',21:'zm',22:'zf'},VH=['icep','sp','ecole','annee','tri'];
+const VF=['im','if','am','af','xm','xf','ym','yf','zm','zf'],VJ={0:'im',1:'if',3:'am',4:'af',9:'xm',10:'xf',15:'ym',16:'yf',21:'zm',22:'zf'},VH=['reg','iden','icep','sp','ecole','annee','tri'];
 const vIds=[...VH.map(k=>'v_'+k),...[0,1,2,3].flatMap(g=>[0,1,2,3].flatMap(r=>VF.map(f=>`v${g}_${r}_${f}`)))];
 const VTITLES=['Nombre d\'élèves\ninscrits','Nombre d\'élèves\nabsents','Nombre d\'élèves\névalués','Nombre d\'élèves\nayant 0 à 2,49/10','Pourcentage\n%','Nombre d\'élèves\nayant 2,50 à 4,99/10','Pourcentage\n%','Nombre d\'élèves\nayant 5 à 10/10','Pourcentage\n%'];
 (function(){let h='';
@@ -670,13 +670,10 @@ function vPdf(){
  const wd=[34,84,...Array(27).fill(25.4)],X=[M];wd.forEach((w,i)=>X.push(X[i]+w));
  const tri=v('v_tri')||'.... trimestre',an=v('v_annee');
  const page=(g)=>{c='0.5 w\n';
-  text('RÉPUBLIQUE DU NIGER',M,M+8,10,1);
-  text("DIRECTION RÉGIONALE DE L'ÉDUCATION NATIONALE, DE L'ALPHABÉTISATION",M,M+20,8,0);text('ET DE LA PROMOTION DES LANGUES',M,M+30,8,0);
-  text('ICEP/IEFA DE : '+v('v_icep'),M,M+42,8.5,0);text('SECTEUR PÉDAGOGIQUE DE : '+v('v_sp'),M,M+53,8.5,0);text('ÉCOLE PRIMAIRE DE : '+v('v_ecole'),M,M+64,8.5,0);
-  text('Année scolaire '+an,M+250,M+64,8.5,1);
-  ["Ce canevas est renseigné par l'enseignant. Il permet à l'administration de suivre","les acquis scolaires par matière. De la fiabilité des informations fournies","dépendront la qualité du diagnostic et des remédiations."].forEach((l,i)=>text(l,M+430,M+30+i*10,8,0));
+  text('RÉGION DE : '+v('v_reg'),M,M+14,9,0);text('IDEN/A/PL DE : '+v('v_iden'),M,M+27,9,0);text('ICEP DE : '+v('v_icep'),M,M+40,9,0);text('SP DE : '+v('v_sp'),M,M+53,9,0);
+  text('Année scolaire : '+an,M+520,M+8,9,0);text('ÉCOLE : '+v('v_ecole'),M+520,M+27,9,0);text('CLASSE : '+(g<3?VG[g][1]:'TOUTES'),M+520,M+40,9,0);
   const nom=g<3?VG[g][1]:null;
-  const title=g<3?`RÉSULTATS COMPOSITIONS DU ${tri.toUpperCase()} DES CLASSES DE ${nom}`:`SYNTHÈSE ÉCOLE - ${tri.toUpperCase()} ${an}`;
+  const title=g<3?`SYNTHÈSE DE LA ${tri.toUpperCase().replace('1ER TRIMESTRE','PREMIÈRE ÉVALUATION').replace('2ÈME TRIMESTRE','DEUXIÈME ÉVALUATION').replace('3ÈME TRIMESTRE','TROISIÈME ÉVALUATION')}`:`SYNTHÈSE ÉCOLE - ${tri.toUpperCase()} ${an}`;
   text(title,M+(W-2*M-tw(title,11)*1.05)/2,M+88,11,1);
   let y=M+100;const h1=34,h2=14,rh=30;
   cell('Niveau',X[0],y,wd[0],h1+h2,1,1,7);cell('Disciplines',X[1],y,wd[1],h1+h2,1,1,7);
