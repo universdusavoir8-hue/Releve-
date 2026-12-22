@@ -90,18 +90,9 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #app,#ts,#st,#tx,#ev,#cs,#bl,#app input,#ts input,#st input,#tx input,#ev input,#cs input,#bl input,#bl select,#bl textarea{font-weight:bold}
 #bl table{min-width:560px}#bl td input{width:62px}#bl td input.mn{width:128px}
 #bl select,#bl textarea{padding:8px;font-size:14px}#bl textarea{width:100%;box-sizing:border-box}
-/* v2.1 : cartes 1,5 cm de large sur 2 cm de haut, titre sous la carte */
-#home .grid{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:14px 10px;padding:14px 12px}
-#home .tile{flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:2cm;height:auto;min-height:0;padding:0;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}
-#home .tile:active{background:none}
-#home .tile .ic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.5cm;height:2cm;background:#fff;border:1px solid #d5e0c6;border-top:5px solid var(--l);border-radius:10px;box-shadow:0 2px 6px rgba(47,93,58,.12);font-size:26px}
-#home .tile b{flex:none;font-size:11px;line-height:1.2;text-align:center}
-#home .tile em{display:none}
-#cg table{min-width:0;width:100%}#cg th,#cg td{padding:3px 2px;text-align:center;font-size:12px}#cg th{background:#e6efdc}#cg td.lv{text-align:left;font-weight:bold}#cg td input{width:100%;min-width:40px;text-align:center;padding:4px 1px}#cg td.r{background:#f4f8ee;font-weight:bold}
-#cg,#cg input{font-weight:bold}
 #nonpaye{display:none}
 @media print{body.nonpaye>*{display:none!important}body.nonpaye>#nonpaye{display:block!important}}
-@media print{#cg td input{border:0}#cs table{min-width:0;font-size:10px}#cs td input{width:100%}#ev table{min-width:0;font-size:8px}#ev td input{width:100%}#tx table{min-width:0;font-size:10px}#tx td input{width:100%}#st table{min-width:0;font-size:9px}#st td input,#st td input.nm,#st td input.mini{width:100%}#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
+@media print{#cs table{min-width:0;font-size:10px}#cs td input{width:100%}#ev table{min-width:0;font-size:8px}#ev td input{width:100%}#tx table{min-width:0;font-size:10px}#tx td input{width:100%}#st table{min-width:0;font-size:9px}#st td input,#st td input.nm,#st td input.mini{width:100%}#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -119,24 +110,19 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="grid">
 <button type="button" class="tile" id="h_rel"><span class="ic">📊</span><b>Relevé mensuel</b><span>Présences et absences du mois, totaux et pourcentages</span><em id="h_n1"></em></button>
 <button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
-<button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
-<button type="button" class="tile" id="h_tx"><span class="ic">📈</span><b>Taux d'exécution</b><span>Leçons prévues, exécutées et taux par classe</span><em id="h_n6"></em></button>
-<button type="button" class="tile" id="h_ev"><span class="ic">🎯</span><b>Évaluation</b><span>Résultats des compositions par niveau et synthèse école</span><em id="h_n7"></em></button>
+<button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet de correspondance</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
+<button type="button" class="tile" id="h_tx"><span class="ic">📈</span><b>Taux d'exécution du programme</b><span>Leçons prévues, exécutées et taux par classe</span><em id="h_n6"></em></button>
+<button type="button" class="tile" id="h_ev"><span class="ic">🎯</span><b>Synthèse de l'évaluation</b><span>Résultats des compositions par niveau et synthèse école</span><em id="h_n7"></em></button>
 </div>
 <h3 class="sec3">🍲 CANTINE SCOLAIRE</h3>
 <div class="grid">
-<button type="button" class="tile" id="h_cs"><span class="ic">🍲</span><b>Cantine</b><span>Report mensuel des denrées : stock, livrées, consommées, stock de fin de mois</span><em id="h_n8"></em></button>
+<button type="button" class="tile" id="h_cs"><span class="ic">🍲</span><b>CANTINE SCOLAIRE</b><span>Report mensuel des denrées : stock, livrées, consommées, stock de fin de mois</span><em id="h_n8"></em></button>
 </div>
 <h3 class="sec3">📋 SECTEUR PÉDAGOGIQUE</h3>
 <div class="grid">
-<button type="button" class="tile" id="h_sx"><span class="ic">🏫</span><b>Relevé du secteur</b><span>Relevé mensuel de toutes les écoles du secteur, avec total général</span><em id="h_n4"></em></button>
-<button type="button" class="tile" id="h_st"><span class="ic">⏱</span><b>Temps du secteur</b><span>Suivi du temps scolaire des enseignants du secteur pédagogique</span><em id="h_n5"></em></button>
+<button type="button" class="tile" id="h_sx"><span class="ic">🏫</span><b>Relevé mensuel du secteur</b><span>Relevé mensuel de toutes les écoles du secteur, avec total général</span><em id="h_n4"></em></button>
+<button type="button" class="tile" id="h_st"><span class="ic">⏱</span><b>Temps scolaire du secteur</b><span>Suivi du temps scolaire des enseignants du secteur pédagogique</span><em id="h_n5"></em></button>
 </div>
-<h3 class="sec3">🎓 CEG</h3>
-<div class="grid">
-<button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
-</div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.1</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -232,11 +218,12 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div id="ev" hidden>
 <div class="bar noprint"><button id="v_back" class="sec">← Tableau de bord</button><button id="v_save">Enregistrer la fiche</button><select id="v_list"></select><button id="v_new" class="sec">Nouvelle fiche</button><button id="v_pdf">Télécharger le PDF</button></div>
 <div class="head" style="margin-top:6px"><b style="grid-column:1/-1;font-size:15px">RÉPUBLIQUE DU NIGER</b>
-<label>RÉGION DE <input id="v_reg"></label><label>IDEN/A/PL DE <input id="v_iden"></label><label>ICEP DE <input id="v_icep"></label><label>SP DE <input id="v_sp"></label><label>ÉCOLE <input id="v_ecole"></label><label>CLASSE <input id="v_classe"></label>
+<label>RÉGION DE <input id="v_reg"></label><label>IDEN/A/PL DE <input id="v_iden"></label><label>ICEP DE <input id="v_icep"></label><label>SP DE <input id="v_sp"></label><label>ÉCOLE <input id="v_ecole"></label>
 <label>Année scolaire <input id="v_annee" placeholder="2026-2027"></label>
-<label>Évaluation <select id="v_tri"><option value="">Choisir…</option><option>1er trimestre</option><option>2ème trimestre</option><option>3ème trimestre</option></select></label></div>
-<h2 id="v_titre">Synthèse de l'évaluation</h2>
-<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Une ligne par niveau :</b> saisissez les garçons (G) et les filles (F) : inscrits, absents, puis le nombre d'élèves de chaque tranche de moyenne. Les élèves ayant composé, les totaux (T) et les pourcentages se calculent tout seuls.</p>
+<label>Trimestre <select id="v_tri"><option value="">Choisir…</option><option>1er trimestre</option><option>2ème trimestre</option><option>3ème trimestre</option></select></label></div>
+<h2>Synthèse de l'évaluation</h2>
+<p style="font-size:12px">Canevas renseigné par l'enseignant : il permet à l'administration de suivre les acquis scolaires par matière. De la fiabilité des informations fournies dépendront la qualité du diagnostic et des remédiations.</p>
+<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Pour chaque classe et chaque matière :</b> saisissez les garçons (M) et les filles (F) : inscrits, absents, puis le nombre d'élèves de chaque tranche de notes. Les totaux (T), les évalués (inscrits − absents) et les pourcentages se calculent tout seuls. Les lignes « TOTAL » de chaque classe et « TOTAL ÉCOLE » se calculent seules.</p>
 <div id="v_tabs"></div>
 <p id="v_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div style="height:60px"></div>
@@ -262,16 +249,6 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="wrap"><table id="e_tab"><thead><tr><th>Niveau</th><th>Discipline</th><th>Nombre prévu (leçons)</th><th>Leçons exécutées précédemment</th><th>Leçons exécutées actuellement</th><th>Taux d'exécution précédent (%)</th><th>Taux d'exécution actuel (%)</th></tr></thead><tbody id="e_body"></tbody></table></div>
 <p id="e_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div class="head"><label>Fait à <input id="e_lieu"></label><label>Le <input id="e_date" type="date"></label><label>Directeur / Directrice (nom et signature) <input id="e_dir"></label></div>
-<div style="height:60px"></div>
-</div>
-<div id="cg" hidden>
-<div class="bar noprint"><button id="g_back" class="sec">← Tableau de bord</button><button id="g_save">Enregistrer la fiche</button><select id="g_list"></select><button id="g_new" class="sec">Nouvelle fiche</button><button id="g_pdf">Télécharger le PDF</button></div>
-<div class="head" style="margin-top:6px"><label>DREN <input id="g_dren"></label><label>IDEN <input id="g_iden"></label><label>CEG de <input id="g_ceg"></label><label>Année scolaire <input id="g_annee" placeholder="2026-2027"></label><label>Mois de <input id="g_mois" placeholder="Décembre 2026"></label></div>
-<h2>Taux d'exécution du programme — CEG</h2>
-<p class="noprint" style="font-size:13px;color:#1b5e20">Saisissez chaque taux en %, par exemple 26,33. Les moyennes se calculent toutes seules (les cases vides ne comptent pas).</p>
-<div class="wrap"><table id="g_tab"><thead><tr><th>Matière</th><th>6e</th><th>5e</th><th>4e</th><th>3e</th><th>Moy. (%)</th></tr></thead><tbody id="g_body"></tbody></table></div>
-<p id="g_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
-<div class="head"><label>Fait à <input id="g_lieu"></label><label>Le <input id="g_date" type="date"></label><label>Directeur / Directrice du CEG <input id="g_dir"></label></div>
 <div style="height:60px"></div>
 </div>
 <div id="st" hidden>
@@ -650,33 +627,40 @@ function xPdf(){
 }
 $('x_pdf').onclick=()=>livrePdf(xPdf(),'Secteur pedagogique '+($('x_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
 
-/* ---------- synthèse de l'évaluation (école primaire) : une ligne par niveau ---------- */
-const VLV=['CI','CP','CE1','CE2','CM1','CM2'];
-const VF=['im','if','am','af','wm','wf','xm','xf','ym','yf','zm','zf'],VH=['reg','iden','icep','sp','ecole','classe','annee','tri'];
-const vIds=[...VH.map(k=>'v_'+k),...VLV.flatMap((_,i)=>VF.map(f=>`n${i}_${f}`))];
-const VBR=['w','x','y','z'];
-const VTITLES=['Nombre d\'élèves\ninscrits','Nombre d\'élèves\nabsents','Nombre d\'élèves\nayant\ncomposé','Nombre d\'élèves\nayant obtenu\nune moyenne M\n< 4/10','%','Nombre d\'élèves\nayant obtenu\nune moyenne M\n≥ 4/10 et\n≤ 4,49','%','Nombre d\'élèves\nayant obtenu\nune moyenne M\n≥ 4,5/10 et\n≤ 4,99','%','Nombre d\'élèves\nayant obtenu\nune moyenne M\n≥ 5/10','%'];
-const VIN={0:'im',1:'if',3:'am',4:'af',9:'wm',10:'wf',15:'xm',16:'xf',21:'ym',22:'yf',27:'zm',28:'zf'};
-(function(){let h=`<div class="wrap"><table><thead><tr><th rowspan="2">NIVEAU</th>${VTITLES.map(t=>`<th colspan="3">${t.replace(/</g,'&lt;').replace(/\n/g,' ')}</th>`).join('')}</tr><tr>${VTITLES.map(()=>'<th>G</th><th>F</th><th>T</th>').join('')}</tr></thead><tbody>`;
- [...VLV,'TOTAL'].forEach((nv,i)=>{const tot=i===VLV.length;h+=`<tr${tot?' style="font-weight:bold"':''}><td class="dn">${nv}</td>`;
-  for(let j=0;j<33;j++){const f=VIN[j];h+=f&&!tot?`<td><input type="number" min="0" inputmode="numeric" id="n${i}_${f}" aria-label="${nv} ${f}"></td>`:`<td class="r" id="vc${i}_${j}"></td>`}h+='</tr>'});
- $('v_tabs').innerHTML=h+'</tbody></table></div>'})();
-const vPct=(c,e)=>e>0?String(Math.round(c*1000/e)/10).replace('.',','):'';
-function vCalc(o){const comp=[Math.max(0,o.im-o.am),Math.max(0,o.if-o.af)];comp.push(comp[0]+comp[1]);
- const out=[o.im,o.if,o.im+o.if,o.am,o.af,o.am+o.af,...comp];
- VBR.forEach(b=>{const c=[o[b+'m'],o[b+'f'],o[b+'m']+o[b+'f']];out.push(...c,...c.map((x,i)=>vPct(x,comp[i])))});return out}
+/* ---------- synthèse de l'évaluation (école primaire) ---------- */
+const VSUB=['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU'];
+const VLV=[['CI',[0,1]],['CP',[0,1]],['CE1',[0,1,2]],['CE2',[0,1,2]],['CM1',[0,1,2]],['CM2',[0,1,2]]];
+const VROWS=[];let vn=0;   /* lignes du tableau : saisie (in), sous-total (sub), total école (sch) */
+VLV.forEach(([nv,ss],li)=>{const mem=[];ss.forEach(k=>{VROWS.push({t:'in',id:'u'+vn,lv:nv,li,sub:VSUB[k],k,n:vn});mem.push(vn);vn++});VROWS.push({t:'sub',id:'us'+li,lv:nv,li,sub:'TOTAL '+nv,mem})});
+VSUB.forEach((nm,k)=>VROWS.push({t:'sch',id:'uf'+k,lv:'TOTAL ÉCOLE',sub:nm,mem:VROWS.filter(r=>r.t==='in'&&r.k===k).map(r=>r.n)}));
+VROWS.push({t:'sch',id:'ut',lv:'TOTAL ÉCOLE',sub:'TOTAL ÉCOLE',mem:VROWS.filter(r=>r.t==='in').map(r=>r.n),tot:1});
+const VF=['im','if','am','af','xm','xf','ym','yf','zm','zf'],VJ={0:'im',1:'if',3:'am',4:'af',9:'xm',10:'xf',15:'ym',16:'yf',21:'zm',22:'zf'},VH=['reg','iden','icep','sp','ecole','annee','tri'];
+const vIds=[...VH.map(k=>'v_'+k),...VROWS.filter(r=>r.t==='in').flatMap(r=>VF.map(f=>`${r.id}_${f}`))];
+const VTITLES=['Nombre d\'élèves\ninscrits','Nombre d\'élèves\nabsents','Nombre d\'élèves\névalués','Nombre d\'élèves\nayant 0 à 2,49/10','Pourcentage\n%','Nombre d\'élèves\nayant 2,50 à 4,99/10','Pourcentage\n%','Nombre d\'élèves\nayant 5 à 10/10','Pourcentage\n%'];
+(function(){let h='';
+ const head=`<thead><tr><th rowspan="2">Niveau</th><th rowspan="2">Matières</th>${VTITLES.map(t=>`<th colspan="3">${t.replace('\n',' ')}</th>`).join('')}</tr><tr>${VTITLES.map(()=>'<th>M</th><th>F</th><th>T</th>').join('')}</tr></thead>`;
+ h+=`<div class="wrap"><table>${head}<tbody>`;
+ VROWS.forEach((r,i)=>{const first=i===0||VROWS[i-1].lv!==r.lv,span=VROWS.filter(x=>x.lv===r.lv).length;
+  h+=`<tr${r.t!=='in'?' style="font-weight:bold"':''}>${first?`<td class="lv" rowspan="${span}">${r.lv}</td>`:''}<td class="dn">${r.sub}</td>`;
+  for(let j=0;j<27;j++){const f=VJ[j];h+=f&&r.t==='in'?`<td><input type="number" min="0" inputmode="numeric" id="${r.id}_${f}" aria-label="${r.lv} ${r.sub} ${f}"></td>`:`<td class="r" id="${r.id}_o${j}"></td>`}h+='</tr>'});
+ h+='</tbody></table></div>';
+ $('v_tabs').innerHTML=h})();
+const vPct=v=>v===null?'':String(Math.round(v*10)/10).replace('.',',');
+function vCalc(o){const ins=[o.im,o.if,o.im+o.if],ab=[o.am,o.af,o.am+o.af],ev=[Math.max(0,o.im-o.am),Math.max(0,o.if-o.af)];ev.push(ev[0]+ev[1]);
+ const out=[...ins,...ab,...ev],P=(c,e)=>e>0?c*100/e:null;
+ [['xm','xf'],['ym','yf'],['zm','zf']].forEach(([a,b])=>{const c=[o[a],o[b],o[a]+o[b]];out.push(...c);out.push(...c.map((x,i)=>vPct(P(x,ev[i]))))});return out}
 function vRefresh(){
- const raw=id=>$(id).value,err=[],T={};VF.forEach(f=>T[f]=0);let any=false;
- VLV.forEach((nv,i)=>{const o={};VF.forEach(f=>{o[f]=+raw(`n${i}_${f}`)||0;T[f]+=o[f]});
-  const u=VF.some(f=>raw(`n${i}_${f}`)!=='');any=any||u;
-  if(u){if(o.am>o.im||o.af>o.if)err.push('⚠ '+nv+' : plus d\'absents que d\'inscrits');
-   else{const g=o.im-o.am,fi=o.if-o.af,bg=VBR.reduce((a,b)=>a+o[b+'m'],0),bf=VBR.reduce((a,b)=>a+o[b+'f'],0);
-    if(bg!==g||bf!==fi)err.push(`⚠ ${nv} : tranches de moyennes G ${bg}/${g} et F ${bf}/${fi} (ayant composé)`)}}
-  vCalc(o).forEach((x,j)=>{const c=$(`vc${i}_${j}`);if(c)c.textContent=u?x:''})});
- vCalc(T).forEach((x,j)=>$(`vc${VLV.length}_${j}`).textContent=any?x:'');
- $('v_msg').textContent=err.join('\n');$('v_titre').textContent=vTitre();
+ const raw=id=>$(id).value,err=[],O={},U={};
+ VROWS.filter(r=>r.t==='in').forEach(r=>{const o={};VF.forEach(f=>o[f]=+raw(`${r.id}_${f}`)||0);O[r.n]=o;U[r.n]=VF.some(f=>raw(`${r.id}_${f}`)!=='');
+  const lab=r.lv+' '+r.sub;
+  if(U[r.n]){if(o.am>o.im||o.af>o.if)err.push('⚠ '+lab+' : plus d\'absents que d\'inscrits');
+   const ev=[o.im-o.am,o.if-o.af],br=[o.xm+o.ym+o.zm,o.xf+o.yf+o.zf];
+   if(ev[0]>=0&&ev[1]>=0&&(br[0]!==ev[0]||br[1]!==ev[1]))err.push(`⚠ ${lab} : tranches de notes M ${br[0]}/${ev[0]} et F ${br[1]}/${ev[1]} (évalués)`)}});
+ VROWS.forEach(r=>{let o,u;
+  if(r.t==='in'){o=O[r.n];u=U[r.n]}else{o={};VF.forEach(f=>o[f]=r.mem.reduce((a,n)=>a+O[n][f],0));u=r.mem.some(n=>U[n])}
+  const out=vCalc(o);for(let j=0;j<27;j++)if(!(j in VJ)||r.t!=='in')$(`${r.id}_o${j}`).textContent=u?((j in VJ)?o[VJ[j]]:out[j]):''});
+ $('v_msg').textContent=err.join('\n');
 }
-const vTitre=()=>{const n={'1er trimestre':'LA PREMIÈRE ÉVALUATION','2ème trimestre':'LA DEUXIÈME ÉVALUATION','3ème trimestre':'LA TROISIÈME ÉVALUATION'}[$('v_tri').value];return 'SYNTHÈSE DE '+(n||"L'ÉVALUATION")};
 const vState=()=>{const s={};vIds.forEach(i=>s[i]=$(i).value);return s};
 const vLoad=s=>{vIds.forEach(i=>$(i).value=s[i]??'');vRefresh()};
 const vKey=()=>'ev_brouillon_'+cur.uid;
@@ -692,7 +676,7 @@ $('v_save').onclick=async()=>{const t=$('v_tri').value;if(!t)return say('Choisis
 $('v_list').onchange=async e=>{const s=mem.ev[e.target.value];e.target.value='';
  if(s&&await sure('Ouvrir cette fiche ? La saisie non enregistrée sera remplacée.')){vLoad(s);vDraft()}};
 $('v_new').onclick=async()=>{if(!await sure('Nouvelle fiche ? Tous les chiffres sont effacés (l\'en-tête est gardé). Enregistrez d\'abord la fiche actuelle.'))return;
- vIds.filter(i=>/^n\d/.test(i)).forEach(i=>$(i).value='');$('v_tri').value='';vRefresh();vDraft()};
+ vIds.filter(i=>/^u\d/.test(i)).forEach(i=>$(i).value='');$('v_tri').value='';vRefresh();vDraft()};
 function vPdf(){
  const W=842,H=595,M=20,v=id=>$(id).value;
  const e2=t=>String(t).replace(/’/g,"'").replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
@@ -701,19 +685,23 @@ function vPdf(){
  const text=(t,x,y,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
  const cell=(t,x,y,w,h,b,fill,z=7,left)=>{if(fill)c+=`0.91 g ${x} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${w} ${h} re S\n`;
   const L=String(t).split('\n');L.forEach((l,i)=>{if(l==='')return;const s=Math.min(z,(w-3)/tw(l,1));text(l,left?x+2:x+(w-tw(l,s))/2,y+h/2+2.5+(i-(L.length-1)/2)*(z+1),s,b)})};
- const wd=[40,...Array(33).fill((W-2*M-40)/33)],X=[M];wd.forEach((w,i)=>X.push(X[i]+w));
- text('RÉGION DE '+v('v_reg'),M,M+12,9,0);text('IDEN/A/PL DE '+v('v_iden'),M,M+24,9,0);text('ICEP DE '+v('v_icep'),M,M+36,9,0);text('SP DE '+v('v_sp'),M,M+48,9,0);
- text('Année scolaire '+v('v_annee'),M+580,M+12,9,0);text('ÉCOLE : '+v('v_ecole'),M+540,M+34,9,0);text('CLASSE : '+v('v_classe'),M+540,M+47,9,0);
- const title=vTitre();text(title,(W-tw(title,11)*1.05)/2,M+70,11,1);
- let y=M+82;const h1=56,h2=13,rh=17;
- cell('NIVEAU',X[0],y,wd[0],h1+h2,1,1,7);
- VTITLES.forEach((t,i)=>{cell(t.replace(/≥ (4[,5]*\/10) et\n≤ (4,\d+)/,'de $1\nà $2').replace('< 4/10','inférieure à 4/10').replace('≥ 5/10','de 5/10 et plus'),X[1+3*i],y,wd[1]*3,h1,1,1,6.5);['G','F','T'].forEach((l,k)=>cell(l,X[1+3*i+k],y+h1,wd[1],h2,1,1,7))});
+const wd=[40,78,...Array(27).fill(25.4)],X=[M];wd.forEach((w,i)=>X.push(X[i]+w));
+ const tri=v('v_tri')||'.... trimestre',an=v('v_annee');
+ text('RÉGION DE : '+v('v_reg'),M,M+12,9,0);text('IDEN/A/PL DE : '+v('v_iden'),M,M+24,9,0);text('ICEP DE : '+v('v_icep'),M,M+36,9,0);text('SP DE : '+v('v_sp'),M,M+48,9,0);
+ text('Année scolaire : '+an,M+520,M+12,9,0);text('ÉCOLE : '+v('v_ecole'),M+520,M+30,9,0);
+ const title=`SYNTHÈSE DE LA ${tri.toUpperCase().replace('1ER TRIMESTRE','PREMIÈRE ÉVALUATION').replace('2ÈME TRIMESTRE','DEUXIÈME ÉVALUATION').replace('3ÈME TRIMESTRE','TROISIÈME ÉVALUATION')}`;
+ text(title,M+(W-2*M-tw(title,11)*1.05)/2,M+68,11,1);
+ let y=M+78;const h1=32,h2=12,rh=13.4;
+ cell('NIVEAU',X[0],y,wd[0],h1+h2,1,1,6.5);cell('MATIÈRES',X[1],y,wd[1],h1+h2,1,1,6.5);
+ VTITLES.forEach((t,i)=>{const x=X[2+3*i];cell(t,x,y,wd[2]*3,h1,1,1,6);['M','F','T'].forEach((l,k)=>cell(l,X[2+3*i+k],y+h1,wd[2],h2,1,1,6.5))});
  y+=h1+h2;
- [...VLV,'TOTAL'].forEach((nv,i)=>{const tot=i===VLV.length;cell(nv,X[0],y,wd[0],rh,1,1,8);
-  for(let j=0;j<33;j++){const f=VIN[j];cell(f&&!tot?v(`n${i}_${f}`):$(`vc${i}_${j}`).textContent,X[1+j],y,wd[1],rh,tot,tot,7.5)}y+=rh});
- y+=26;
- text('FAIT A ................................................, LE .......... / .......... / 20.....',M+200,y,9,0);
- text('LE/LA TITULAIRE DE LA CLASSE',M,y+30,9,1);text('LE/LA DIRECTEUR(TRICE)',M+580,y+30,9,1);
+ VROWS.forEach((r,i)=>{const first=i===0||VROWS[i-1].lv!==r.lv,span=VROWS.filter(x=>x.lv===r.lv).length,b=r.t!=='in';
+  if(first)cell(r.lv,X[0],y,wd[0],rh*span,1,1,r.lv==='TOTAL ÉCOLE'?5.5:8);
+  cell(r.sub,X[1],y,wd[1],rh,b,b,6.5,1);
+  for(let j=0;j<27;j++){const f=VJ[j];cell(f&&r.t==='in'?v(`${r.id}_${f}`):$(`${r.id}_o${j}`)?.textContent??'',X[2+j],y,wd[2+j],rh,b,b,7)}y+=rh});
+ y+=14;
+ text('Fait à ................................   le ......... / ......... / 20....',M+250,y,9,0);
+ text('LE/LA TITULAIRE DE LA CLASSE',M,y+18,9,1);text('LE/LA DIRECTEUR(TRICE)',M+560,y+18,9,1);
  return pdfBlobN([c],W,H);
 }
 $('v_pdf').onclick=()=>livrePdf(vPdf(),'Synthese evaluation '+(($('v_tri').value+' '+$('v_annee').value).replace(/[^\p{L}\d\- ]/gu,'').trim()||'ecole')+'.pdf');
@@ -791,56 +779,6 @@ function ePdf(){
  return pdfBlobN([c],W,H);
 }
 $('e_pdf').onclick=()=>livrePdf(ePdf(),'Taux execution programme '+($('e_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
-
-/* ---------- CEG : taux d'exécution du programme ---------- */
-const GM=['Français','Anglais','Maths','PC','HG','SVT','EPS'],GC=['6e','5e','4e','3e'],GH=['dren','iden','ceg','annee','mois','lieu','date','dir'];
-const gIds=[...GH.map(k=>'g_'+k),...GM.flatMap((_,i)=>GC.map((_,j)=>`g${i}_${j}`))];
-$('g_body').innerHTML=GM.map((m,i)=>`<tr><td class="lv">${m}</td>${GC.map((c,j)=>`<td><input type="text" inputmode="decimal" id="g${i}_${j}" aria-label="${m} ${c}"></td>`).join('')}<td class="r" id="gm${i}"></td></tr>`).join('')+`<tr><td class="lv">Moyenne</td>${GC.map((_,j)=>`<td class="r" id="gc${j}"></td>`).join('')}<td class="r" id="gt"></td></tr>`;
-const gNum=id=>{const t=$(id).value.replace('%','').replace(',','.').trim();if(t==='')return null;const v=Number(t);return v>=0&&v<=100?v:NaN};
-const gMoy=a=>{const v=a.filter(x=>x!==null&&!Number.isNaN(x));return v.length?(Math.round(v.reduce((p,q)=>p+q,0)/v.length*100+1e-7)/100).toFixed(2).replace('.',','):''};
-function gRefresh(){
- const T=GM.map((_,i)=>GC.map((_,j)=>gNum(`g${i}_${j}`))),err=[];
- T.forEach((r,i)=>{r.forEach((v,j)=>{if(Number.isNaN(v))err.push(`⚠ ${GM[i]} ${GC[j]} : saisissez un taux entre 0 et 100`)});$('gm'+i).textContent=gMoy(r)});
- GC.forEach((_,j)=>$('gc'+j).textContent=gMoy(T.map(r=>r[j])));
- $('gt').textContent=gMoy(T.flat());$('g_msg').textContent=err.join('\n');
-}
-const gState=()=>{const s={};gIds.forEach(i=>s[i]=$(i).value);return s};
-const gLoad=s=>{gIds.forEach(i=>$(i).value=s[i]??'');gRefresh()};
-const gKey=()=>'cg_brouillon_'+cur.uid;
-const gDraft=()=>{try{localStorage.setItem(gKey(),JSON.stringify(gState()))}catch(e){}};
-const gMenu=()=>{const l=$('g_list');l.length=0;l.add(new Option('Fiches enregistrées…',''));Object.keys(mem.cg).forEach(m=>l.add(new Option(m,m)))};
-function gStart(){gMenu();let dr=null;try{dr=JSON.parse(localStorage.getItem(gKey()))}catch(e){}gLoad(dr||{})}
-const gSave=(m,s)=>cloudSave('CG '+m,s);
-$('g_back').onclick=()=>nav('home');
-$('cg').addEventListener('input',e=>{if(e.target.id==='g_list')return;gRefresh();gDraft()});
-$('g_save').onclick=async()=>{const m=$('g_mois').value.trim();if(!m)return say('Indiquez le mois.');
- if(mem.cg[m]&&!await sure('Remplacer la fiche « '+m+' » ?'))return;
- try{const s=gState();const ok=await gSave(m,s);mem.cg[m]=s;gMenu();say(enregistre('Fiche enregistrée',ok))}catch(e){denied(e)}};
-$('g_list').onchange=async e=>{const s=mem.cg[e.target.value];e.target.value='';
- if(s&&await sure('Ouvrir cette fiche ? La saisie non enregistrée sera remplacée.')){gLoad(s);gDraft()}};
-$('g_new').onclick=async()=>{if(!await sure('Nouvelle fiche ? Les taux seront effacés. Enregistrez d\'abord la fiche actuelle.'))return;
- GM.forEach((_,i)=>GC.forEach((_,j)=>$(`g${i}_${j}`).value=''));$('g_mois').value='';$('g_date').value='';gRefresh();gDraft()};
-function gPdf(){
- const W=595,H=842,M=36,v=id=>$(id).value,fr=d=>d.split('-').reverse().join('/');
- const e2=t=>String(t).replace(/’/g,"'").replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
- const tw=(t,z)=>[...String(t)].reduce((a,ch)=>a+(/\d/.test(ch)?.556:/[ ,.|:\/'%]/.test(ch)?.278:/[A-Z]/.test(ch)?.68:.5),0)*z;
- let c='0.5 w\n';
- const text=(t,x,y,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
- const cell=(t,x,y,w,h,b,fill,left)=>{if(fill)c+=`0.91 g ${x} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${w} ${h} re S\n`;
-  if(t!==''){const z=Math.min(10.5,(w-6)/tw(t,1));text(t,left?x+5:x+(w-tw(t,z))/2,y+h/2+3.5,z,b)}};
- text('RÉPUBLIQUE DU NIGER',(W-tw('RÉPUBLIQUE DU NIGER',11))/2,M,11,1);
- [['DREN','dren'],['IDEN','iden'],['CEG de','ceg'],['Année scolaire','annee']].forEach(([l,k],i)=>text(l+' : '+v('g_'+k),M,M+22+i*16,10.5,0));
- text("TAUX D'EXÉCUTION DU PROGRAMME - CEG",M,M+100,13,1);text('Mois de '+v('g_mois'),M,M+117,10.5,0);
- const cw=[123,80,80,80,80,80],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));let y=M+128;const h=24;
- ['Matière','6e','5e','4e','3e','Moy. (%)'].forEach((t,i)=>cell(t,X[i],y,cw[i],h,1,1));y+=h;
- GM.forEach((m,i)=>{cell(m,X[0],y,cw[0],h,1,0,1);GC.forEach((_,j)=>cell(v(`g${i}_${j}`),X[1+j],y,cw[1+j],h,0,0));cell($('gm'+i).textContent,X[5],y,cw[5],h,1,1);y+=h});
- cell('Moyenne',X[0],y,cw[0],h,1,1,1);GC.forEach((_,j)=>cell($('gc'+j).textContent,X[1+j],y,cw[1+j],h,1,1));cell($('gt').textContent,X[5],y,cw[5],h,1,1);y+=h+18;
- text('Les taux sont en %. Moyennes simples, sans coefficient.',M,y,8.5,0);y+=30;
- text('Fait à '+(v('g_lieu')||'.....................')+'          le '+(fr(v('g_date'))||'____ / ____ / ______'),M,y,10.5,0);y+=30;
- text('Le / la Directeur / Directrice du CEG',M+300,y,10.5,1);text(v('g_dir'),M+300,y+16,10.5,0);
- return pdfBlobN([c],W,H);
-}
-$('g_pdf').onclick=()=>livrePdf(gPdf(),'Taux execution CEG '+($('g_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
 
 /* ---------- cantine scolaire (école primaire) : report mensuel des denrées ---------- */
 const CD=['Mil','Niébé','Huile','Sel','Autre'],CX=['s','l','c','r','p'],CH=['icep','sp','ecole','mois','lieu','date','dir'];
@@ -1216,7 +1154,7 @@ $('b_model').onclick=()=>{const t=+$('b_trim').value,a=document.createElement('a
 const gate=$('gate');
 /* navigation : un seul écran à la fois */
 let homeUser=null;
-function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cg','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
+function nav(nom){['home','app','ts','sx','st','tx','ev','cs','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
 function homeStats(){
  if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
  $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
@@ -1229,7 +1167,6 @@ function homeStats(){
  $('h_n7').textContent=t(n(mem.ev),'fiche enregistrée','fiches enregistrées');
  $('h_n8').textContent=t(n(mem.cs),'fiche enregistrée','fiches enregistrées');
  $('h_n6').textContent=t(n(mem.tx),'fiche enregistrée','fiches enregistrées');
- $('h_n9').textContent=t(n(mem.cg),'fiche enregistrée','fiches enregistrées');
  $('h_n5').textContent=t(n(mem.st),'fiche enregistrée','fiches enregistrées');
  $('h_n3').textContent=t(n(mem.bl),'classe enregistrée','classes enregistrées');
 }
@@ -1277,7 +1214,7 @@ const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
 const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
 const isInternal=m=>String(m||'').endsWith(DOM);
 const MSG={'auth/invalid-credential':'Numéro ou code secret incorrect.','auth/wrong-password':'Numéro ou code secret incorrect.','auth/user-not-found':'Numéro ou code secret incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Code secret trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre code secret.'};
-let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},bl:{}};
+let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},bl:{}};
 
 function authScreen(mode,legacy){
  const reg=mode==='register';
@@ -1361,9 +1298,9 @@ async function startApp(u,d){
  gate.hidden=true;homeUser={u,d};nav('home');
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
- mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},bl:{}};
+ mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},bl:{}};
  try{const col=F.collection(db,'releves',u.uid,'mois');
-  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
+  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
@@ -1374,7 +1311,6 @@ async function startApp(u,d){
  eStart();
  vStart();
  cStart();
- gStart();
  blStart(d.ecole);
  $('h_adm').hidden=!isAdmin;$('h_wa').hidden=isAdmin;
  homeStats();
@@ -1389,13 +1325,13 @@ $('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='
  if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
 $('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
  C.forEach(c=>['j','ag','af'].forEach(k=>$(c+'_'+k).value=''));$('mois').value='';$('date').value='';$('all').value='';refresh();saveDraft()};
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cg:mem.cg,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
 $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  f.text().then(async x=>{const d=JSON.parse(x);if(!d.months||!d.draft)throw 0;
-  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
-  menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
+  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
+  menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1435,7 +1371,7 @@ function renderAdmin(){
 }
 const telOf=u=>u.tel||(isInternal(u.email)?String(u.email).replace(DOM,''):(u.email||''));
 function waAlerte(u){
- const t=`⚠ *Alerte* — Bonjour ${u.nom||''}\n\nVotre compte (${telOf(u)}) sur le logiciel de relevé n'est pas encore payé. Sans le paiement de l'abonnement de *1000 F*, votre compte *sera supprimé*.\n\n💳 Paiement au : *${PAY_NUM}*\nPar : Nita, Amana, Airtel Money ou Wave\n\nEnvoyez ensuite la preuve de paiement ici. Merci !\n\nOumarou Moussa`;
+ const t=`⚠ *Alerte* — Bonjour ${u.nom||''}\n\nVotre compte (${telOf(u)}) sur le logiciel de relevé n'est pas encore payé. Vous disposez d'un *délai de rigueur de 30 jours*, soit jusqu'au *${jour(Date.now()+30*864e5)}*. Passé cette date, sans le paiement de l'abonnement de *1000 F*, votre compte *sera supprimé*.\n\n💳 Paiement au : *${PAY_NUM}*\nPar : Nita, Amana, Airtel Money ou Wave\n\nEnvoyez ensuite la preuve de paiement ici. Merci !\n\nOumarou Moussa`;
  window.open('https://wa.me/'+normTel(telOf(u))+'?text='+encodeURIComponent(t),'_blank');
 }
 function waRappel(u){
