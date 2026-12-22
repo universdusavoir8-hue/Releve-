@@ -90,9 +90,18 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #app,#ts,#st,#tx,#ev,#cs,#bl,#app input,#ts input,#st input,#tx input,#ev input,#cs input,#bl input,#bl select,#bl textarea{font-weight:bold}
 #bl table{min-width:560px}#bl td input{width:62px}#bl td input.mn{width:128px}
 #bl select,#bl textarea{padding:8px;font-size:14px}#bl textarea{width:100%;box-sizing:border-box}
+/* v2.1 : cartes 1,5 cm de large sur 2 cm de haut, titre sous la carte */
+#home .grid{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:14px 10px;padding:14px 12px}
+#home .tile{flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:2cm;height:auto;min-height:0;padding:0;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}
+#home .tile:active{background:none}
+#home .tile .ic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.5cm;height:2cm;background:#fff;border:1px solid #d5e0c6;border-top:5px solid var(--l);border-radius:10px;box-shadow:0 2px 6px rgba(47,93,58,.12);font-size:26px}
+#home .tile b{flex:none;font-size:11px;line-height:1.2;text-align:center}
+#home .tile em{display:none}
+#cg table{min-width:0;width:100%}#cg th,#cg td{padding:3px 2px;text-align:center;font-size:12px}#cg th{background:#e6efdc}#cg td.lv{text-align:left;font-weight:bold}#cg td input{width:100%;min-width:40px;text-align:center;padding:4px 1px}#cg td.r{background:#f4f8ee;font-weight:bold}
+#cg,#cg input{font-weight:bold}
 #nonpaye{display:none}
 @media print{body.nonpaye>*{display:none!important}body.nonpaye>#nonpaye{display:block!important}}
-@media print{#cs table{min-width:0;font-size:10px}#cs td input{width:100%}#ev table{min-width:0;font-size:8px}#ev td input{width:100%}#tx table{min-width:0;font-size:10px}#tx td input{width:100%}#st table{min-width:0;font-size:9px}#st td input,#st td input.nm,#st td input.mini{width:100%}#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
+@media print{#cg td input{border:0}#cs table{min-width:0;font-size:10px}#cs td input{width:100%}#ev table{min-width:0;font-size:8px}#ev td input{width:100%}#tx table{min-width:0;font-size:10px}#tx td input{width:100%}#st table{min-width:0;font-size:9px}#st td input,#st td input.nm,#st td input.mini{width:100%}#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -110,19 +119,24 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="grid">
 <button type="button" class="tile" id="h_rel"><span class="ic">📊</span><b>Relevé mensuel</b><span>Présences et absences du mois, totaux et pourcentages</span><em id="h_n1"></em></button>
 <button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
-<button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet de correspondance</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
-<button type="button" class="tile" id="h_tx"><span class="ic">📈</span><b>Taux d'exécution du programme</b><span>Leçons prévues, exécutées et taux par classe</span><em id="h_n6"></em></button>
-<button type="button" class="tile" id="h_ev"><span class="ic">🎯</span><b>Synthèse de l'évaluation</b><span>Résultats des compositions par niveau et synthèse école</span><em id="h_n7"></em></button>
+<button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
+<button type="button" class="tile" id="h_tx"><span class="ic">📈</span><b>Taux d'exécution</b><span>Leçons prévues, exécutées et taux par classe</span><em id="h_n6"></em></button>
+<button type="button" class="tile" id="h_ev"><span class="ic">🎯</span><b>Évaluation</b><span>Résultats des compositions par niveau et synthèse école</span><em id="h_n7"></em></button>
 </div>
 <h3 class="sec3">🍲 CANTINE SCOLAIRE</h3>
 <div class="grid">
-<button type="button" class="tile" id="h_cs"><span class="ic">🍲</span><b>CANTINE SCOLAIRE</b><span>Report mensuel des denrées : stock, livrées, consommées, stock de fin de mois</span><em id="h_n8"></em></button>
+<button type="button" class="tile" id="h_cs"><span class="ic">🍲</span><b>Cantine</b><span>Report mensuel des denrées : stock, livrées, consommées, stock de fin de mois</span><em id="h_n8"></em></button>
 </div>
 <h3 class="sec3">📋 SECTEUR PÉDAGOGIQUE</h3>
 <div class="grid">
-<button type="button" class="tile" id="h_sx"><span class="ic">🏫</span><b>Relevé mensuel du secteur</b><span>Relevé mensuel de toutes les écoles du secteur, avec total général</span><em id="h_n4"></em></button>
-<button type="button" class="tile" id="h_st"><span class="ic">⏱</span><b>Temps scolaire du secteur</b><span>Suivi du temps scolaire des enseignants du secteur pédagogique</span><em id="h_n5"></em></button>
+<button type="button" class="tile" id="h_sx"><span class="ic">🏫</span><b>Relevé du secteur</b><span>Relevé mensuel de toutes les écoles du secteur, avec total général</span><em id="h_n4"></em></button>
+<button type="button" class="tile" id="h_st"><span class="ic">⏱</span><b>Temps du secteur</b><span>Suivi du temps scolaire des enseignants du secteur pédagogique</span><em id="h_n5"></em></button>
 </div>
+<h3 class="sec3">🎓 CEG</h3>
+<div class="grid">
+<button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
+</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.1</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -249,6 +263,16 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="wrap"><table id="e_tab"><thead><tr><th>Niveau</th><th>Discipline</th><th>Nombre prévu (leçons)</th><th>Leçons exécutées précédemment</th><th>Leçons exécutées actuellement</th><th>Taux d'exécution précédent (%)</th><th>Taux d'exécution actuel (%)</th></tr></thead><tbody id="e_body"></tbody></table></div>
 <p id="e_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div class="head"><label>Fait à <input id="e_lieu"></label><label>Le <input id="e_date" type="date"></label><label>Directeur / Directrice (nom et signature) <input id="e_dir"></label></div>
+<div style="height:60px"></div>
+</div>
+<div id="cg" hidden>
+<div class="bar noprint"><button id="g_back" class="sec">← Tableau de bord</button><button id="g_save">Enregistrer la fiche</button><select id="g_list"></select><button id="g_new" class="sec">Nouvelle fiche</button><button id="g_pdf">Télécharger le PDF</button></div>
+<div class="head" style="margin-top:6px"><label>DREN <input id="g_dren"></label><label>IDEN <input id="g_iden"></label><label>CEG de <input id="g_ceg"></label><label>Année scolaire <input id="g_annee" placeholder="2026-2027"></label><label>Mois de <input id="g_mois" placeholder="Décembre 2026"></label></div>
+<h2>Taux d'exécution du programme — CEG</h2>
+<p class="noprint" style="font-size:13px;color:#1b5e20">Saisissez chaque taux en %, par exemple 26,33. Les moyennes se calculent toutes seules (les cases vides ne comptent pas).</p>
+<div class="wrap"><table id="g_tab"><thead><tr><th>Matière</th><th>6e</th><th>5e</th><th>4e</th><th>3e</th><th>Moy. (%)</th></tr></thead><tbody id="g_body"></tbody></table></div>
+<p id="g_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
+<div class="head"><label>Fait à <input id="g_lieu"></label><label>Le <input id="g_date" type="date"></label><label>Directeur / Directrice du CEG <input id="g_dir"></label></div>
 <div style="height:60px"></div>
 </div>
 <div id="st" hidden>
@@ -780,6 +804,56 @@ function ePdf(){
 }
 $('e_pdf').onclick=()=>livrePdf(ePdf(),'Taux execution programme '+($('e_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
 
+/* ---------- CEG : taux d'exécution du programme ---------- */
+const GM=['Français','Anglais','Maths','PC','HG','SVT','EPS'],GC=['6e','5e','4e','3e'],GH=['dren','iden','ceg','annee','mois','lieu','date','dir'];
+const gIds=[...GH.map(k=>'g_'+k),...GM.flatMap((_,i)=>GC.map((_,j)=>`g${i}_${j}`))];
+$('g_body').innerHTML=GM.map((m,i)=>`<tr><td class="lv">${m}</td>${GC.map((c,j)=>`<td><input type="text" inputmode="decimal" id="g${i}_${j}" aria-label="${m} ${c}"></td>`).join('')}<td class="r" id="gm${i}"></td></tr>`).join('')+`<tr><td class="lv">Moyenne</td>${GC.map((_,j)=>`<td class="r" id="gc${j}"></td>`).join('')}<td class="r" id="gt"></td></tr>`;
+const gNum=id=>{const t=$(id).value.replace('%','').replace(',','.').trim();if(t==='')return null;const v=Number(t);return v>=0&&v<=100?v:NaN};
+const gMoy=a=>{const v=a.filter(x=>x!==null&&!Number.isNaN(x));return v.length?(Math.round(v.reduce((p,q)=>p+q,0)/v.length*100+1e-7)/100).toFixed(2).replace('.',','):''};
+function gRefresh(){
+ const T=GM.map((_,i)=>GC.map((_,j)=>gNum(`g${i}_${j}`))),err=[];
+ T.forEach((r,i)=>{r.forEach((v,j)=>{if(Number.isNaN(v))err.push(`⚠ ${GM[i]} ${GC[j]} : saisissez un taux entre 0 et 100`)});$('gm'+i).textContent=gMoy(r)});
+ GC.forEach((_,j)=>$('gc'+j).textContent=gMoy(T.map(r=>r[j])));
+ $('gt').textContent=gMoy(T.flat());$('g_msg').textContent=err.join('\n');
+}
+const gState=()=>{const s={};gIds.forEach(i=>s[i]=$(i).value);return s};
+const gLoad=s=>{gIds.forEach(i=>$(i).value=s[i]??'');gRefresh()};
+const gKey=()=>'cg_brouillon_'+cur.uid;
+const gDraft=()=>{try{localStorage.setItem(gKey(),JSON.stringify(gState()))}catch(e){}};
+const gMenu=()=>{const l=$('g_list');l.length=0;l.add(new Option('Fiches enregistrées…',''));Object.keys(mem.cg).forEach(m=>l.add(new Option(m,m)))};
+function gStart(){gMenu();let dr=null;try{dr=JSON.parse(localStorage.getItem(gKey()))}catch(e){}gLoad(dr||{})}
+const gSave=(m,s)=>cloudSave('CG '+m,s);
+$('g_back').onclick=()=>nav('home');
+$('cg').addEventListener('input',e=>{if(e.target.id==='g_list')return;gRefresh();gDraft()});
+$('g_save').onclick=async()=>{const m=$('g_mois').value.trim();if(!m)return say('Indiquez le mois.');
+ if(mem.cg[m]&&!await sure('Remplacer la fiche « '+m+' » ?'))return;
+ try{const s=gState();const ok=await gSave(m,s);mem.cg[m]=s;gMenu();say(enregistre('Fiche enregistrée',ok))}catch(e){denied(e)}};
+$('g_list').onchange=async e=>{const s=mem.cg[e.target.value];e.target.value='';
+ if(s&&await sure('Ouvrir cette fiche ? La saisie non enregistrée sera remplacée.')){gLoad(s);gDraft()}};
+$('g_new').onclick=async()=>{if(!await sure('Nouvelle fiche ? Les taux seront effacés. Enregistrez d\'abord la fiche actuelle.'))return;
+ GM.forEach((_,i)=>GC.forEach((_,j)=>$(`g${i}_${j}`).value=''));$('g_mois').value='';$('g_date').value='';gRefresh();gDraft()};
+function gPdf(){
+ const W=595,H=842,M=36,v=id=>$(id).value,fr=d=>d.split('-').reverse().join('/');
+ const e2=t=>String(t).replace(/’/g,"'").replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(t,z)=>[...String(t)].reduce((a,ch)=>a+(/\d/.test(ch)?.556:/[ ,.|:\/'%]/.test(ch)?.278:/[A-Z]/.test(ch)?.68:.5),0)*z;
+ let c='0.5 w\n';
+ const text=(t,x,y,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const cell=(t,x,y,w,h,b,fill,left)=>{if(fill)c+=`0.91 g ${x} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${w} ${h} re S\n`;
+  if(t!==''){const z=Math.min(10.5,(w-6)/tw(t,1));text(t,left?x+5:x+(w-tw(t,z))/2,y+h/2+3.5,z,b)}};
+ text('RÉPUBLIQUE DU NIGER',(W-tw('RÉPUBLIQUE DU NIGER',11))/2,M,11,1);
+ [['DREN','dren'],['IDEN','iden'],['CEG de','ceg'],['Année scolaire','annee']].forEach(([l,k],i)=>text(l+' : '+v('g_'+k),M,M+22+i*16,10.5,0));
+ text("TAUX D'EXÉCUTION DU PROGRAMME - CEG",M,M+100,13,1);text('Mois de '+v('g_mois'),M,M+117,10.5,0);
+ const cw=[123,80,80,80,80,80],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));let y=M+128;const h=24;
+ ['Matière','6e','5e','4e','3e','Moy. (%)'].forEach((t,i)=>cell(t,X[i],y,cw[i],h,1,1));y+=h;
+ GM.forEach((m,i)=>{cell(m,X[0],y,cw[0],h,1,0,1);GC.forEach((_,j)=>cell(v(`g${i}_${j}`),X[1+j],y,cw[1+j],h,0,0));cell($('gm'+i).textContent,X[5],y,cw[5],h,1,1);y+=h});
+ cell('Moyenne',X[0],y,cw[0],h,1,1,1);GC.forEach((_,j)=>cell($('gc'+j).textContent,X[1+j],y,cw[1+j],h,1,1));cell($('gt').textContent,X[5],y,cw[5],h,1,1);y+=h+18;
+ text('Les taux sont en %. Moyennes simples, sans coefficient.',M,y,8.5,0);y+=30;
+ text('Fait à '+(v('g_lieu')||'.....................')+'          le '+(fr(v('g_date'))||'____ / ____ / ______'),M,y,10.5,0);y+=30;
+ text('Le / la Directeur / Directrice du CEG',M+300,y,10.5,1);text(v('g_dir'),M+300,y+16,10.5,0);
+ return pdfBlobN([c],W,H);
+}
+$('g_pdf').onclick=()=>livrePdf(gPdf(),'Taux execution CEG '+($('g_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
+
 /* ---------- cantine scolaire (école primaire) : report mensuel des denrées ---------- */
 const CD=['Mil','Niébé','Huile','Sel','Autre'],CX=['s','l','c','r','p'],CH=['icep','sp','ecole','mois','lieu','date','dir'];
 const cIds=[...CH.map(k=>'c_'+k),...CD.flatMap((_,i)=>[...CX.map(x=>`c${i}_${x}`),...(i>3?[`c${i}_n`]:[])])];
@@ -1154,7 +1228,7 @@ $('b_model').onclick=()=>{const t=+$('b_trim').value,a=document.createElement('a
 const gate=$('gate');
 /* navigation : un seul écran à la fois */
 let homeUser=null;
-function nav(nom){['home','app','ts','sx','st','tx','ev','cs','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
+function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cg','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
 function homeStats(){
  if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
  $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
@@ -1167,6 +1241,7 @@ function homeStats(){
  $('h_n7').textContent=t(n(mem.ev),'fiche enregistrée','fiches enregistrées');
  $('h_n8').textContent=t(n(mem.cs),'fiche enregistrée','fiches enregistrées');
  $('h_n6').textContent=t(n(mem.tx),'fiche enregistrée','fiches enregistrées');
+ $('h_n9').textContent=t(n(mem.cg),'fiche enregistrée','fiches enregistrées');
  $('h_n5').textContent=t(n(mem.st),'fiche enregistrée','fiches enregistrées');
  $('h_n3').textContent=t(n(mem.bl),'classe enregistrée','classes enregistrées');
 }
@@ -1214,7 +1289,7 @@ const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
 const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
 const isInternal=m=>String(m||'').endsWith(DOM);
 const MSG={'auth/invalid-credential':'Numéro ou code secret incorrect.','auth/wrong-password':'Numéro ou code secret incorrect.','auth/user-not-found':'Numéro ou code secret incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Code secret trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre code secret.'};
-let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},bl:{}};
+let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},bl:{}};
 
 function authScreen(mode,legacy){
  const reg=mode==='register';
@@ -1298,9 +1373,9 @@ async function startApp(u,d){
  gate.hidden=true;homeUser={u,d};nav('home');
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
- mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},bl:{}};
+ mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},bl:{}};
  try{const col=F.collection(db,'releves',u.uid,'mois');
-  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
+  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
@@ -1311,6 +1386,7 @@ async function startApp(u,d){
  eStart();
  vStart();
  cStart();
+ gStart();
  blStart(d.ecole);
  $('h_adm').hidden=!isAdmin;$('h_wa').hidden=isAdmin;
  homeStats();
@@ -1325,13 +1401,13 @@ $('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='
  if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
 $('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
  C.forEach(c=>['j','ag','af'].forEach(k=>$(c+'_'+k).value=''));$('mois').value='';$('date').value='';$('all').value='';refresh();saveDraft()};
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cg:mem.cg,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
 $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  f.text().then(async x=>{const d=JSON.parse(x);if(!d.months||!d.draft)throw 0;
-  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
-  menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
+  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
+  menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
