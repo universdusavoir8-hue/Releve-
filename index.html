@@ -104,6 +104,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #abs,#dire,#abs input,#abs select,#dire input,#dire select{font-weight:bold}
 #abs table,#dire table{width:100%;min-width:0}#abs th,#dire th{background:#e6efdc}#abs th,#abs td,#dire th,#dire td{padding:4px 3px;font-size:13px;text-align:center}#abs td.g,#dire td.g{text-align:left}#abs td input{width:56px}#dire td input{width:100%;min-width:90px;box-sizing:border-box}#abs select,#dire select{padding:4px;font-size:13px}
 #abs .stats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#abs .stats span{padding:8px 12px;border-radius:18px;background:#f1f3f4}#abs .stats span.p{background:#e6f6e6;color:#1b6e2c}#abs .stats span.a{background:#fff6e0;color:#9a5b00}#abs .stats span.r{background:#e8f0ff;color:#1c4fa0}
+#l_fiche{border:2px solid #2f5d3a;border-radius:12px;padding:10px;margin:10px 0;background:#fbfdf8}#l_fiche label{display:flex;flex-direction:column;gap:3px;font-size:13px;margin-bottom:8px}#l_fiche input,#l_fiche select,#l_fiche textarea{font-size:15px;padding:7px;width:100%;box-sizing:border-box;font-weight:bold}#l_fiche h3{margin:10px 0 6px;font-size:15px;color:#2f5d3a}#l_fiche ul{margin:4px 0;padding-left:18px;font-size:13px}#l_sortis{font-size:13px}
 #nonpaye{display:none}
 @media print{body.nonpaye>*{display:none!important}body.nonpaye>#nonpaye{display:block!important}}
 @media print{#cg td input{border:0}#cs table{min-width:0;font-size:10px}#cs td input{width:100%}#ev table{min-width:0;font-size:8px}#ev td input{width:100%}#tx table{min-width:0;font-size:10px}#tx td input{width:100%}#st table{min-width:0;font-size:9px}#st td input,#st td input.nm,#st td input.mini{width:100%}#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
@@ -147,7 +148,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="grid">
 <button type="button" class="tile" id="h_dire"><span class="ic">👔</span><b>Direction</b></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.3</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.4</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -291,11 +292,26 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="head"><label>MEN / IDENA <input id="l_idena"></label><label>ICEP <input id="l_icep"></label><label>SP <input id="l_sp"></label><label>École primaire de <input id="l_ecole"></label><label>Année scolaire <input id="l_annee" placeholder="2026-2027"></label></div>
 <div class="chips" id="l_chips"></div>
 <div class="bar noprint"><button type="button" id="l_addc">➕ Ajouter une classe</button><button type="button" id="l_delc" class="sec" hidden>Supprimer cette classe</button></div>
+<div id="l_fiche" class="noprint" hidden>
+<h3 id="f_titre"></h3>
+<h3>Identification</h3>
+<div class="head"><label>Matricule <input id="f_m" placeholder="automatique si vide"></label><label>Noms et prénoms <input id="f_n"></label><label>Sexe <select id="f_s"><option value="">Choisir…</option><option>M</option><option>F</option></select></label><label>Date et lieu de naissance <input id="f_d"></label><label>Scolarité <input id="f_a"></label><label>Cours doublé <input id="f_r"></label></div>
+<h3>Parents</h3>
+<div class="head"><label>Nom du père <input id="f_fp"></label><label>Nom de la mère <input id="f_fm"></label><label>Tuteur <input id="f_tu"></label><label>Téléphone des parents <input id="f_tt" type="tel"></label><label>Adresse / quartier <input id="f_ad"></label></div>
+<h3>Affectation</h3>
+<div class="head"><label>Classe <select id="f_cl"></select></label><label>Date d'inscription <input id="f_di" type="date"></label></div>
+<label>Observations <textarea id="f_obs" rows="3"></textarea></label>
+<div class="bar"><button type="button" id="f_ok">Valider la fiche</button><button type="button" id="f_pdf" class="sec">PDF de la fiche</button><button type="button" id="f_no" class="sec">Fermer</button></div>
+<div id="f_more"><h3>Historique de scolarité</h3><ul id="f_hist"></ul><h3>Historique des présences</h3><ul id="f_pres"></ul>
+<h3>Transfert ou départ</h3><div class="head"><label>Motif <select id="f_mo"><option>Transfert</option><option>Abandon</option><option>Fin de scolarité</option><option>Autre</option></select></label><label>Date <input id="f_dd" type="date"></label><label>Destination / précision <input id="f_de"></label></div>
+<div class="bar"><button type="button" id="f_out" class="sec">Enregistrer le départ</button></div></div>
+</div>
 <h2 id="l_titre"></h2>
 <p id="l_eff" style="font-weight:bold"></p>
 <div class="wrap"><table><thead><tr><th>N°</th><th>Noms et prénoms</th><th>Sexe</th><th>Date et lieu de naissance</th><th>Mle</th><th>Scolarité</th><th>Cours dblé</th><th class="noprint"></th></tr></thead><tbody id="l_body"></tbody></table></div>
-<div class="bar noprint"><button type="button" id="l_add">➕ Ajouter un élève</button><button type="button" id="l_tri" class="sec">Classer de A à Z</button></div>
+<div class="bar noprint"><button type="button" id="l_insc">📝 Inscrire un nouvel élève</button><button type="button" id="l_add" class="sec">➕ Ligne rapide</button><button type="button" id="l_tri" class="sec">Classer de A à Z</button></div>
 <div class="bar noprint"><button type="button" id="l_pdf">PDF de cette classe</button><button type="button" id="l_pdfa">PDF de toutes les classes</button></div>
+<details class="noprint"><summary><b>🚪 Élèves transférés ou partis</b></summary><div id="l_sortis"></div></details>
 <details class="noprint"><summary><b>📋 Coller une liste (depuis Excel)</b></summary>
 <p style="font-size:13px">Dans Excel, copiez les lignes (colonnes : N°, Noms et prénoms, Sexe, Date et lieu, Mle, Scolarité, Cours dblé), collez-les ici puis touchez « Ajouter à la classe ». Un nom par ligne convient aussi.</p>
 <textarea id="l_paste"></textarea><div class="bar"><button type="button" id="l_imp">Ajouter à la classe</button></div></details>
@@ -894,7 +910,7 @@ $('g_pdf').onclick=()=>livrePdf(gPdf(),'Taux execution CEG '+($('g_mois').value.
 
 /* ---------- dossier école primaire : liste nominative des élèves par classe ---------- */
 const LBASE=['JE','CI','CP','CE1','CE2','CM1','CM2'],LH=['idena','icep','sp','ecole','annee'],LF=['n','s','d','m','a','r'];
-let lData={h:{},classes:{}},lCur='CI';
+let lData={h:{},classes:{},sortis:[]},lCur='CI';
 const lNames=()=>[...LBASE,...Object.keys(lData.classes).filter(k=>!LBASE.includes(k))];
 const lRows=c=>lData.classes[c]||(lData.classes[c]=[]);
 const lFull=r=>LF.some(f=>String(r[f]||'').trim()!=='');
@@ -912,11 +928,11 @@ function lRender(){
    if(f==='s')['','M','F'].forEach(v=>x.add(new Option(v,v)));else x.className=f==='n'?'nm':f==='d'?'dt':'pt';
    x.value=r[f]||'';x.setAttribute('aria-label',{n:'Noms et prénoms',s:'Sexe',d:'Date et lieu de naissance',m:'Matricule',a:'Scolarité',r:'Cours doublé'}[f]+' '+(i+1));
    x.oninput=()=>{r[f]=x.value;lCount();lDraft()};tr.insertCell().appendChild(x)});
-  const td=tr.insertCell();td.className='noprint';const d=document.createElement('button');d.type='button';d.className='sec';d.textContent='✕';
+  const td=tr.insertCell();td.className='noprint';td.style.whiteSpace='nowrap';const fb=document.createElement('button');fb.type='button';fb.textContent='Fiche';fb.onclick=()=>fOpen(r);td.appendChild(fb);const d=document.createElement('button');d.type='button';d.className='sec';d.textContent='✕';
   d.onclick=async()=>{if(lFull(r)&&!await sure('Supprimer '+(r.n||'cet élève')+' ?'))return;lRows(lCur).splice(i,1);lRender();lDraft()};td.appendChild(d)});
- lCount();
+ lCount();fSortis();
 }
-function lLoad(d){lData=JSON.parse(JSON.stringify({h:d.h||{},classes:d.classes||{}}));LH.forEach(k=>$('l_'+k).value=lData.h[k]??'');if(!lNames().includes(lCur))lCur='CI';lRender()}
+function lLoad(d){$('l_fiche').hidden=true;lData=JSON.parse(JSON.stringify({h:d.h||{},classes:d.classes||{},sortis:d.sortis||[]}));LH.forEach(k=>$('l_'+k).value=lData.h[k]??'');if(!lNames().includes(lCur))lCur='CI';lRender()}
 const lMenu=()=>{const l=$('l_list');l.length=0;l.add(new Option('Dossiers enregistrés…',''));Object.keys(mem.el).forEach(m=>l.add(new Option(m,m)))};
 function lStart(ecole){lMenu();let dr=null;try{dr=JSON.parse(localStorage.getItem(lKey()))}catch(e){}
  const last=Object.keys(mem.el).sort().pop();lLoad(dr||mem.el[last]||{h:{ecole:ecole||'',annee:'2026-2027'}})}
@@ -961,6 +977,60 @@ function lPdf(list){
 const lNom=t=>'Liste eleves '+(t+' '+$('l_annee').value).replace(/[^\p{L}\d\- ]/gu,'').trim()+'.pdf';
 $('l_pdf').onclick=()=>{if(!lEff(lCur).t)return say('Cette classe est vide.');livrePdf(lPdf([lCur]),lNom(lCur))};
 $('l_pdfa').onclick=()=>{const L=lNames().filter(c=>lEff(c).t);if(!L.length)return say('Aucun élève saisi.');livrePdf(lPdf(L),lNom('ecole'))};
+
+/* ---------- fiche individuelle de l'élève ---------- */
+const FF=['m','n','s','d','a','r','fp','fm','tu','tt','ad','di','obs'];
+let fEl=null,fCl='';
+const fJour=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const fDate=d=>d?d.split('-').reverse().join('/'):'';
+function fMatricule(){const all=[...Object.values(lData.classes).flat(),...(lData.sortis||[]).map(x=>x.r)];return String(all.reduce((a,r)=>Math.max(a,parseInt(r.m,10)||0),0)+1)}
+function fOpen(r){fEl=r;fCl=lCur;const neuf=!r;
+ FF.forEach(f=>$('f_'+f).value=r?.[f]||'');if(neuf)$('f_di').value=fJour();
+ const sel=$('f_cl');sel.length=0;lNames().forEach(c=>sel.add(new Option(c,c)));sel.value=fCl;
+ $('f_titre').textContent=neuf?'Inscription d\'un nouvel élève':'Fiche de l\'élève — '+(r.n||'');
+ $('f_more').hidden=neuf;$('f_dd').value=fJour();$('f_de').value='';if(!neuf)fHist();
+ $('l_fiche').hidden=false;$('l_fiche').scrollIntoView()}
+function fPresences(r){const k=aKey(r),out=[];Object.keys(mem.ab).sort().forEach(m=>{let a=0,j=0,t=0,p=0;
+  Object.values(mem.ab[m].days||{}).forEach(cs=>Object.values(cs).forEach(day=>{const x=day.e[k];if(!x)return;if(x.s==='A'){a++;if(x.j)j++}else{p++;if(x.s==='R')t++}}));
+  if(a||p)out.push(`${m.split('-').reverse().join('/')} : ${p} présence(s), ${a} absence(s) dont ${j} justifiée(s), ${t} retard(s)`)});return out}
+const fListe=(id,L)=>{const u=$(id);u.textContent='';(L.length?L:['Rien pour le moment.']).forEach(t=>{const li=document.createElement('li');li.textContent=t;u.appendChild(li)})};
+function fHist(){fListe('f_hist',fEl.hist||[]);fListe('f_pres',fPresences(fEl))}
+/* si le nom ou le matricule change, les présences déjà saisies suivent l'élève */
+function fSuivre(ancien,neuf){if(ancien===neuf)return;Object.keys(mem.ab).forEach(m=>{let change=false;
+  Object.values(mem.ab[m].days||{}).forEach(cs=>Object.values(cs).forEach(day=>{if(day.e[ancien]){day.e[neuf]={...day.e[ancien],n:neuf.split('|')[0]};delete day.e[ancien];day.u=Date.now();change=true}}));
+  if(change)aStore(m).catch(e=>console.error(e))});aEdit={}}
+function fValider(){
+ const nom=$('f_n').value.trim();if(!nom){say('Saisissez le nom et les prénoms.');return false}
+ const r=fEl||{},ancien=fEl?aKey(r):null,cl=$('f_cl').value,an=$('l_annee').value;
+ let m=$('f_m').value.trim();if(!m)m=fMatricule();
+ else if([...Object.values(lData.classes).flat(),...(lData.sortis||[]).map(x=>x.r)].some(x=>x!==fEl&&String(x.m||'').trim()===m)){say('Ce matricule est déjà attribué à un autre élève.');return false}
+ FF.forEach(f=>r[f]=$('f_'+f).value.trim());r.n=nom;r.m=m;r.hist=r.hist||[];
+ if(!fEl){r.hist.push(`${an} : inscription en ${cl} le ${fDate(r.di)}`);lData.classes[cl]=[...lRows(cl).filter(lFull),r]}
+ else{if(cl!==fCl){lData.classes[fCl]=lRows(fCl).filter(x=>x!==r);lRows(cl).push(r);r.hist.push(`${an} : passage de ${fCl} en ${cl} le ${fDate(fJour())}`)}fSuivre(ancien,aKey(r))}
+ fEl=r;fCl=cl;lCur=cl;lRender();lDraft();return true}
+$('l_insc').onclick=()=>fOpen(null);
+$('f_ok').onclick=()=>{const neuf=!fEl;if(!fValider())return;const r=fEl;$('l_fiche').hidden=true;say((neuf?'Élève inscrit':'Fiche mise à jour')+' — matricule '+r.m+'. Touchez « Enregistrer le dossier » pour sauvegarder en ligne.')};
+$('f_no').onclick=()=>$('l_fiche').hidden=true;
+$('f_out').onclick=async()=>{if(!fEl||!await sure('Retirer '+(fEl.n||'cet élève')+' de la classe '+fCl+' ('+$('f_mo').value+') ?'))return;
+ const x={r:fEl,cl:fCl,motif:$('f_mo').value,date:$('f_dd').value,dest:$('f_de').value.trim()};
+ (fEl.hist=fEl.hist||[]).push(`${$('l_annee').value} : ${x.motif} le ${fDate(x.date)}${x.dest?' ('+x.dest+')':''}`);
+ lData.classes[fCl]=lRows(fCl).filter(y=>y!==fEl);(lData.sortis||(lData.sortis=[])).push(x);$('l_fiche').hidden=true;lRender();lDraft()};
+function fSortis(){const box=$('l_sortis');box.textContent='';const L=lData.sortis||[];if(!L.length){box.textContent='Aucun.';return}
+ L.forEach((x,i)=>{const p=document.createElement('p');p.textContent=`${x.r.n} (${x.cl}) — ${x.motif} le ${fDate(x.date)}${x.dest?' — '+x.dest:''} `;
+  const b=document.createElement('button');b.type='button';b.className='sec';b.textContent='Réintégrer';
+  b.onclick=()=>{L.splice(i,1);(x.r.hist||(x.r.hist=[])).push(`${$('l_annee').value} : réintégration en ${x.cl} le ${fDate(fJour())}`);lRows(x.cl).push(x.r);lCur=x.cl;lRender();lDraft()};p.appendChild(b);box.appendChild(p)})}
+function fPdf(){
+ const W=595,H=842,M=40,pages=[];let c='0.5 w\n',y=M;
+ const e2=t=>String(t).replace(/’/g,"'").replace(/…/g,'...').replace(/—/g,'-').replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const text=(t,z=10.5,b=0,pas=17)=>{if(y>H-M){pages.push(c);c='0.5 w\n';y=M}c+=`BT /F${b?2:1} ${z} Tf ${M} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`;y+=pas};
+ const bloc=(t,L)=>{y+=10;text(t,11.5,1,20);L.forEach(l=>String(l).split('\n').forEach(z=>(z.match(/.{1,90}(\s|$)|.{1,90}/g)||['']).forEach(m=>text(m))))};
+ const r=fEl;
+ text('ÉCOLE PRIMAIRE DE '+$('l_ecole').value,11,1);text('Année scolaire '+$('l_annee').value);y+=14;text('FICHE INDIVIDUELLE DE L\'ÉLÈVE',14,1,22);
+ bloc('Identification',['Matricule : '+r.m,'Noms et prénoms : '+r.n,'Sexe : '+(r.s||''),'Date et lieu de naissance : '+(r.d||''),'Scolarité : '+(r.a||''),'Cours doublé : '+(r.r||''),'Classe : '+fCl,"Date d'inscription : "+fDate(r.di)]);
+ bloc('Parents',['Père : '+(r.fp||''),'Mère : '+(r.fm||''),'Tuteur : '+(r.tu||''),'Téléphone : '+(r.tt||''),'Adresse : '+(r.ad||'')]);
+ bloc('Observations',[r.obs||'']);bloc('Historique de scolarité',r.hist||[]);bloc('Historique des présences',fPresences(r));
+ y+=24;text('Le / la Directeur / Directrice',11,1);pages.push(c);return pdfBlobN(pages,W,H)}
+$('f_pdf').onclick=()=>{if(fValider())livrePdf(fPdf(),'Fiche '+fEl.n.replace(/[^\p{L}\d\- ]/gu,'').trim()+'.pdf')};
 
 /* ---------- absences et retards + direction ---------- */
 let aEdit={};
