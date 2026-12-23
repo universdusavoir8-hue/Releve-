@@ -101,6 +101,9 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #cg,#cg input{font-weight:bold}
 #el .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#el .chips button{padding:8px 12px}#el .chips button.sec{background:#fff}#el table{min-width:820px;width:100%}#el th{background:#e6efdc}#el th,#el td{padding:2px 3px;font-size:13px;text-align:center}#el td input,#el td select{width:100%;box-sizing:border-box;padding:4px 2px}#el td input.nm{min-width:210px;text-align:left}#el td input.dt{min-width:170px}#el td input.pt{min-width:64px}#el td select{min-width:56px}#el textarea{width:100%;box-sizing:border-box;min-height:110px;font-size:13px}
 #el,#el input,#el select{font-weight:bold}
+#abs,#dire,#abs input,#abs select,#dire input,#dire select{font-weight:bold}
+#abs table,#dire table{width:100%;min-width:0}#abs th,#dire th{background:#e6efdc}#abs th,#abs td,#dire th,#dire td{padding:4px 3px;font-size:13px;text-align:center}#abs td.g,#dire td.g{text-align:left}#abs td input{width:56px}#dire td input{width:100%;min-width:90px;box-sizing:border-box}#abs select,#dire select{padding:4px;font-size:13px}
+#abs .stats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#abs .stats span{padding:8px 12px;border-radius:18px;background:#f1f3f4}#abs .stats span.p{background:#e6f6e6;color:#1b6e2c}#abs .stats span.a{background:#fff6e0;color:#9a5b00}#abs .stats span.r{background:#e8f0ff;color:#1c4fa0}
 #nonpaye{display:none}
 @media print{body.nonpaye>*{display:none!important}body.nonpaye>#nonpaye{display:block!important}}
 @media print{#cg td input{border:0}#cs table{min-width:0;font-size:10px}#cs td input{width:100%}#ev table{min-width:0;font-size:8px}#ev td input{width:100%}#tx table{min-width:0;font-size:10px}#tx td input{width:100%}#st table{min-width:0;font-size:9px}#st td input,#st td input.nm,#st td input.mini{width:100%}#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
@@ -120,6 +123,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <h3 class="sec3">🏫 ÉCOLE PRIMAIRE</h3>
 <div class="grid">
 <button type="button" class="tile" id="h_el"><span class="ic">🗂️</span><b>Dossier école</b></button>
+<button type="button" class="tile" id="h_abs"><span class="ic">📝</span><b>Absences et retards</b></button>
 <button type="button" class="tile" id="h_rel"><span class="ic">📊</span><b>Relevé mensuel</b><span>Présences et absences du mois, totaux et pourcentages</span><em id="h_n1"></em></button>
 <button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
 <button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
@@ -139,7 +143,11 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.2</div>
+<h3 class="sec3">🏛 DIRECTION</h3>
+<div class="grid">
+<button type="button" class="tile" id="h_dire"><span class="ic">👔</span><b>Direction</b></button>
+</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.3</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -291,6 +299,29 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <details class="noprint"><summary><b>📋 Coller une liste (depuis Excel)</b></summary>
 <p style="font-size:13px">Dans Excel, copiez les lignes (colonnes : N°, Noms et prénoms, Sexe, Date et lieu, Mle, Scolarité, Cours dblé), collez-les ici puis touchez « Ajouter à la classe ». Un nom par ligne convient aussi.</p>
 <textarea id="l_paste"></textarea><div class="bar"><button type="button" id="l_imp">Ajouter à la classe</button></div></details>
+<div style="height:60px"></div>
+</div>
+<div id="abs" hidden>
+<div class="bar noprint"><button id="a_back" class="sec">← Tableau de bord</button></div>
+<h2>Absences &amp; retards</h2>
+<div class="head"><label>Classe <select id="a_cl"></select></label><label>Date <input id="a_date" type="date"></label></div>
+<div class="stats"><span id="a_nt"></span><span class="p" id="a_np"></span><span class="a" id="a_na"></span><span class="r" id="a_nr"></span></div>
+<div class="wrap"><table><thead><tr><th>Élève</th><th>Statut</th><th>Retard (min)</th><th>Déjà saisi</th></tr></thead><tbody id="a_body"></tbody></table></div>
+<div class="bar noprint"><button type="button" id="a_save">Enregistrer</button></div>
+<p style="font-size:13px;color:#666">La justification (certificat médical…) est saisie dans la partie Direction.</p>
+<div style="height:60px"></div>
+</div>
+<div id="dire" hidden>
+<div class="bar noprint"><button id="d_back" class="sec">← Tableau de bord</button></div>
+<h2>Direction de l'école</h2>
+<div class="head"><label>Date <input id="d_date" type="date"></label></div>
+<h2>Effectifs et présences du jour</h2>
+<div class="wrap"><table><thead><tr><th>Classe</th><th>G</th><th>F</th><th>Total</th><th>Présents</th><th>Absents</th><th>Retards</th></tr></thead><tbody id="d_day"></tbody></table></div>
+<div class="head" style="margin-top:14px"><label>Bilan du mois <input id="d_mois" type="month"></label></div>
+<div class="wrap"><table><thead><tr><th>Élève</th><th>Classe</th><th>Absences</th><th>Justifiées</th><th>Retards</th><th>Minutes</th></tr></thead><tbody id="d_sum"></tbody></table></div>
+<h2>Justification des absences</h2>
+<div class="wrap"><table><thead><tr><th>Date</th><th>Élève</th><th>Motif (certificat médical…)</th></tr></thead><tbody id="d_just"></tbody></table></div>
+<div class="bar noprint"><button type="button" id="d_save">Enregistrer les justifications</button><button type="button" id="d_pdf">PDF du mois</button></div>
 <div style="height:60px"></div>
 </div>
 <div id="st" hidden>
@@ -931,6 +962,75 @@ const lNom=t=>'Liste eleves '+(t+' '+$('l_annee').value).replace(/[^\p{L}\d\- ]/
 $('l_pdf').onclick=()=>{if(!lEff(lCur).t)return say('Cette classe est vide.');livrePdf(lPdf([lCur]),lNom(lCur))};
 $('l_pdfa').onclick=()=>{const L=lNames().filter(c=>lEff(c).t);if(!L.length)return say('Aucun élève saisi.');livrePdf(lPdf(L),lNom('ecole'))};
 
+/* ---------- absences et retards + direction ---------- */
+let aEdit={};
+const aKey=r=>(String(r.n||'').trim().toUpperCase()+'|'+String(r.m||'').trim());
+const aLocal=()=>'ab_'+cur.uid;
+const aToday=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const aFr=d=>d.split('-').reverse().join('/');
+const aSaved=(date,cl)=>mem.ab[date.slice(0,7)]?.days?.[date]?.[cl];
+const aRoster=cl=>lEff(cl).R.filter(r=>String(r.n||'').trim());
+/* garde la version la plus récente de chaque (jour, classe) entre le téléphone et le serveur */
+function aStart(){let loc={};try{loc=JSON.parse(localStorage.getItem(aLocal()))||{}}catch(e){}
+ Object.entries(loc).forEach(([m,v])=>{const t=mem.ab[m]||(mem.ab[m]={days:{}});Object.entries(v.days||{}).forEach(([d,cs])=>Object.entries(cs).forEach(([c,x])=>{const day=t.days[d]||(t.days[d]={});if(!day[c]||x.u>day[c].u)day[c]=x}))});
+ aEdit={};$('a_date').value=$('d_date').value=aToday();$('d_mois').value=aToday().slice(0,7)}
+async function aStore(m){try{localStorage.setItem(aLocal(),JSON.stringify(mem.ab))}catch(e){}return cloudSave('AB '+m,mem.ab[m])}
+function aForm(){const cl=$('a_cl').value,d=$('a_date').value,k=d+'|'+cl;
+ if(!aEdit[k]){const old=aSaved(d,cl)?.e||{},f={};aRoster(cl).forEach(r=>{const x=old[aKey(r)];f[aKey(r)]=x?{...x}:{n:r.n,s:'P',t:'',j:''}});aEdit[k]=f}
+ return aEdit[k]}
+const aLib={P:'Présent',A:'Absent',R:'Retard'};
+function aCount(){const cl=$('a_cl').value,F=aForm(),R=aRoster(cl),n=s=>R.filter(r=>F[aKey(r)]?.s===s).length;
+ $('a_nt').textContent='👥 '+R.length+' élève(s)';$('a_np').textContent=(n('P')+n('R'))+' présent(s)';$('a_na').textContent=n('A')+' absent(s)';$('a_nr').textContent=n('R')+' retard(s)'}
+function aRender(){
+ const sel=$('a_cl'),was=sel.value;sel.length=0;lNames().forEach(c=>sel.add(new Option(c,c)));sel.value=lNames().includes(was)?was:lCur;
+ const cl=sel.value,d=$('a_date').value||($('a_date').value=aToday()),body=$('a_body'),R=aRoster(cl),F=aForm(),old=aSaved(d,cl)?.e||{};body.textContent='';
+ if(!R.length){const td=body.insertRow().insertCell();td.colSpan=4;td.textContent='Aucun élève dans cette classe. Ajoutez-les dans « Dossier école ».'}
+ R.forEach(r=>{const k=aKey(r),x=F[k]||(F[k]={n:r.n,s:'P',t:'',j:''}),tr=body.insertRow();const a=tr.insertCell();a.className='g';a.textContent=r.n;
+  const st=document.createElement('select');Object.entries(aLib).forEach(([v,l])=>st.add(new Option(l,v)));st.value=x.s;st.setAttribute('aria-label','Statut de '+r.n);tr.insertCell().appendChild(st);
+  const mn=document.createElement('input');mn.type='number';mn.min=0;mn.inputMode='numeric';mn.value=x.t;mn.disabled=x.s!=='R';mn.setAttribute('aria-label','Retard de '+r.n);tr.insertCell().appendChild(mn);
+  tr.insertCell().textContent=old[k]?aLib[old[k].s]:'—';
+  st.onchange=()=>{x.s=st.value;mn.disabled=x.s!=='R';if(mn.disabled){x.t='';mn.value=''}aCount()};mn.oninput=()=>x.t=mn.value});
+ aCount()}
+$('a_cl').onchange=aRender;$('a_date').onchange=aRender;$('a_back').onclick=()=>nav('home');
+$('a_save').onclick=async()=>{const cl=$('a_cl').value,d=$('a_date').value;if(!d)return say('Choisissez la date.');if(!aRoster(cl).length)return say('Aucun élève dans cette classe.');
+ const m=d.slice(0,7),t=mem.ab[m]||(mem.ab[m]={days:{}}),F=aForm(),e={};aRoster(cl).forEach(r=>e[aKey(r)]={...F[aKey(r)]});
+ (t.days[d]||(t.days[d]={}))[cl]={u:Date.now(),e};delete aEdit[d+'|'+cl];aRender();
+ try{const ok=await aStore(m);say(enregistre('Présences enregistrées',ok))}catch(er){denied(er)}};
+function dMonth(){const m=$('d_mois').value,S={},J=[];
+ Object.entries(mem.ab[m]?.days||{}).sort().forEach(([d,cs])=>Object.entries(cs).forEach(([cl,day])=>Object.entries(day.e).forEach(([k,x])=>{if(x.s==='P')return;
+  const o=S[cl+'|'+k]||(S[cl+'|'+k]={n:x.n,cl,a:0,j:0,r:0,t:0});
+  if(x.s==='A'){o.a++;if(String(x.j||'').trim())o.j++;J.push({d,cl,x})}else{o.r++;o.t+=+x.t||0}})));
+ return {S:Object.values(S).sort((a,b)=>b.a-a.a||a.n.localeCompare(b.n,'fr')),J}}
+const dRow=(body,vals,g=0)=>{const tr=body.insertRow();vals.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;if(i===g)td.className='g'});return tr};
+const dVide=(body,n,t)=>{const td=body.insertRow().insertCell();td.colSpan=n;td.textContent=t};
+function dDay(){const d=$('d_date').value,out=[],T=[0,0,0,0,0,0];
+ lNames().forEach(cl=>{const e=lEff(cl),x=aSaved(d,cl);if(!e.t&&!x)return;const v=Object.values(x?.e||{}),n=s=>v.filter(y=>y.s===s).length;
+  const row=[cl,e.g,e.f,e.t,...(x?[n('P')+n('R'),n('A'),n('R')]:['—','—','—'])];out.push(row);row.slice(1).forEach((y,i)=>T[i]+=+y||0)});
+ if(out.length)out.push(['TOTAL',...T]);return out}
+function dRender(){
+ const D=$('d_day'),S=$('d_sum'),J=$('d_just');D.textContent=S.textContent=J.textContent='';
+ const day=dDay();day.forEach(r=>dRow(D,r));if(!day.length)dVide(D,7,'Aucun élève saisi dans le Dossier école.');
+ const M=dMonth();M.S.forEach(o=>dRow(S,[o.n,o.cl,o.a,o.j,o.r,o.t]));if(!M.S.length)dVide(S,6,'Aucune absence ni retard ce mois.');
+ M.J.forEach(({d,cl,x})=>{const tr=dRow(J,[aFr(d),x.n+' ('+cl+')'],1),i=document.createElement('input');i.value=x.j||'';i.setAttribute('aria-label','Motif pour '+x.n+' le '+aFr(d));i.oninput=()=>{x.j=i.value;const c=mem.ab[$('d_mois').value].days[d][cl];c.u=Date.now();try{localStorage.setItem(aLocal(),JSON.stringify(mem.ab))}catch(e){}};tr.insertCell().appendChild(i)});
+ if(!M.J.length)dVide(J,3,'Aucune absence à justifier.')}
+$('d_date').onchange=dRender;$('d_mois').onchange=dRender;$('d_back').onclick=()=>nav('home');
+$('d_save').onclick=async()=>{const m=$('d_mois').value;if(!mem.ab[m])return say('Rien à enregistrer pour ce mois.');
+ try{const ok=await aStore(m);dRender();say(enregistre('Justifications enregistrées',ok))}catch(er){denied(er)}};
+function dPdf(){
+ const W=595,H=842,M=30,rh=17,pages=[];let c='0.5 w\n',y=M;
+ const e2=t=>String(t).replace(/’/g,"'").replace(/…/g,'...').replace(/—/g,'-').replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(t,z)=>String(t).length*z*.58;
+ const text=(t,x,yy,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-yy).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const line=(vals,wd,b)=>{if(y+rh>H-M){pages.push(c);c='0.5 w\n';y=M}let x=M;vals.forEach((v,i)=>{if(b)c+=`0.91 g ${x} ${H-y-rh} ${wd[i]} ${rh} re f 0 g\n`;c+=`${x} ${H-y-rh} ${wd[i]} ${rh} re S\n`;const t=String(v),z=Math.min(9,(wd[i]-6)/Math.max(1,tw(t,1)));if(t)text(t,x+3,y+12,z,b);x+=wd[i]});y+=rh};
+ const titre=t=>{if(y+60>H-M){pages.push(c);c='0.5 w\n';y=M}y+=22;text(t,M,y,11,1);y+=8};
+ text('ÉCOLE PRIMAIRE DE '+$('l_ecole').value,M,y+8,10,1);text('Année scolaire '+$('l_annee').value,M,y+22,10,0);y+=26;
+ titre('EFFECTIFS ET PRÉSENCES DU '+aFr($('d_date').value));const w1=[115,60,60,60,80,80,80];line(['Classe','G','F','Total','Présents','Absents','Retards'],w1,1);dDay().forEach(r=>line(r,w1,r[0]==='TOTAL'));
+ const m=$('d_mois').value,D=dMonth();titre('BILAN DU MOIS '+m.split('-').reverse().join('/'));const w2=[210,65,65,65,65,65];line(['Élève','Classe','Absences','Justifiées','Retards','Minutes'],w2,1);D.S.forEach(o=>line([o.n,o.cl,o.a,o.j,o.r,o.t],w2));
+ titre('JUSTIFICATION DES ABSENCES');const w3=[75,220,240];line(['Date','Élève','Motif'],w3,1);D.J.forEach(({d,cl,x})=>line([aFr(d),x.n+' - '+cl,x.j||''],w3));
+ if(y+50>H-M){pages.push(c);c='0.5 w\n';y=M}text('Le / la Directeur / Directrice',M+350,y+30,10,1);pages.push(c);
+ return pdfBlobN(pages,W,H)}
+$('d_pdf').onclick=()=>livrePdf(dPdf(),'Direction '+$('d_mois').value+'.pdf');
+
 /* ---------- cantine scolaire (école primaire) : report mensuel des denrées ---------- */
 const CD=['Mil','Niébé','Huile','Sel','Autre'],CX=['s','l','c','r','p'],CH=['icep','sp','ecole','mois','lieu','date','dir'];
 const cIds=[...CH.map(k=>'c_'+k),...CD.flatMap((_,i)=>[...CX.map(x=>`c${i}_${x}`),...(i>3?[`c${i}_n`]:[])])];
@@ -1305,7 +1405,7 @@ $('b_model').onclick=()=>{const t=+$('b_trim').value,a=document.createElement('a
 const gate=$('gate');
 /* navigation : un seul écran à la fois */
 let homeUser=null;
-function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cg','el','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
+function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cg','el','abs','dire','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
 function homeStats(){
  if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
  $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
@@ -1366,7 +1466,7 @@ const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
 const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
 const isInternal=m=>String(m||'').endsWith(DOM);
 const MSG={'auth/invalid-credential':'Numéro ou code secret incorrect.','auth/wrong-password':'Numéro ou code secret incorrect.','auth/user-not-found':'Numéro ou code secret incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Code secret trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre code secret.'};
-let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},bl:{}};
+let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},ab:{},bl:{}};
 
 function authScreen(mode,legacy){
  const reg=mode==='register';
@@ -1450,9 +1550,9 @@ async function startApp(u,d){
  gate.hidden=true;homeUser={u,d};nav('home');
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
- mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},bl:{}};
+ mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},ab:{},bl:{}};
  try{const col=F.collection(db,'releves',u.uid,'mois');
-  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
+  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('AB '))mem.ab[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
@@ -1465,6 +1565,7 @@ async function startApp(u,d){
  cStart();
  gStart();
  lStart(d.ecole);
+ aStart();
  blStart(d.ecole);
  $('h_adm').hidden=!isAdmin;$('h_wa').hidden=isAdmin;
  homeStats();
@@ -1479,13 +1580,13 @@ $('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='
  if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
 $('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
  C.forEach(c=>['j','ag','af'].forEach(k=>$(c+'_'+k).value=''));$('mois').value='';$('date').value='';$('all').value='';refresh();saveDraft()};
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cg:mem.cg,el:mem.el,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cg:mem.cg,el:mem.el,ab:mem.ab,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
 $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  f.text().then(async x=>{const d=JSON.parse(x);if(!d.months||!d.draft)throw 0;
-  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
+  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
   menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=()=>{nav('abs');aRender()};$('h_dire').onclick=()=>{nav('dire');dRender()};
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
