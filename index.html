@@ -99,6 +99,8 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #home .tile em{display:none}
 #cg table{min-width:0;width:100%}#cg th,#cg td{padding:3px 2px;text-align:center;font-size:12px}#cg th{background:#e6efdc}#cg td.lv{text-align:left;font-weight:bold}#cg td input{width:100%;min-width:40px;text-align:center;padding:4px 1px}#cg td.r{background:#f4f8ee;font-weight:bold}
 #cg,#cg input{font-weight:bold}
+#el .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#el .chips button{padding:8px 12px}#el .chips button.sec{background:#fff}#el table{min-width:820px;width:100%}#el th{background:#e6efdc}#el th,#el td{padding:2px 3px;font-size:13px;text-align:center}#el td input,#el td select{width:100%;box-sizing:border-box;padding:4px 2px}#el td input.nm{min-width:210px;text-align:left}#el td input.dt{min-width:170px}#el td input.pt{min-width:64px}#el td select{min-width:56px}#el textarea{width:100%;box-sizing:border-box;min-height:110px;font-size:13px}
+#el,#el input,#el select{font-weight:bold}
 #nonpaye{display:none}
 @media print{body.nonpaye>*{display:none!important}body.nonpaye>#nonpaye{display:block!important}}
 @media print{#cg td input{border:0}#cs table{min-width:0;font-size:10px}#cs td input{width:100%}#ev table{min-width:0;font-size:8px}#ev td input{width:100%}#tx table{min-width:0;font-size:10px}#tx td input{width:100%}#st table{min-width:0;font-size:9px}#st td input,#st td input.nm,#st td input.mini{width:100%}#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
@@ -117,6 +119,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="top"><div class="topbar"><small><b>monecoledigital.com</b> · Tableau de bord</small><button type="button" id="h_out">Se déconnecter</button></div><h1 id="h_ecole">École</h1><div id="h_nom"></div><div class="abo" id="h_abo"></div></div>
 <h3 class="sec3">🏫 ÉCOLE PRIMAIRE</h3>
 <div class="grid">
+<button type="button" class="tile" id="h_el"><span class="ic">🗂️</span><b>Dossier école</b></button>
 <button type="button" class="tile" id="h_rel"><span class="ic">📊</span><b>Relevé mensuel</b><span>Présences et absences du mois, totaux et pourcentages</span><em id="h_n1"></em></button>
 <button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
 <button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
@@ -136,7 +139,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.1</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.2</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -272,6 +275,22 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="wrap"><table id="g_tab"><thead><tr><th>Matière</th><th>6e</th><th>5e</th><th>4e</th><th>3e</th><th>Moy. (%)</th></tr></thead><tbody id="g_body"></tbody></table></div>
 <p id="g_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div class="head"><label>Fait à <input id="g_lieu"></label><label>Le <input id="g_date" type="date"></label><label>Directeur / Directrice du CEG <input id="g_dir"></label></div>
+<div style="height:60px"></div>
+</div>
+<div id="el" hidden>
+<div class="bar noprint"><button id="l_back" class="sec">← Tableau de bord</button><button id="l_save">Enregistrer le dossier</button><select id="l_list"></select></div>
+<h2>Dossier école primaire</h2>
+<div class="head"><label>MEN / IDENA <input id="l_idena"></label><label>ICEP <input id="l_icep"></label><label>SP <input id="l_sp"></label><label>École primaire de <input id="l_ecole"></label><label>Année scolaire <input id="l_annee" placeholder="2026-2027"></label></div>
+<div class="chips" id="l_chips"></div>
+<div class="bar noprint"><button type="button" id="l_addc">➕ Ajouter une classe</button><button type="button" id="l_delc" class="sec" hidden>Supprimer cette classe</button></div>
+<h2 id="l_titre"></h2>
+<p id="l_eff" style="font-weight:bold"></p>
+<div class="wrap"><table><thead><tr><th>N°</th><th>Noms et prénoms</th><th>Sexe</th><th>Date et lieu de naissance</th><th>Mle</th><th>Scolarité</th><th>Cours dblé</th><th class="noprint"></th></tr></thead><tbody id="l_body"></tbody></table></div>
+<div class="bar noprint"><button type="button" id="l_add">➕ Ajouter un élève</button><button type="button" id="l_tri" class="sec">Classer de A à Z</button></div>
+<div class="bar noprint"><button type="button" id="l_pdf">PDF de cette classe</button><button type="button" id="l_pdfa">PDF de toutes les classes</button></div>
+<details class="noprint"><summary><b>📋 Coller une liste (depuis Excel)</b></summary>
+<p style="font-size:13px">Dans Excel, copiez les lignes (colonnes : N°, Noms et prénoms, Sexe, Date et lieu, Mle, Scolarité, Cours dblé), collez-les ici puis touchez « Ajouter à la classe ». Un nom par ligne convient aussi.</p>
+<textarea id="l_paste"></textarea><div class="bar"><button type="button" id="l_imp">Ajouter à la classe</button></div></details>
 <div style="height:60px"></div>
 </div>
 <div id="st" hidden>
@@ -842,6 +861,76 @@ function gPdf(){
 }
 $('g_pdf').onclick=()=>livrePdf(gPdf(),'Taux execution CEG '+($('g_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
 
+/* ---------- dossier école primaire : liste nominative des élèves par classe ---------- */
+const LBASE=['JE','CI','CP','CE1','CE2','CM1','CM2'],LH=['idena','icep','sp','ecole','annee'],LF=['n','s','d','m','a','r'];
+let lData={h:{},classes:{}},lCur='CI';
+const lNames=()=>[...LBASE,...Object.keys(lData.classes).filter(k=>!LBASE.includes(k))];
+const lRows=c=>lData.classes[c]||(lData.classes[c]=[]);
+const lFull=r=>LF.some(f=>String(r[f]||'').trim()!=='');
+const lEff=c=>{const R=(lData.classes[c]||[]).filter(lFull),g=R.filter(r=>r.s==='M').length,f=R.filter(r=>r.s==='F').length;return {R,g,f,t:R.length}};
+const lKey=()=>'el_brouillon_'+cur.uid;
+const lDraft=()=>{LH.forEach(k=>lData.h[k]=$('l_'+k).value);try{localStorage.setItem(lKey(),JSON.stringify(lData))}catch(e){}};
+function lCount(){const e=lEff(lCur);$('l_eff').textContent=`Effectif : Garçons ${e.g} · Filles ${e.f} · Total ${e.t}`;
+ [...$('l_chips').children].forEach(b=>{const c=b.dataset.c;b.textContent=c+' ('+lEff(c).t+')';b.className=c===lCur?'':'sec'})}
+function lRender(){
+ $('l_chips').textContent='';lNames().forEach(c=>{const b=document.createElement('button');b.type='button';b.dataset.c=c;b.onclick=()=>{lCur=c;lRender()};$('l_chips').appendChild(b)});
+ $('l_titre').textContent='Liste nominative des élèves — '+lCur;$('l_delc').hidden=LBASE.includes(lCur);
+ const body=$('l_body');body.textContent='';
+ lRows(lCur).forEach((r,i)=>{const tr=body.insertRow();tr.insertCell().textContent=i+1;
+  LF.forEach(f=>{const x=document.createElement(f==='s'?'select':'input');
+   if(f==='s')['','M','F'].forEach(v=>x.add(new Option(v,v)));else x.className=f==='n'?'nm':f==='d'?'dt':'pt';
+   x.value=r[f]||'';x.setAttribute('aria-label',{n:'Noms et prénoms',s:'Sexe',d:'Date et lieu de naissance',m:'Matricule',a:'Scolarité',r:'Cours doublé'}[f]+' '+(i+1));
+   x.oninput=()=>{r[f]=x.value;lCount();lDraft()};tr.insertCell().appendChild(x)});
+  const td=tr.insertCell();td.className='noprint';const d=document.createElement('button');d.type='button';d.className='sec';d.textContent='✕';
+  d.onclick=async()=>{if(lFull(r)&&!await sure('Supprimer '+(r.n||'cet élève')+' ?'))return;lRows(lCur).splice(i,1);lRender();lDraft()};td.appendChild(d)});
+ lCount();
+}
+function lLoad(d){lData=JSON.parse(JSON.stringify({h:d.h||{},classes:d.classes||{}}));LH.forEach(k=>$('l_'+k).value=lData.h[k]??'');if(!lNames().includes(lCur))lCur='CI';lRender()}
+const lMenu=()=>{const l=$('l_list');l.length=0;l.add(new Option('Dossiers enregistrés…',''));Object.keys(mem.el).forEach(m=>l.add(new Option(m,m)))};
+function lStart(ecole){lMenu();let dr=null;try{dr=JSON.parse(localStorage.getItem(lKey()))}catch(e){}
+ const last=Object.keys(mem.el).sort().pop();lLoad(dr||mem.el[last]||{h:{ecole:ecole||'',annee:'2026-2027'}})}
+const lSave=(m,s)=>cloudSave('EL '+m,s);
+$('l_back').onclick=()=>nav('home');
+LH.forEach(k=>$('l_'+k).addEventListener('input',lDraft));
+$('l_save').onclick=async()=>{lDraft();const m=$('l_annee').value.trim();if(!m)return say('Indiquez l\'année scolaire.');
+ if(mem.el[m]&&!await sure('Remplacer le dossier « '+m+' » ?'))return;
+ try{const s=JSON.parse(JSON.stringify(lData));const ok=await lSave(m,s);mem.el[m]=s;lMenu();say(enregistre('Dossier enregistré',ok))}catch(e){denied(e)}};
+$('l_list').onchange=async e=>{const s=mem.el[e.target.value];e.target.value='';
+ if(s&&await sure('Ouvrir ce dossier ? La saisie non enregistrée sera remplacée.')){lLoad(s);lDraft()}};
+$('l_addc').onclick=()=>{const n=(prompt('Nom de la nouvelle classe (ex. CM2 B) :')||'').trim().toUpperCase().slice(0,20);if(!n)return;
+ if(lNames().includes(n))return say('Cette classe existe déjà.');lData.classes[n]=[];lCur=n;lRender();lDraft()};
+$('l_delc').onclick=async()=>{if(LBASE.includes(lCur)||!await sure('Supprimer la classe « '+lCur+' » et ses élèves ?'))return;delete lData.classes[lCur];lCur='CI';lRender();lDraft()};
+$('l_add').onclick=()=>{lRows(lCur).push({});lRender();lDraft();const x=$('l_body').lastElementChild.querySelector('input');x.focus()};
+$('l_tri').onclick=()=>{lRows(lCur).sort((a,b)=>String(a.n||'\uffff').localeCompare(String(b.n||'\uffff'),'fr'));lRender();lDraft()};
+function lParse(txt){const out=[];txt.split(/\r?\n/).forEach(line=>{let c=line.split('\t').map(x=>x.trim());
+  if(c.length>1&&/^\d*$/.test(c[0]))c=c.slice(1);
+  if(!c.some(x=>x)||/^noms? (et|&) pr/i.test(c[0]))return;
+  const r={};LF.forEach((f,i)=>r[f]=c[i]||'');r.s=/^[mg]/i.test(r.s)?'M':/^f/i.test(r.s)?'F':'';out.push(r)});return out}
+$('l_imp').onclick=()=>{const L=lParse($('l_paste').value);if(!L.length)return say('Collez d\'abord la liste.');
+ lData.classes[lCur]=[...lRows(lCur).filter(lFull),...L];$('l_paste').value='';lRender();lDraft();say(L.length+' élève(s) ajouté(s) en '+lCur+'.')};
+function lPdf(list){
+ const W=595,H=842,M=24,v=id=>$(id).value,pages=[],per=40,rh=16;
+ const e2=t=>String(t).replace(/’/g,"'").replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(t,z)=>[...String(t)].reduce((a,ch)=>a+(/\d/.test(ch)?.556:/[ ,.|:\/'\-I]/.test(ch)?.3:/[A-ZÀ-Ý]/.test(ch)?.7:.52),0)*z;
+ let c;
+ const text=(t,x,y,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const cell=(t,x,y,w,b,fill,left)=>{if(fill)c+=`0.91 g ${x} ${H-y-rh} ${w} ${rh} re f 0 g\n`;c+=`${x} ${H-y-rh} ${w} ${rh} re S\n`;
+  if(t!==''){const z=Math.min(8.5,(w-5)/tw(t,1));text(t,left?x+3:x+(w-tw(t,z))/2,y+rh/2+3,z,b)}};
+ const cw=[24,187,28,134,55,59,60],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));
+ list.forEach(cl=>{const e=lEff(cl),n=Math.max(1,Math.ceil(e.t/per));
+  for(let p=0;p<n;p++){c='0.5 w\n';
+   ['MEN','IDENA / '+v('l_idena'),'ICEP / '+v('l_icep'),'SP / '+v('l_sp'),'ÉCOLE PRIMAIRE DE '+v('l_ecole')].forEach((t,i)=>text(t,M,M+10+i*13,9.5,0));
+   const t=`LISTE NOMINATIVE DES ÉLÈVES ${cl} - ANNÉE SCOLAIRE ${v('l_annee')}`;text(t,(W-tw(t,11))/2,M+90,11,1);
+   let y=M+100;['N°','Noms et prénoms','Sexe','Date et lieu de naissance','Mle','Scolarité','Cours dblé'].forEach((h,i)=>cell(h,X[i],y,cw[i],1,1));y+=rh;
+   e.R.slice(p*per,(p+1)*per).forEach((r,k)=>{[p*per+k+1,...LF.map(f=>r[f]||'')].forEach((val,i)=>cell(String(val),X[i],y,cw[i],0,0,i===1||i===3));y+=rh});
+   if(p===n-1){y+=18;text(`Effectif : Garçons ${e.g}    Filles ${e.f}    Total ${e.t}`,M,y,10,1);text('Le / la Directeur / Directrice',M+380,y,10,1)}
+   text('Page '+(p+1)+' / '+n,W-M-50,H-12,8,0);pages.push(c)}});
+ return pdfBlobN(pages,W,H);
+}
+const lNom=t=>'Liste eleves '+(t+' '+$('l_annee').value).replace(/[^\p{L}\d\- ]/gu,'').trim()+'.pdf';
+$('l_pdf').onclick=()=>{if(!lEff(lCur).t)return say('Cette classe est vide.');livrePdf(lPdf([lCur]),lNom(lCur))};
+$('l_pdfa').onclick=()=>{const L=lNames().filter(c=>lEff(c).t);if(!L.length)return say('Aucun élève saisi.');livrePdf(lPdf(L),lNom('ecole'))};
+
 /* ---------- cantine scolaire (école primaire) : report mensuel des denrées ---------- */
 const CD=['Mil','Niébé','Huile','Sel','Autre'],CX=['s','l','c','r','p'],CH=['icep','sp','ecole','mois','lieu','date','dir'];
 const cIds=[...CH.map(k=>'c_'+k),...CD.flatMap((_,i)=>[...CX.map(x=>`c${i}_${x}`),...(i>3?[`c${i}_n`]:[])])];
@@ -1216,7 +1305,7 @@ $('b_model').onclick=()=>{const t=+$('b_trim').value,a=document.createElement('a
 const gate=$('gate');
 /* navigation : un seul écran à la fois */
 let homeUser=null;
-function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cg','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
+function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cg','el','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
 function homeStats(){
  if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
  $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
@@ -1277,7 +1366,7 @@ const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
 const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
 const isInternal=m=>String(m||'').endsWith(DOM);
 const MSG={'auth/invalid-credential':'Numéro ou code secret incorrect.','auth/wrong-password':'Numéro ou code secret incorrect.','auth/user-not-found':'Numéro ou code secret incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Code secret trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre code secret.'};
-let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},bl:{}};
+let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},bl:{}};
 
 function authScreen(mode,legacy){
  const reg=mode==='register';
@@ -1361,9 +1450,9 @@ async function startApp(u,d){
  gate.hidden=true;homeUser={u,d};nav('home');
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
- mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},bl:{}};
+ mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},bl:{}};
  try{const col=F.collection(db,'releves',u.uid,'mois');
-  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
+  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
@@ -1375,6 +1464,7 @@ async function startApp(u,d){
  vStart();
  cStart();
  gStart();
+ lStart(d.ecole);
  blStart(d.ecole);
  $('h_adm').hidden=!isAdmin;$('h_wa').hidden=isAdmin;
  homeStats();
@@ -1389,13 +1479,13 @@ $('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='
  if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
 $('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
  C.forEach(c=>['j','ag','af'].forEach(k=>$(c+'_'+k).value=''));$('mois').value='';$('date').value='';$('all').value='';refresh();saveDraft()};
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cg:mem.cg,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cg:mem.cg,el:mem.el,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
 $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  f.text().then(async x=>{const d=JSON.parse(x);if(!d.months||!d.draft)throw 0;
-  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
-  menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
+  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
+  menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
