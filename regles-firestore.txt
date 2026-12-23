@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isApproved() {
+      return signedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'approved';
+    }
+    function estDirecteur(dir) {
+      return signedIn() && request.auth.uid == dir && (isAdmin() || isApproved());
+    }
+    function fiche() {
+      return get(/databases/$(database)/documents/enseignants/$(request.auth.uid)).data;
+    }
+    function enseigne(dir, classe) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/enseignants/$(request.auth.uid))
+        && fiche().dir == dir && fiche().actif == true && classe in fiche().classes;
+    }
+
+    match /admins/{id} {
+      allow read: if signedIn() && request.auth.uid == id;
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (isAdmin() || request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['email','nom','ecole','status','createdAt']);
+      allow update: if isAdmin() || (request.auth.uid == uid
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom','ecole']));
+      allow delete: if isAdmin();
+    }
+
+    match /releves/{uid}/mois/{m} {
+      allow read, write: if signedIn() && (isAdmin() || (request.auth.uid == uid && isApproved()));
+    }
+
+    match /enseignants/{id} {
+      allow get: if signedIn() && (request.auth.uid == id || resource.data.dir == request.auth.uid);
+      allow list: if signedIn() && resource.data.dir == request.auth.uid;
+      allow create: if estDirecteur(request.resource.data.dir) && request.auth.uid != id;
+      allow update: if estDirecteur(resource.data.dir) && request.resource.data.dir == resource.data.dir;
+      allow delete: if estDirecteur(resource.data.dir);
+    }
+
+    match /classes/{dir}/liste/{classe} {
+      allow read: if estDirecteur(dir) || enseigne(dir, classe);
+      allow write: if estDirecteur(dir);
+
+      match /appels/{jour} {
+        allow read, write: if estDirecteur(dir) || enseigne(dir, classe);
+      }
+    }
+  }
+}
