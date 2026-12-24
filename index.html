@@ -366,6 +366,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="bar"><button type="button" id="p_save">Enregistrer l'appel</button></div>
 <h2>Notes pour les bulletins</h2>
 <div class="head"><label>Trimestre <select id="p_trim"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label><label>Matière <select id="p_mat"></select></label></div>
+<div class="bar"><button type="button" id="p_mod" class="sec">Télécharger le modèle Excel</button><label class="file">📥 Ajouter le fichier Excel des notes<input id="p_xl" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label></div>
 <p id="p_etat" style="font-weight:bold"></p>
 <table><thead><tr><th>Élève</th><th id="p_sur">Note</th></tr></thead><tbody id="p_notes"></tbody></table>
 <div class="bar"><button type="button" id="p_nsave">Enregistrer les notes</button></div>
@@ -1765,27 +1766,41 @@ $('b_model').onclick=()=>{const t=+$('b_trim').value,a=document.createElement('a
 
 /* ---------- direction : notes d'une classe depuis un fichier Excel ---------- */
 function nxMenu(){const s=$('nx_cl'),was=s.value;s.length=0;lNames().filter(c=>pModele(c)&&lEff(c).R.some(r=>r.n)).forEach(c=>s.add(new Option(c+' ('+lEff(c).t+')',c)));if([...s.options].some(o=>o.value===was))s.value=was;if(!s.length)s.add(new Option('Aucune classe avec des élèves',''))}
-/* le lecteur Excel du carnet travaille sur « bl » : on lui prête le modèle de la classe, puis on remet le carnet */
-function nxAvec(c,f){const avant=bl,M=pModele(c);bl={...blBlank('',Object.keys(BL_MOD).find(k=>BL_MOD[k]===M)),classe:c,el:lEff(c).R.filter(r=>r.n).map((r,i)=>({id:'x'+i,nom:r.n,mle:r.m||'',notes:[{},{},{}],app:['','','']}))};
+/* le lecteur Excel du carnet travaille sur « bl » : on lui prête le modèle de la classe, puis on remet le carnet.
+   R = élèves de la classe, N = notes déjà envoyées (pour préremplir le modèle) */
+function nxAvec(c,R,f,t=0,N={}){const avant=bl,M=pModele(c);bl={...blBlank('',Object.keys(BL_MOD).find(k=>BL_MOD[k]===M)),classe:c};
+ bl.el=R.map((r,i)=>{const notes=[{},{},{}],o=N[aKey(r)]||{};bl.mat.forEach((m,j)=>{if(o[m.n]!==undefined)notes[t][j]=o[m.n]});return {id:'x'+i,nom:r.n,mle:r.m||'',notes,app:['','','']}});
  try{return f()}finally{bl=avant}}
-$('nx_mod').onclick=()=>{const c=$('nx_cl').value,t=+$('nx_trim').value;if(!c)return say('Ajoutez d\'abord les élèves dans le Dossier école.');
- const a=document.createElement('a');a.href=URL.createObjectURL(nxAvec(c,()=>blXlsx(t)));a.download='Notes '+c.replace(/[^\p{L}\d\- ]/gu,'')+' trimestre '+(t+1)+'.xlsx';document.body.appendChild(a);a.click();a.remove()};
-$('nx_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const c=$('nx_cl').value,t=+$('nx_trim').value,nomT=['1er','2ème','3ème'][t];
- if(!c)return say('Ajoutez d\'abord les élèves dans le Dossier école.');
- let a,mat;
+function nxModele(c,t,R,N){const a=document.createElement('a');a.href=URL.createObjectURL(nxAvec(c,R,()=>blXlsx(t),t,N));a.download='Notes '+c.replace(/[^\p{L}\d\- ]/gu,'')+' trimestre '+(t+1)+'.xlsx';document.body.appendChild(a);a.click();a.remove()}
+/* lit le fichier, montre ce qui sera ajouté, puis envoie ; renvoie les notes envoyées */
+async function nxImport(f,c,t,R,dir){const nomT=['1er','2ème','3ème'][t];let a,mat;
  try{if(/\.xls$/i.test(f.name))throw new Error('Ancien format .xls : dans Excel, faites « Enregistrer sous » au format .xlsx.');
-  const rows=await readRows(f);nxAvec(c,()=>{a=analyse(rows);mat=bl.mat})}
- catch(e){console.error(e);return say(/zip|undefined|null|not a function/.test(e.message)?'Impossible de lire ce fichier. Choisissez un fichier Excel (.xlsx) ou CSV.':e.message)}
- const R=lEff(c).R.filter(r=>r.n),N={},inconnus=[],faux=[];let nb=0;
+  const rows=await readRows(f);nxAvec(c,R,()=>{a=analyse(rows);mat=bl.mat})}
+ catch(e){console.error(e);await say(/zip|undefined|null|not a function/.test(e.message)?'Impossible de lire ce fichier. Choisissez un fichier Excel (.xlsx) ou CSV.':e.message);return null}
+ const N={},inconnus=[],faux=[];let nb=0;
  a.list.forEach(x=>{const L=R.filter(r=>nz(r.n)===nz(x.nom)),r=L.find(r=>x.mle&&r.m===x.mle)||(L.length===1?L[0]:null);if(!r)return inconnus.push(x.nom);
   Object.entries(x.notes).forEach(([i,v])=>{const m=mat[i],n=val(v);if(n===null||n<0||n>val(m.c))return faux.push(r.n+' ('+m.n+')');(N[aKey(r)]||(N[aKey(r)]={}))[m.n]=v;nb++})});
  const liste=L=>L.slice(0,8).join(', ')+(L.length>8?'…':'');
  const reste=(inconnus.length?'\n\nNoms absents de la classe (ignorés) : '+liste(inconnus):'')+(faux.length?'\n\nNotes non valides (ignorées) : '+liste(faux):'')+(a.absentes.length?'\n\nMatières absentes du fichier : '+a.absentes.join(', '):'')+(a.inconnus.length?'\n\nColonnes ignorées : '+a.inconnus.join(', '):'');
- if(!nb)return say('Aucune note à ajouter.'+reste);
- if(!await sure('Ajouter '+nb+' note(s) pour '+Object.keys(N).length+' élève(s) de '+c+', '+nomT+' trimestre ? Elles remplacent les notes déjà envoyées pour les mêmes matières.'+reste))return;
- try{const ok=await envoyer(F.setDoc(D('classes',cur.uid,'liste',cid(c),'notes','t'+t),{n:N,u:Date.now()},{merge:true}));
-  say(enregistre('Notes ajoutées',ok)+'\nPour les bulletins : Carnet de correspondance, « Recevoir les notes de l\'enseignant ».')}
- catch(e){nErr(e);say(e&&e.code==='permission-denied'?'Accès refusé par Firebase.':'Envoi impossible : vérifiez votre connexion Internet.')}};
+ if(!nb){await say('Aucune note à ajouter.'+reste);return null}
+ if(!await sure('Ajouter '+nb+' note(s) pour '+Object.keys(N).length+' élève(s) de '+c+', '+nomT+' trimestre ? Elles remplacent les notes déjà envoyées pour les mêmes matières.'+reste))return null;
+ try{const ok=await envoyer(F.setDoc(D('classes',dir,'liste',cid(c),'notes','t'+t),{n:N,u:Date.now()},{merge:true}));return {N,ok}}
+ catch(e){console.error(e);await say(e&&e.code==='permission-denied'?'Accès refusé par Firebase.':'Envoi impossible : vérifiez votre connexion Internet.');return null}}
+const nxEleves=c=>lEff(c).R.filter(r=>r.n);
+$('nx_mod').onclick=()=>{const c=$('nx_cl').value;if(!c)return say('Ajoutez d\'abord les élèves dans le Dossier école.');nxModele(c,+$('nx_trim').value,nxEleves(c))};
+$('nx_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const c=$('nx_cl').value;
+ if(!c)return say('Ajoutez d\'abord les élèves dans le Dossier école.');
+ const x=await nxImport(f,c,+$('nx_trim').value,nxEleves(c),cur.uid);
+ if(x)say(enregistre('Notes ajoutées',x.ok)+'\nPour les bulletins : Carnet de correspondance, « Recevoir les notes de l\'enseignant ».')};
+/* mêmes boutons dans l'espace enseignant, pour sa classe */
+const pPret=()=>{const c=$('p_cl').value,t=$('p_trim').value;if(!pModele(c)){say('Pas de modèle de bulletin pour cette classe.');return null}
+ if(!pR.length||pCtx!==c+'_'+t){say('La liste des élèves n\'est pas encore chargée. Connectez-vous à Internet et patientez.');return null}return {c,t:+t,R:pR.filter(r=>r.n)}};
+$('p_mod').onclick=()=>{const p=pPret();if(!p)return;const N={};p.R.forEach(r=>{const k=aKey(r);N[k]={...pN[k],...pModif[k]}});nxModele(p.c,p.t,p.R,N)};
+$('p_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const p=pPret();if(!p)return;const ctx=pCtx;
+ const x=await nxImport(f,p.c,p.t,p.R,pT.dir);if(!x)return;
+ if(ctx===pCtx){Object.entries(x.N).forEach(([k,o])=>{pN[k]={...pN[k],...o};if(pModif[k]){Object.keys(o).forEach(m=>delete pModif[k][m]);if(!Object.keys(pModif[k]).length)delete pModif[k]}});
+  try{localStorage.setItem(pCle(),JSON.stringify(pModif))}catch(e){}pNRender()}
+ say(enregistre('Notes ajoutées',x.ok))};
 
 /* ---------- écran d'accueil (connexion) ---------- */
 const gate=$('gate');
