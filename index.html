@@ -361,6 +361,11 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <p id="p_eff" style="font-weight:bold"></p>
 <table><thead><tr><th>Élève</th><th>Statut</th><th>Retard (min)</th></tr></thead><tbody id="p_body"></tbody></table>
 <div class="bar"><button type="button" id="p_save">Enregistrer l'appel</button></div>
+<h2>Notes pour les bulletins</h2>
+<div class="head"><label>Trimestre <select id="p_trim"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label><label>Matière <select id="p_mat"></select></label></div>
+<p id="p_etat" style="font-weight:bold"></p>
+<table><thead><tr><th>Élève</th><th id="p_sur">Note</th></tr></thead><tbody id="p_notes"></tbody></table>
+<div class="bar"><button type="button" id="p_nsave">Enregistrer les notes</button></div>
 <div style="height:60px"></div>
 </div>
 <div id="par" hidden>
@@ -438,6 +443,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <p id="b_msg" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div class="bar"><button id="b_pdf1">PDF de cet élève</button><button id="b_pdfall" class="sec">PDF de toute la classe</button></div>
 <h2>Publication aux parents</h2>
+<div class="bar"><button type="button" id="b_recu" class="sec">📥 Recevoir les notes de l'enseignant</button></div>
 <div class="bar"><label>Trimestre à publier <select id="b_ptrim"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label><button type="button" id="b_pub">📤 Publier aux parents</button></div>
 <div class="wrap"><table id="b_class" style="min-width:0"></table></div>
 </div>
@@ -1204,6 +1210,38 @@ async function nRecevoir(){
     if(old&&old.u>=v.u)return;const e={};Object.entries(v.e||{}).forEach(([k,y])=>e[k]={...y,j:old?.e?.[k]?.j||y.j||''});day[c]={u:v.u,e}})}
   try{localStorage.setItem(aLocal(),JSON.stringify(mem.ab))}catch(e){}}catch(e){console.error(e)}}
 
+/* ---------- notes saisies par l'enseignant : matière par matière ---------- */
+let pR=[],pN={},pModif={},pCtx='';
+const pModele=c=>{const n=nz(c);return /^CM/.test(n)?BL_MOD.CM:/^CE/.test(n)?BL_MOD.CE:/^(CI|CP)/.test(n)?BL_MOD.CP:null};
+const pDocN=(c,t)=>D('classes',pT.dir,'liste',cid(c),'notes','t'+t);
+const pCle=()=>'notes_'+pT.uid+'_'+pCtx;
+const pVal=(k,m)=>pModif[k]?.[m]??pN[k]?.[m]??'';
+async function pNLoad(){const c=$('p_cl').value,t=$('p_trim').value,M=c&&pModele(c),sel=$('p_mat'),was=sel.value,ctx=c+'_'+t;
+ sel.length=0;(M?M.mat:[]).filter(([n,co])=>n&&co).forEach(([n])=>sel.add(new Option(n,n)));if([...sel.options].some(o=>o.value===was))sel.value=was;
+ pCtx=ctx;pR=[];pN={};pModif={};$('p_notes').textContent='';$('p_nsave').disabled=true;
+ if(!M){$('p_etat').textContent=c?'Pas de modèle de bulletin pour cette classe.':'';return}
+ $('p_etat').textContent='Chargement…';
+ try{const x=await lireDoc(D('classes',pT.dir,'liste',cid(c))),R=x.exists()?x.data().eleves:[];
+  const y=await lireDoc(pDocN(c,t)).catch(e=>{if(e&&e.code==='permission-denied')throw e;return null});
+  if(ctx!==pCtx)return;pR=R;pN=y&&y.exists()?y.data().n||{}:{};
+  try{pModif=JSON.parse(localStorage.getItem(pCle()))||{}}catch(e){}
+  $('p_nsave').disabled=false;pNRender()}
+ catch(e){console.error(e);if(ctx===pCtx)$('p_etat').textContent=e&&e.code==='permission-denied'?'Accès refusé. Le directeur doit publier les nouvelles règles Firebase.':'Notes indisponibles : connectez-vous à Internet.'}}
+function pNRender(){const m=$('p_mat').value,co=pModele($('p_cl').value).mat.find(x=>x[0]===m)?.[1],body=$('p_notes');body.textContent='';$('p_sur').textContent='Note sur '+co;
+ pR.forEach(r=>{const k=aKey(r),tr=body.insertRow();tr.insertCell().textContent=r.n;const i=document.createElement('input');i.inputMode='decimal';i.value=pVal(k,m);i.setAttribute('aria-label','Note de '+r.n);
+  const marque=()=>{const v=val(i.value);i.parentNode.className=i.value.trim()&&(v===null||v<0||v>co)?'err':''};
+  i.oninput=()=>{(pModif[k]=pModif[k]||{})[m]=i.value.trim();marque();pCompte();try{localStorage.setItem(pCle(),JSON.stringify(pModif))}catch(e){}};
+  tr.insertCell().appendChild(i);marque()});pCompte()}
+function pCompte(){const m=$('p_mat').value,n=pR.filter(r=>String(pVal(aKey(r),m)).trim()!=='').length,att=Object.keys(pModif).length;
+ $('p_etat').textContent=pR.length?`${m} : ${n} note(s) sur ${pR.length}`+(att?' — à enregistrer':''):'Aucun élève. Demandez au directeur d\'envoyer les listes.'}
+$('p_trim').onchange=pNLoad;$('p_mat').onchange=pNRender;
+$('p_nsave').onclick=async()=>{const c=$('p_cl').value,t=$('p_trim').value,M=pModele(c);if(!Object.keys(pModif).length)return say('Aucune nouvelle note à enregistrer.');
+ const faux=[];Object.entries(pModif).forEach(([k,o])=>Object.entries(o).forEach(([m,v])=>{const co=M.mat.find(x=>x[0]===m)?.[1],x=val(v);if(v!==''&&(x===null||x<0||x>co))faux.push(k.split('|')[0]+' ('+m+')')}));
+ if(faux.length)return say('Notes à corriger (supérieures au maximum ou non valides) : '+faux.slice(0,8).join(', '));
+ try{const envoi=JSON.parse(JSON.stringify(pModif)),ok=await envoyer(F.setDoc(pDocN(c,t),{n:envoi,u:Date.now()},{merge:true}));
+  Object.entries(envoi).forEach(([k,o])=>pN[k]={...pN[k],...o});pModif={};localStorage.removeItem(pCle());pCompte();say(enregistre('Notes enregistrées',ok))}
+ catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé. Le directeur doit publier les nouvelles règles Firebase.':'Enregistrement impossible : vérifiez votre connexion Internet.')}};
+
 /* ---------- parents : comptes créés par le directeur ---------- */
 let pars=[],qEdit=null,qSel=new Map(),rMe=null;
 const qErr=e=>{console.error(e);$('k_msg').textContent=e&&e.code==='permission-denied'?'Accès refusé. Publiez d\'abord les nouvelles règles Firebase et vérifiez que votre abonnement est payé.':'Opération impossible : vérifiez votre connexion Internet. ('+((e&&e.code)||'')+')'};
@@ -1284,7 +1322,7 @@ async function pStart(u,t){
  if(!t.actif)return waitScreen('<b>Compte désactivé</b><div>Adressez-vous à votre directeur.</div>');
  pT={uid:u.uid,...t};gate.hidden=true;homeUser=null;nav('prof');$('pay').hidden=true;document.body.classList.remove('nonpaye');
  $('p_nom').textContent=t.nom+(t.ecole?' — École de '+t.ecole:'');
- const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();await pLoad()}
+ const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();await Promise.all([pLoad(),pNLoad()])}
 async function pLoad(){
  const c=$('p_cl').value,d=$('p_date').value,body=$('p_body');body.textContent='';$('p_eff').textContent='Chargement…';pDay={};if(!c||!d)return;
  let R=[],old={};
@@ -1297,7 +1335,7 @@ async function pLoad(){
   const st=document.createElement('select');Object.entries(aLib).forEach(([v,l])=>st.add(new Option(l,v)));st.value=x.s;st.setAttribute('aria-label','Statut de '+r.n);tr.insertCell().appendChild(st);
   const mn=document.createElement('input');mn.type='number';mn.min=0;mn.value=x.t;mn.disabled=x.s!=='R';mn.setAttribute('aria-label','Retard de '+r.n);tr.insertCell().appendChild(mn);
   st.onchange=()=>{x.s=st.value;mn.disabled=x.s!=='R';if(mn.disabled){x.t='';mn.value=''}};mn.oninput=()=>x.t=mn.value})}
-$('p_cl').onchange=pLoad;$('p_date').onchange=pLoad;$('p_out').onclick=()=>logout();
+$('p_cl').onchange=()=>{pLoad();pNLoad()};$('p_date').onchange=pLoad;$('p_out').onclick=()=>logout();
 $('p_save').onclick=async()=>{const c=$('p_cl').value,d=$('p_date').value;if(!Object.keys(pDay).length)return say('Aucun élève à enregistrer.');
  try{const ok=await envoyer(F.setDoc(D('classes',pT.dir,'liste',cid(c),'appels',d),{e:pDay,u:Date.now()}));say(enregistre('Appel enregistré',ok))}
  catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé. Adressez-vous à votre directeur.':'Opération impossible : vérifiez votre connexion Internet.')}};
@@ -1527,6 +1565,19 @@ $('b_pub').onclick=async()=>{const t=+$('b_ptrim').value,nomT=['1er','2ème','3�
   say(enregistre(prets.length+' bulletin(s) publié(s)',ok)+'\nLes parents touchent « Actualiser » pour les voir.')}
  catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé par Firebase.':'Publication impossible : vérifiez votre connexion Internet.')}
  finally{$('b_pub').disabled=false}};
+/* le directeur reprend les notes saisies par l'enseignant, pour le trimestre choisi */
+$('b_recu').onclick=async()=>{const t=+$('b_ptrim').value,nomT=['1er','2ème','3ème'][t],c=blClasse();
+ if(!c)return say('La classe « '+bl.classe+' » n\'existe pas dans le Dossier école. Corrigez le champ Classe.');
+ try{const x=await lireDoc(D('classes',cur.uid,'liste',cid(c),'notes','t'+t)),N=x.exists()?x.data().n||{}:{},L=Object.entries(N);
+  if(!L.length)return say('L\'enseignant n\'a pas encore envoyé de notes pour le '+nomT+' trimestre en '+c+'.');
+  if(!await sure('Recevoir les notes du '+nomT+' trimestre pour '+L.length+' élève(s) de '+c+' ? Elles remplacent les notes du carnet pour les mêmes matières.'))return;
+  const inconnues=new Set();
+  L.forEach(([k,o],j)=>{const [nom,mle='']=k.split('|'),r=lEff(c).R.find(r=>aKey(r)===k),q={nom:r?.n||nom,mle};
+   let e=trouve(q);if(!e){e={id:Date.now().toString(36)+j+Math.random().toString(36).slice(2,6),nom:q.nom,mle,notes:[{},{},{}],app:['','','']};bl.el.push(e)}
+   Object.entries(o).forEach(([m,v])=>{const i=bl.mat.findIndex(y=>y.n&&canon(y.n)===canon(m));if(i<0)inconnues.add(m);else e.notes[t]={...e.notes[t],[i]:String(v).replace('.',',')}})});
+  if(!blEl()&&bl.el[0])bl.sel=bl.el[0].id;blShow();blDraft();
+  say('Notes reçues.'+(inconnues.size?'\nMatières absentes du carnet : '+[...inconnues].join(', '):'')+'\nVérifiez, puis « Enregistrer la classe » et « Publier aux parents ».')}
+ catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé. Publiez les nouvelles règles Firebase.':'Impossible de recevoir les notes : vérifiez votre connexion Internet.')}};
 /* espace parents : bulletins publiés et PDF */
 function rBulletins(k,box){const B=k.bul||{},L=[0,1,2].filter(t=>B['t'+t]);
  if(!L.length)return rEl('p','Résultats et bulletins : pas encore publiés.',box);
