@@ -147,7 +147,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.7</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.8</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -345,7 +345,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <h2>Enseignants et comptes</h2>
 <p id="n_msg" style="color:#b00020;white-space:pre-line"></p>
 <h3 id="n_titre">Enregistrer un enseignant</h3>
-<div class="head"><label>Nom et prénoms <input id="n_nom"></label><label>Numéro de téléphone <input id="n_tel" type="tel"></label><label id="n_lc">Code secret (4 caractères ou plus) <input id="n_code" autocomplete="off"></label></div>
+<div class="head"><label>Nom et prénoms <input id="n_nom"></label><label>Numéro de téléphone <input id="n_tel" type="tel"></label><label>Nom de l'école <input id="n_ecole" maxlength="60"></label><label id="n_lc">Code secret (4 caractères ou plus) <input id="n_code" autocomplete="off"></label></div>
 <p style="margin-bottom:0"><b>Classes attribuées</b></p><div class="cases" id="n_cls"></div>
 <div class="bar"><button type="button" id="n_ok">Créer le compte</button><button type="button" id="n_no" class="sec" hidden>Annuler</button></div>
 <h3>Mes enseignants</h3><div id="n_list"></div>
@@ -1132,7 +1132,7 @@ const nErr=e=>{console.error(e);$('n_msg').textContent=e&&e.code==='permission-d
 /* seuls le nom, le sexe et le matricule sont partagés avec l'enseignant */
 async function nPublier(){for(const c of lNames())await F.setDoc(D('classes',cur.uid,'liste',cid(c)),{nom:c,eleves:lEff(c).R.filter(r=>r.n).map(r=>({n:r.n,s:r.s||'',m:r.m||''})),u:Date.now()})}
 const nCoches=()=>[...$('n_cls').querySelectorAll('input:checked')].map(i=>i.value);
-function nForm(t){nEdit=t;$('n_titre').textContent=t?'Modifier : '+t.nom:'Enregistrer un enseignant';$('n_nom').value=t?.nom||'';$('n_tel').value=t?.tel||'';$('n_tel').disabled=!!t;$('n_code').value='';$('n_lc').hidden=!!t;
+function nForm(t){nEdit=t;$('n_titre').textContent=t?'Modifier : '+t.nom:'Enregistrer un enseignant';$('n_nom').value=t?.nom||'';$('n_ecole').value=t?.ecole||$('l_ecole').value||homeUser?.d?.ecole||'';$('n_tel').value=t?.tel||'';$('n_tel').disabled=!!t;$('n_code').value='';$('n_lc').hidden=!!t;
  $('n_ok').textContent=t?'Enregistrer les changements':'Créer le compte';$('n_no').hidden=!t;const box=$('n_cls');box.textContent='';
  lNames().forEach(c=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.value=c;i.checked=!!t?.classes?.includes(c);l.append(i,' '+c);box.appendChild(l)})}
 function nRender(){const box=$('n_list');box.textContent=profs.length?'':'Aucun enseignant pour le moment.';
@@ -1151,14 +1151,14 @@ async function nCompte(mail,code){
   const u=(await A.signInWithEmailAndPassword(fbSec.auth,mail,fbPw(code))).user;
   if((await F.getDoc(F.doc(fbSec.db,'users',u.uid))).exists())throw{code:'directeur'};return u.uid}
  }
-$('n_ok').onclick=async()=>{const nom=$('n_nom').value.trim(),classes=nCoches();$('n_msg').textContent='';
- if(!nom)return say('Saisissez le nom de l\'enseignant.');if(!classes.length)return say('Cochez au moins une classe.');
+$('n_ok').onclick=async()=>{const nom=$('n_nom').value.trim(),classes=nCoches(),ecole=$('n_ecole').value.trim();$('n_msg').textContent='';
+ if(!nom)return say('Saisissez le nom de l\'enseignant.');if(!ecole)return say('Saisissez le nom de l\'école.');if(!classes.length)return say('Cochez au moins une classe.');
  $('n_ok').disabled=true;
  try{await nPublier();
-  if(nEdit){await F.updateDoc(D('enseignants',nEdit.id),{nom,classes});Object.assign(nEdit,{nom,classes})}
+  if(nEdit){await F.updateDoc(D('enseignants',nEdit.id),{nom,classes,ecole});Object.assign(nEdit,{nom,classes,ecole})}
   else{const tel=normTel($('n_tel').value),code=$('n_code').value.trim();
    if(tel.length<8){say('Numéro non valide.');return}if(code.length<4){say('Le code secret doit avoir au moins 4 caractères.');return}
-   const id=await nCompte(tel+DOM,code),t={dir:cur.uid,nom,tel,classes,actif:true,ecole:$('l_ecole').value};
+   const id=await nCompte(tel+DOM,code),t={dir:cur.uid,nom,tel,classes,actif:true,ecole};
    await F.setDoc(D('enseignants',id),t);await A.signOut(fbSec.auth);profs.push({id,...t});
    await say(`Compte créé.\nNuméro : ${tel}\nCode secret : ${code}\nDonnez ces informations à ${nom}.`)}
   nForm(null);nRender()}
@@ -1638,6 +1638,7 @@ let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{
 function authScreen(mode,legacy){
  const reg=mode==='register';
  showGate(`${legacy?'<input id="g_mail" type="email" placeholder="Adresse e-mail (ancien compte)" autocomplete="username">':'<input id="g_mail" type="tel" inputmode="tel" placeholder="Numéro WhatsApp (ex : 97 00 00 00)" autocomplete="username">'}
+ ${reg?'<input id="g_ecole" type="text" maxlength="60" placeholder="Nom de l\'école" autocomplete="organization">':''}
  <div class="pw"><input id="g_pw" type="password" placeholder="Code secret${reg?' (4 caractères minimum)':''}" autocomplete="${reg?'new-password':'current-password'}"><button type="button" class="eye" id="g_eye" aria-label="Afficher le code secret">👁</button></div>
  <div id="g_err" class="err"></div>
  <button type="button" id="g_go">${reg?'Créer mon compte':'Se connecter'}</button>
@@ -1655,7 +1656,7 @@ function authScreen(mode,legacy){
   if(p&&p.length<4)return err('Code secret trop court (4 caractères minimum).');
   if(!raw||!p)return err(legacy?'Entrez votre e-mail et votre code secret.':'Entrez votre numéro WhatsApp et votre code secret.');
   if(!raw.includes('@')&&tel.length<8)return err('Numéro WhatsApp non valide.');
-  if(reg)profile={tel};
+  if(reg){const ecole=$('g_ecole').value.trim();if(!ecole)return err('Saisissez le nom de votre école.');profile={tel,ecole}}
   $('g_go').disabled=true;
   try{await(reg?A.createUserWithEmailAndPassword:A.signInWithEmailAndPassword)(auth,m,fbPw(p))}
   catch(x){err(MSG[x.code]||'Erreur : '+(x.code||x.message));const b=$('g_go');if(b)b.disabled=false}};
