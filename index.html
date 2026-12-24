@@ -120,6 +120,10 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #dire .sk-cles div{background:#fff;border:1px solid #d5e0c6;border-top:5px solid #5a9e4b;border-radius:10px;padding:10px;text-align:center}
 #dire .sk-cles b{display:block;font-size:20px;color:#1f4a2c}#dire .sk-cles span{font-size:12px;color:#4b5f4f}
 .sk-jauge{width:80px;height:7px;background:#e3ead9;border-radius:4px;overflow:hidden;margin:3px auto 0}.sk-jauge i{display:block;height:100%;background:#5a9e4b}
+/* bouton retour : toujours en bas de l'écran */
+button[id$="_back"],button#tohome,button#back{position:fixed;left:12px;bottom:12px;z-index:10;margin:0;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.28)}
+body{padding-bottom:80px}
+@media print{button[id$="_back"],button#tohome,button#back{display:none}body{padding-bottom:0}}
 </style>
 </head>
 <body>
