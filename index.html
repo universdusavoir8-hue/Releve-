@@ -125,7 +125,6 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <h3 class="sec3">🏫 ÉCOLE PRIMAIRE</h3>
 <div class="grid">
 <button type="button" class="tile" id="h_el"><span class="ic">🗂️</span><b>Dossier école</b></button>
-<button type="button" class="tile" id="h_abs"><span class="ic">📝</span><b>Absences et retards</b></button>
 <button type="button" class="tile" id="h_rel"><span class="ic">📊</span><b>Relevé mensuel</b><span>Présences et absences du mois, totaux et pourcentages</span><em id="h_n1"></em></button>
 <button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
 <button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
@@ -145,12 +144,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<h3 class="sec3">🏛 DIRECTION</h3>
-<div class="grid">
-<button type="button" class="tile" id="h_ens"><span class="ic">🧑‍🏫</span><b>Enseignants</b></button>
-<button type="button" class="tile" id="h_dire"><span class="ic">👔</span><b>Direction</b></button>
-</div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.5</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.6</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -291,6 +285,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div id="el" hidden>
 <div class="bar noprint"><button id="l_back" class="sec">← Tableau de bord</button><button id="l_save">Enregistrer le dossier</button><select id="l_list"></select></div>
 <h2>Dossier école primaire</h2>
+<div class="bar noprint"><button type="button" id="h_abs">📝 Absences et retards</button><button type="button" id="h_ens">🧑‍🏫 Enseignants</button><button type="button" id="h_dire">👔 Direction</button></div>
 <div class="head"><label>MEN / IDENA <input id="l_idena"></label><label>ICEP <input id="l_icep"></label><label>SP <input id="l_sp"></label><label>École primaire de <input id="l_ecole"></label><label>Année scolaire <input id="l_annee" placeholder="2026-2027"></label></div>
 <div class="chips" id="l_chips"></div>
 <div class="bar noprint"><button type="button" id="l_addc">➕ Ajouter une classe</button><button type="button" id="l_delc" class="sec" hidden>Supprimer cette classe</button></div>
@@ -320,7 +315,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div style="height:60px"></div>
 </div>
 <div id="abs" hidden>
-<div class="bar noprint"><button id="a_back" class="sec">← Tableau de bord</button></div>
+<div class="bar noprint"><button id="a_back" class="sec">← Dossier école</button></div>
 <h2>Absences &amp; retards</h2>
 <div class="head"><label>Classe <select id="a_cl"></select></label><label>Date <input id="a_date" type="date"></label></div>
 <div class="stats"><span id="a_nt"></span><span class="p" id="a_np"></span><span class="a" id="a_na"></span><span class="r" id="a_nr"></span></div>
@@ -330,7 +325,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div style="height:60px"></div>
 </div>
 <div id="dire" hidden>
-<div class="bar noprint"><button id="d_back" class="sec">← Tableau de bord</button></div>
+<div class="bar noprint"><button id="d_back" class="sec">← Dossier école</button></div>
 <h2>Direction de l'école</h2>
 <div class="head"><label>Date <input id="d_date" type="date"></label></div>
 <h2>Effectifs et présences du jour</h2>
@@ -343,7 +338,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div style="height:60px"></div>
 </div>
 <div id="ens" hidden>
-<div class="bar noprint"><button id="n_back" class="sec">← Tableau de bord</button></div>
+<div class="bar noprint"><button id="n_back" class="sec">← Dossier école</button></div>
 <h2>Enseignants et comptes</h2>
 <p id="n_msg" style="color:#b00020;white-space:pre-line"></p>
 <h3 id="n_titre">Enregistrer un enseignant</h3>
@@ -1085,7 +1080,7 @@ function aRender(){
   tr.insertCell().textContent=old[k]?aLib[old[k].s]:'—';
   st.onchange=()=>{x.s=st.value;mn.disabled=x.s!=='R';if(mn.disabled){x.t='';mn.value=''}aCount()};mn.oninput=()=>x.t=mn.value});
  aCount()}
-$('a_cl').onchange=aRender;$('a_date').onchange=aRender;$('a_back').onclick=()=>nav('home');
+$('a_cl').onchange=aRender;$('a_date').onchange=aRender;$('a_back').onclick=()=>nav('el');
 $('a_save').onclick=async()=>{const cl=$('a_cl').value,d=$('a_date').value;if(!d)return say('Choisissez la date.');if(!aRoster(cl).length)return say('Aucun élève dans cette classe.');
  const m=d.slice(0,7),t=mem.ab[m]||(mem.ab[m]={days:{}}),F=aForm(),e={};aRoster(cl).forEach(r=>e[aKey(r)]={...F[aKey(r)]});
  (t.days[d]||(t.days[d]={}))[cl]={u:Date.now(),e};delete aEdit[d+'|'+cl];aRender();
@@ -1107,7 +1102,7 @@ function dRender(){
  const M=dMonth();M.S.forEach(o=>dRow(S,[o.n,o.cl,o.a,o.j,o.r,o.t]));if(!M.S.length)dVide(S,6,'Aucune absence ni retard ce mois.');
  M.J.forEach(({d,cl,x})=>{const tr=dRow(J,[aFr(d),x.n+' ('+cl+')'],1),i=document.createElement('input');i.value=x.j||'';i.setAttribute('aria-label','Motif pour '+x.n+' le '+aFr(d));i.oninput=()=>{x.j=i.value;const c=mem.ab[$('d_mois').value].days[d][cl];c.u=Date.now();try{localStorage.setItem(aLocal(),JSON.stringify(mem.ab))}catch(e){}};tr.insertCell().appendChild(i)});
  if(!M.J.length)dVide(J,3,'Aucune absence à justifier.')}
-$('d_date').onchange=dRender;$('d_mois').onchange=dRender;$('d_back').onclick=()=>nav('home');
+$('d_date').onchange=dRender;$('d_mois').onchange=dRender;$('d_back').onclick=()=>nav('el');
 $('d_save').onclick=async()=>{const m=$('d_mois').value;if(!mem.ab[m])return say('Rien à enregistrer pour ce mois.');
  try{const ok=await aStore(m);dRender();say(enregistre('Justifications enregistrées',ok))}catch(er){denied(er)}};
 function dPdf(){
@@ -1167,7 +1162,7 @@ $('n_ok').onclick=async()=>{const nom=$('n_nom').value.trim(),classes=nCoches();
  catch(e){if(e&&e.code==='directeur')$('n_msg').textContent='Ce numéro appartient déjà à un compte d\'école. Utilisez un autre numéro.';
   else if(/wrong-password|invalid-credential|invalid-login/.test(e&&e.code))$('n_msg').textContent='Ce numéro a déjà un compte avec un autre code secret.';else nErr(e)}
  finally{$('n_ok').disabled=false}};
-$('n_no').onclick=()=>nForm(null);$('n_back').onclick=()=>nav('home');
+$('n_no').onclick=()=>nForm(null);$('n_back').onclick=()=>nav('el');
 $('n_pub').onclick=async()=>{try{await nPublier();say('Listes envoyées.')}catch(e){nErr(e)}};
 /* le directeur reçoit les appels faits par les enseignants */
 async function nRecevoir(){
