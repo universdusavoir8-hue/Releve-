@@ -1113,7 +1113,7 @@ $('a_cl').onchange=aRender;$('a_date').onchange=aRender;$('a_back').onclick=()=>
 $('a_save').onclick=async()=>{const cl=$('a_cl').value,d=$('a_date').value;if(!d)return say('Choisissez la date.');if(!aRoster(cl).length)return say('Aucun élève dans cette classe.');
  const m=d.slice(0,7),t=mem.ab[m]||(mem.ab[m]={days:{}}),F=aForm(),e={};aRoster(cl).forEach(r=>e[aKey(r)]={...F[aKey(r)]});
  (t.days[d]||(t.days[d]={}))[cl]={u:Date.now(),e};delete aEdit[d+'|'+cl];aRender();
- try{const ok=await aStore(m);say(enregistre('Présences enregistrées',ok))}catch(er){denied(er)}};
+ try{const ok=await aStore(m);qAuto();say(enregistre('Présences enregistrées',ok))}catch(er){denied(er)}};
 function dMonth(){const m=$('d_mois').value,S={},J=[];
  Object.entries(mem.ab[m]?.days||{}).sort().forEach(([d,cs])=>Object.entries(cs).forEach(([cl,day])=>Object.entries(day.e).forEach(([k,x])=>{if(x.s==='P')return;
   const o=S[cl+'|'+k]||(S[cl+'|'+k]={n:x.n,cl,a:0,j:0,r:0,t:0});
@@ -1133,7 +1133,7 @@ function dRender(){
  if(!M.J.length)dVide(J,3,'Aucune absence à justifier.')}
 $('d_date').onchange=dRender;$('d_mois').onchange=dRender;$('d_back').onclick=()=>nav('el');
 $('d_save').onclick=async()=>{const m=$('d_mois').value;if(!mem.ab[m])return say('Rien à enregistrer pour ce mois.');
- try{const ok=await aStore(m);dRender();say(enregistre('Justifications enregistrées',ok))}catch(er){denied(er)}};
+ try{const ok=await aStore(m);dRender();qAuto();say(enregistre('Justifications enregistrées',ok))}catch(er){denied(er)}};
 function dPdf(){
  const W=595,H=842,M=30,rh=17,pages=[];let c='0.5 w\n',y=M;
  const e2=t=>String(t).replace(/’/g,"'").replace(/…/g,'...').replace(/—/g,'-').replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
@@ -1208,10 +1208,21 @@ const qErr=e=>{console.error(e);$('k_msg').textContent=e&&e.code==='permission-d
 const qId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const qTous=()=>lNames().flatMap(c=>lEff(c).R.filter(r=>r.n).map(r=>({r,c})));
 /* informations d'un enfant envoyées à ses parents (les observations internes ne partent pas) */
-function qFiche(r,c){const k=aKey(r),L=[];Object.values(mem.ab).forEach(m=>Object.entries(m.days||{}).forEach(([d,cs])=>Object.values(cs).forEach(day=>{const x=day.e[k];if(x&&x.s!=='P')L.push({d,s:x.s,t:x.t||'',j:x.j||''})})));
+/* appels retrouvés par nom + matricule, sinon par le nom seul s'il est unique dans la classe */
+function qFiche(r,c){const k=aKey(r),nom=k.split('|')[0],seul=lEff(c).R.filter(y=>aKey(y).split('|')[0]===nom).length===1,L=[];
+ Object.values(mem.ab).forEach(m=>Object.entries(m.days||{}).forEach(([d,cs])=>Object.entries(cs).forEach(([cl,day])=>{let x=day.e[k];
+  if(!x&&seul&&cl===c)x=Object.entries(day.e).find(([y])=>y.split('|')[0]===nom)?.[1];
+  if(x&&x.s!=='P')L.push({d,s:x.s,t:x.t||'',j:x.j||''})})));
  L.sort((a,b)=>b.d.localeCompare(a.d));return {n:r.n,m:r.m||'',classe:c,obs:r.po||'',abs:L.slice(0,200),u:Date.now()}}
-async function qPublier(){await nRecevoir();const lies=new Set(pars.flatMap(p=>p.enfants||[]));
- for(const {r,c} of qTous())if(r.pid&&lies.has(r.pid))await F.setDoc(D('suivi',cur.uid,'eleves',r.pid),qFiche(r,c))}
+/* envoie aux parents les informations à jour de leurs enfants et dit ce qui est parti */
+async function qPublier(){await nRecevoir();
+ const P=(await lireListe(F.query(col('parents'),F.where('dir','==',cur.uid)))).docs.map(x=>x.data()),lies=new Set(P.flatMap(p=>p.enfants||[]));
+ const R={enfants:0,a:0,r:0,perdus:0,ok:true};const vus=new Set();
+ for(const {r,c} of qTous())if(r.pid&&lies.has(r.pid)){const f=qFiche(r,c);vus.add(r.pid);
+  if(!await envoyer(F.setDoc(D('suivi',cur.uid,'eleves',r.pid),f)))R.ok=false;
+  R.enfants++;R.a+=f.abs.filter(x=>x.s==='A').length;R.r+=f.abs.filter(x=>x.s==='R').length}
+ R.perdus=[...lies].filter(i=>!vus.has(i)).length;return R}
+const qAuto=()=>qPublier().catch(e=>console.error(e));
 function qChoix(){const c=$('k_cl').value,box=$('k_el');box.textContent='';const R=lEff(c).R.filter(r=>r.n);if(!R.length)box.textContent='Aucun élève dans cette classe.';
  R.forEach(r=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=qSel.has(r);i.onchange=()=>{i.checked?qSel.set(r,c):qSel.delete(r);qResume()};l.append(i,' '+r.n);box.appendChild(l)})}
 const qResume=()=>$('k_sel').textContent=qSel.size?'Choisi(s) : '+[...qSel].map(([r,c])=>r.n+' ('+c+')').join(', '):'Aucun enfant choisi.';
@@ -1243,7 +1254,8 @@ $('k_ok').onclick=async()=>{const nom=$('k_nom').value.trim(),ecole=$('l_ecole')
  catch(e){if(e&&e.code==='directeur')$('k_msg').textContent='Ce numéro appartient déjà à un compte d\'école ou d\'enseignant. Utilisez un autre numéro.';
   else if(/wrong-password|invalid-credential|invalid-login/.test(e&&e.code))$('k_msg').textContent='Ce numéro a déjà un compte avec un autre code secret.';else qErr(e)}
  finally{$('k_ok').disabled=false}};
-$('k_pub').onclick=async()=>{try{await qPublier();say('Informations envoyées aux parents.')}catch(e){qErr(e)}};
+$('k_pub').onclick=async()=>{try{const R=await qPublier();
+ say(enregistre(`${R.enfants} enfant(s) : ${R.a} absence(s), ${R.r} retard(s). Informations envoyées`,R.ok)+(R.perdus?`\n${R.perdus} enfant(s) introuvable(s) dans le Dossier école : ouvrez « Modifier » sur le parent et cochez-le de nouveau.`:''))}catch(e){qErr(e)}};
 $('k_send').onclick=async()=>{const t=$('k_note').value.trim();if(!t)return say('Écrivez le message.');
  try{const ref=D('annonces',cur.uid),x=await lireDoc(ref).catch(()=>null),L=x&&x.exists()?x.data().list||[]:[];
   const ok=await envoyer(F.setDoc(ref,{list:[{d:aToday(),t},...L].slice(0,30)}));$('k_note').value='';say(enregistre('Notification envoyée',ok))}catch(e){qErr(e)}};
@@ -1847,7 +1859,7 @@ $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
   menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dRender();await nRecevoir();dRender()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dRender();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
