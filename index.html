@@ -116,6 +116,10 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #el .cartes .ic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.5cm;height:2cm;background:#fff;border:1px solid #d5e0c6;border-top:5px solid #5a9e4b;border-radius:10px;box-shadow:0 2px 6px rgba(47,93,58,.12);font-size:26px}
 #el .cartes b{font-size:11px;line-height:1.2;text-align:center}
 #el .cartes button:active .ic{background:#eef4e2}
+#dire .sk-cles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:520px}
+#dire .sk-cles div{background:#fff;border:1px solid #d5e0c6;border-top:5px solid #5a9e4b;border-radius:10px;padding:10px;text-align:center}
+#dire .sk-cles b{display:block;font-size:20px;color:#1f4a2c}#dire .sk-cles span{font-size:12px;color:#4b5f4f}
+.sk-jauge{width:80px;height:7px;background:#e3ead9;border-radius:4px;overflow:hidden;margin:3px auto 0}.sk-jauge i{display:block;height:100%;background:#5a9e4b}
 </style>
 </head>
 <body>
@@ -338,6 +342,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div id="dire" hidden>
 <div class="bar noprint"><button id="d_back" class="sec">← Dossier école</button></div>
 <h2>Direction de l'école</h2>
+<div class="bar noprint"><button type="button" id="sk_va">📈 Voir les statistiques</button></div>
 <div class="head"><label>Date <input id="d_date" type="date"></label></div>
 <h2>Effectifs et présences du jour</h2>
 <div class="wrap"><table><thead><tr><th>Classe</th><th>G</th><th>F</th><th>Total</th><th>Présents</th><th>Absents</th><th>Retards</th></tr></thead><tbody id="d_day"></tbody></table></div>
@@ -351,6 +356,16 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <p id="ds_msg" style="font-size:13px;white-space:pre-line"></p>
 <div class="wrap" id="ds_tab"></div>
 <div class="bar noprint"><button type="button" id="ds_ok">📊 Ouvrir la synthèse de l'école (PDF)</button></div>
+<h2 id="sk_titre">📈 Statistiques de l'école</h2>
+<div id="sk_cles" class="sk-cles"></div>
+<h3>Absences et retards par classe</h3>
+<div class="head"><label>Période <select id="sk_per"><option value="m">Mois choisi (Bilan du mois)</option><option value="a">Toute l'année scolaire</option></select></label></div>
+<div class="wrap" id="sk_ass"></div>
+<h3>Classes les plus performantes</h3>
+<div class="head"><label>Évaluation <select id="sk_tri"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label></div>
+<div class="wrap" id="sk_cla"></div>
+<h3>Meilleurs élèves</h3>
+<div class="wrap" id="sk_top"></div>
 <div style="height:60px"></div>
 </div>
 <div id="ens" hidden>
@@ -830,17 +845,17 @@ const VTRI=['1er trimestre','2ème trimestre','3ème trimestre'];
 async function vClasses(t){const out=[];
  for(const c of lNames()){const M=pModele(c),niv=VLV.findIndex(v=>nz(c).replace(/ /g,'').startsWith(v)),R=lEff(c).R.filter(r=>r.n);if(!M||niv<0||!R.length)continue;
   const x=await lireDoc(D('classes',cur.uid,'liste',cid(c),'notes','t'+t)),N=x.exists()?x.data().n||{}:{},mat=M.mat.filter(([n,co])=>n&&co),max=mat.reduce((a,m)=>a+m[1],0);
-  const o={};VF.forEach(f=>o[f]=0);const k={c,niv,o,notes:0,sans:0,incomplets:[],sexe:[]};
+  const o={};VF.forEach(f=>o[f]=0);const k={c,niv,o,notes:0,sans:0,incomplets:[],sexe:[],moy:[]};
   R.forEach(r=>{const g=r.s==='M'?'m':r.s==='F'?'f':'';if(!g){k.sexe.push(r.n);return}o['i'+g]++;
    const v=mat.map(([n])=>val(N[aKey(r)]?.[n])),nb=v.filter(y=>y!==null).length;
    if(!nb){o['a'+g]++;k.sans++;return}k.notes++;if(nb<mat.length){k.incomplets.push(r.n);return}
-   const moy=Math.round(v.reduce((a,y)=>a+y,0)*1000/max)/100;o[(moy<4?'w':moy<4.5?'x':moy<5?'y':'z')+g]++});
+   const moy=Math.round(v.reduce((a,y)=>a+y,0)*1000/max)/100;k.moy.push({n:r.n,m:moy});o[(moy<4?'w':moy<4.5?'x':moy<5?'y':'z')+g]++});
   k.pret=k.notes>0&&!k.incomplets.length&&!k.sexe.length;out.push(k)}
  return out}
 const vAvis=L=>L.map(k=>!k.notes?k.c+' : notes pas encore reçues.':k.incomplets.length?`${k.c} : non comptée, notes incomplètes pour ${k.incomplets.slice(0,5).join(', ')}${k.incomplets.length>5?'…':''} (${k.incomplets.length} élève(s)). Mettez 0 pour une matière non composée.`:k.sexe.length?`${k.c} : non comptée, sexe (M ou F) manquant pour ${k.sexe.slice(0,5).join(', ')}.`:k.sans?`⚠ ${k.c} : ${k.sans} élève(s) sans aucune note sont comptés absents. Vérifiez que la saisie est terminée.`:'').filter(Boolean).join('\n');
 let dsN=0;
-async function dsRender(){const t=+$('ds_tri').value,tour=++dsN,msg=$('ds_msg'),box=$('ds_tab');box.textContent='';msg.textContent='Chargement…';$('ds_ok').disabled=true;
- try{const L=await vClasses(t);if(tour!==dsN)return;const P=L.filter(k=>k.pret);
+async function dsRender(){const t=+$('ds_tri').value,tour=++dsN,msg=$('ds_msg'),box=$('ds_tab');box.textContent='';$('sk_tri').value=t;stEval(null);msg.textContent='Chargement…';$('ds_ok').disabled=true;
+ try{const L=await vClasses(t);if(tour!==dsN)return;stEval(L);const P=L.filter(k=>k.pret);
   msg.textContent=L.length?vAvis(L):'Aucune classe avec des élèves.';if(!P.length)return;
   const tb=document.createElement('table');box.appendChild(tb);const h=tb.createTHead(),a=h.insertRow(),b=h.insertRow(),th=(tr,x)=>{const e=document.createElement('th');e.textContent=x;tr.appendChild(e);return e};
   th(a,'CLASSE').rowSpan=2;VTITLES.forEach(x=>{th(a,x.replace(/\n/g,' ')).colSpan=3;['G','F','T'].forEach(y=>th(b,y))});
@@ -848,6 +863,27 @@ async function dsRender(){const t=+$('ds_tri').value,tour=++dsN,msg=$('ds_msg'),
   P.forEach(k=>{ligne(k.c,k.o);VF.forEach(f=>T[f]+=k.o[f])});ligne('TOTAL',T).style.fontWeight='bold';$('ds_ok').disabled=false}
  catch(e){console.error(e);if(tour===dsN)msg.textContent=e&&e.code==='permission-denied'?'Accès refusé. Publiez les nouvelles règles Firebase.':'Synthèses indisponibles : connectez-vous à Internet.'}}
 $('ds_tri').onchange=dsRender;
+/* ---------- statistiques de la direction ---------- */
+const stCle={eff:'—',pres:'—',reu:'—',moy:'—'};
+function stCles(){const b=$('sk_cles');b.textContent='';[['eff','Élèves'],['pres','Taux de présence'],['reu','Moyenne ≥ 5/10'],['moy','Moyenne générale']].forEach(([k,l])=>{const d=document.createElement('div'),x=document.createElement('b'),y=document.createElement('span');x.textContent=stCle[k];y.textContent=l;d.append(x,y);b.appendChild(d)})}
+function stTable(box,titres,lignes,vide){box.textContent='';if(!lignes.length){box.textContent=vide;return}const tb=document.createElement('table');box.appendChild(tb);
+ const h=tb.createTHead().insertRow();titres.forEach(x=>{const e=document.createElement('th');e.textContent=x;h.appendChild(e)});
+ lignes.forEach(L=>{const tr=tb.insertRow();L.forEach(x=>{const td=tr.insertCell();if(x&&x.pct!==undefined){const j=document.createElement('div');j.className='sk-jauge';const i=document.createElement('i');i.style.width=Math.max(0,Math.min(100,x.pct))+'%';j.appendChild(i);const v=document.createElement('span');v.textContent=String(x.pct).replace('.',',')+' %';td.append(v,j)}else td.textContent=x})})}
+const st1=x=>Math.round(x*10)/10;
+function stAss(){const an=parseInt($('l_annee').value,10)||new Date().getFullYear(),tout=$('sk_per').value==='a',mois=$('d_mois').value,S={};
+ Object.entries(mem.ab).forEach(([m,v])=>{if(tout?(m<an+'-09'||m>(an+1)+'-08'):m!==mois)return;Object.values(v.days||{}).forEach(cs=>Object.entries(cs).forEach(([c,day])=>{const o=S[c]||(S[c]={j:0,n:0,a:0,r:0});o.j++;Object.values(day.e||{}).forEach(x=>{o.n++;if(x.s==='A')o.a++;else if(x.s==='R')o.r++})}))});
+ let n=0,a=0;const L=Object.entries(S).filter(([,o])=>o.n).map(([c,o])=>{n+=o.n;a+=o.a;return {c,...o,p:st1((o.n-o.a)*100/o.n)}}).sort((x,y)=>y.p-x.p||x.r-y.r);
+ stTable($('sk_ass'),['Classe','Jours d\'appel','Absences','Retards','Taux de présence'],L.map(o=>[o.c,o.j,o.a,o.r,{pct:o.p}]),tout?'Aucun appel enregistré cette année.':'Aucun appel enregistré pour ce mois.');
+ stCle.pres=n?String(st1((n-a)*100/n)).replace('.',',')+' %':'—';stCle.eff=lNames().reduce((s,c)=>s+lEff(c).t,0);stCles()}
+function stEval(L){
+ if(!L){stCle.reu=stCle.moy='—';stCles();$('sk_cla').textContent=$('sk_top').textContent='Chargement…';return}
+ const C=L.filter(k=>k.moy.length).map(k=>({c:k.c,n:k.moy.length,eff:lEff(k.c).R.filter(r=>r.n).length,moy:k.moy.reduce((a,x)=>a+x.m,0)/k.moy.length,reu:st1(k.moy.filter(x=>x.m>=5).length*100/k.moy.length),max:Math.max(...k.moy.map(x=>x.m)),min:Math.min(...k.moy.map(x=>x.m))})).sort((a,b)=>b.reu-a.reu||b.moy-a.moy);
+ stTable($('sk_cla'),['Rang','Classe','Élèves évalués','Moyenne de la classe','Plus forte','Plus faible','Réussite (≥ 5/10)'],C.map((o,i)=>[i===0?'🥇 1er':i===1?'🥈 2e':i===2?'🥉 3e':(i+1)+'e',o.c,o.n+' / '+o.eff,fmt(o.moy),fmt(o.max),fmt(o.min),{pct:o.reu}]),'Aucune note complète reçue pour ce trimestre.');
+ const T=L.flatMap(k=>k.moy.map(x=>({...x,c:k.c}))).sort((a,b)=>b.m-a.m),top=T.filter(x=>T.length<=10||x.m>=T[9].m);
+ stTable($('sk_top'),['Rang','Élève','Classe','Moyenne'],top.map(x=>{const r=1+T.filter(y=>y.m>x.m).length;return [r===1?'1er':r+'e',x.n,x.c,fmt(x.m)]}),'Aucune note complète reçue pour ce trimestre.');
+ stCle.moy=T.length?fmt(T.reduce((a,x)=>a+x.m,0)/T.length)+' /10':'—';stCle.reu=T.length?String(st1(T.filter(x=>x.m>=5).length*100/T.length)).replace('.',',')+' %':'—';stCles()}
+$('sk_per').onchange=stAss;$('sk_tri').onchange=()=>{$('ds_tri').value=$('sk_tri').value;dsRender()};
+$('sk_va').onclick=()=>$('sk_titre').scrollIntoView({behavior:'smooth'});
 /* reporte les chiffres des classes dans la fiche officielle, une ligne par niveau */
 async function vRemplir(t,retour){
  let L;try{L=await vClasses(t)}catch(e){console.error(e);return say('Impossible de lire les notes : vérifiez votre connexion Internet.')}
@@ -1186,6 +1222,7 @@ function dDay(){const d=$('d_date').value,out=[],T=[0,0,0,0,0,0];
   const row=[cl,e.g,e.f,e.t,...(x?[n('P')+n('R'),n('A'),n('R')]:['—','—','—'])];out.push(row);row.slice(1).forEach((y,i)=>T[i]+=+y||0)});
  if(out.length)out.push(['TOTAL',...T]);return out}
 function dRender(){
+ stAss();
  const D=$('d_day'),S=$('d_sum'),J=$('d_just');D.textContent=S.textContent=J.textContent='';
  const day=dDay();day.forEach(r=>dRow(D,r));if(!day.length)dVide(D,7,'Aucun élève saisi dans le Dossier école.');
  const M=dMonth();M.S.forEach(o=>dRow(S,[o.n,o.cl,o.a,o.j,o.r,o.t]));if(!M.S.length)dVide(S,6,'Aucune absence ni retard ce mois.');
