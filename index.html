@@ -351,6 +351,9 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="bar"><button type="button" id="n_ok">Créer le compte</button><button type="button" id="n_no" class="sec" hidden>Annuler</button></div>
 <h3>Mes enseignants</h3><div id="n_list"></div>
 <div class="bar"><button type="button" id="n_pub" class="sec">Envoyer les listes d'élèves aux enseignants</button></div>
+<h3>Notes des élèves (fichier Excel)</h3>
+<div class="head"><label>Classe <select id="nx_cl"></select></label><label>Trimestre <select id="nx_trim"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label></div>
+<div class="bar"><button type="button" id="nx_mod" class="sec">Télécharger le modèle Excel de la classe</button><label class="file">📥 Ajouter le fichier Excel des notes<input id="nx_xl" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label></div>
 <div style="height:60px"></div>
 </div>
 <div id="prof" hidden>
@@ -1175,7 +1178,7 @@ function nRender(){const box=$('n_list');box.textContent=profs.length?'':'Aucun 
   const a=document.createElement('button');a.type='button';a.className='sec';a.textContent=t.actif?'Désactiver':'Réactiver';
   a.onclick=async()=>{try{await F.updateDoc(D('enseignants',t.id),{actif:!t.actif});t.actif=!t.actif;nRender()}catch(e){nErr(e)}};
   d.append(p,m,' ',a);box.appendChild(d)})}
-async function nOpen(){nav('ens');$('n_msg').textContent='';nForm(null);$('n_list').textContent='Chargement…';
+async function nOpen(){nav('ens');$('n_msg').textContent='';nForm(null);nxMenu();$('n_list').textContent='Chargement…';
  try{profs=(await lireListe(F.query(col('enseignants'),F.where('dir','==',cur.uid)))).docs.map(d=>({id:d.id,...d.data()}));nRender()}catch(e){$('n_list').textContent='';nErr(e)}}
 async function nCompte(mail,code,role='enseignants'){
  /* application secondaire : le directeur reste connecté */
@@ -1759,6 +1762,30 @@ function blXlsx(t){
   ['xl/worksheets/sheet1.xml',sheet]]);
 }
 $('b_model').onclick=()=>{const t=+$('b_trim').value,a=document.createElement('a');a.href=URL.createObjectURL(blXlsx(t));a.download='Notes '+(bl.classe||'CM').replace(/[^\p{L}\d\- ]/gu,'')+' trimestre '+(t+1)+'.xlsx';document.body.appendChild(a);a.click();a.remove()};
+
+/* ---------- direction : notes d'une classe depuis un fichier Excel ---------- */
+function nxMenu(){const s=$('nx_cl'),was=s.value;s.length=0;lNames().filter(c=>pModele(c)&&lEff(c).R.some(r=>r.n)).forEach(c=>s.add(new Option(c+' ('+lEff(c).t+')',c)));if([...s.options].some(o=>o.value===was))s.value=was;if(!s.length)s.add(new Option('Aucune classe avec des élèves',''))}
+/* le lecteur Excel du carnet travaille sur « bl » : on lui prête le modèle de la classe, puis on remet le carnet */
+function nxAvec(c,f){const avant=bl,M=pModele(c);bl={...blBlank('',Object.keys(BL_MOD).find(k=>BL_MOD[k]===M)),classe:c,el:lEff(c).R.filter(r=>r.n).map((r,i)=>({id:'x'+i,nom:r.n,mle:r.m||'',notes:[{},{},{}],app:['','','']}))};
+ try{return f()}finally{bl=avant}}
+$('nx_mod').onclick=()=>{const c=$('nx_cl').value,t=+$('nx_trim').value;if(!c)return say('Ajoutez d\'abord les élèves dans le Dossier école.');
+ const a=document.createElement('a');a.href=URL.createObjectURL(nxAvec(c,()=>blXlsx(t)));a.download='Notes '+c.replace(/[^\p{L}\d\- ]/gu,'')+' trimestre '+(t+1)+'.xlsx';document.body.appendChild(a);a.click();a.remove()};
+$('nx_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const c=$('nx_cl').value,t=+$('nx_trim').value,nomT=['1er','2ème','3ème'][t];
+ if(!c)return say('Ajoutez d\'abord les élèves dans le Dossier école.');
+ let a,mat;
+ try{if(/\.xls$/i.test(f.name))throw new Error('Ancien format .xls : dans Excel, faites « Enregistrer sous » au format .xlsx.');
+  const rows=await readRows(f);nxAvec(c,()=>{a=analyse(rows);mat=bl.mat})}
+ catch(e){console.error(e);return say(/zip|undefined|null|not a function/.test(e.message)?'Impossible de lire ce fichier. Choisissez un fichier Excel (.xlsx) ou CSV.':e.message)}
+ const R=lEff(c).R.filter(r=>r.n),N={},inconnus=[],faux=[];let nb=0;
+ a.list.forEach(x=>{const L=R.filter(r=>nz(r.n)===nz(x.nom)),r=L.find(r=>x.mle&&r.m===x.mle)||(L.length===1?L[0]:null);if(!r)return inconnus.push(x.nom);
+  Object.entries(x.notes).forEach(([i,v])=>{const m=mat[i],n=val(v);if(n===null||n<0||n>val(m.c))return faux.push(r.n+' ('+m.n+')');(N[aKey(r)]||(N[aKey(r)]={}))[m.n]=v;nb++})});
+ const liste=L=>L.slice(0,8).join(', ')+(L.length>8?'…':'');
+ const reste=(inconnus.length?'\n\nNoms absents de la classe (ignorés) : '+liste(inconnus):'')+(faux.length?'\n\nNotes non valides (ignorées) : '+liste(faux):'')+(a.absentes.length?'\n\nMatières absentes du fichier : '+a.absentes.join(', '):'')+(a.inconnus.length?'\n\nColonnes ignorées : '+a.inconnus.join(', '):'');
+ if(!nb)return say('Aucune note à ajouter.'+reste);
+ if(!await sure('Ajouter '+nb+' note(s) pour '+Object.keys(N).length+' élève(s) de '+c+', '+nomT+' trimestre ? Elles remplacent les notes déjà envoyées pour les mêmes matières.'+reste))return;
+ try{const ok=await envoyer(F.setDoc(D('classes',cur.uid,'liste',cid(c),'notes','t'+t),{n:N,u:Date.now()},{merge:true}));
+  say(enregistre('Notes ajoutées',ok)+'\nPour les bulletins : Carnet de correspondance, « Recevoir les notes de l\'enseignant ».')}
+ catch(e){nErr(e);say(e&&e.code==='permission-denied'?'Accès refusé par Firebase.':'Envoi impossible : vérifiez votre connexion Internet.')}};
 
 /* ---------- écran d'accueil (connexion) ---------- */
 const gate=$('gate');
