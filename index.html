@@ -289,7 +289,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div id="el" hidden>
 <div class="bar noprint"><button id="l_back" class="sec">← Tableau de bord</button><button id="l_save">Enregistrer le dossier</button><select id="l_list"></select></div>
 <h2>Dossier école primaire</h2>
-<div class="bar noprint"><button type="button" id="h_abs">📝 Absences et retards</button><button type="button" id="h_ens">🧑‍🏫 Enseignants</button><button type="button" id="h_dire">👔 Direction</button><button type="button" id="h_par">👪 Parents</button></div>
+<div class="bar noprint"><button type="button" id="h_abs">📝 Absences et retards</button><button type="button" id="h_ens">🧑‍🏫 Enseignants</button><button type="button" id="h_dire">👔 Direction</button><button type="button" id="h_par">👪 Parents</button><button type="button" id="h_car">📗 Carnet de correspondance</button></div>
 <div class="head"><label>MEN / IDENA <input id="l_idena"></label><label>ICEP <input id="l_icep"></label><label>SP <input id="l_sp"></label><label>École primaire de <input id="l_ecole"></label><label>Année scolaire <input id="l_annee" placeholder="2026-2027"></label></div>
 <div class="chips" id="l_chips"></div>
 <div class="bar noprint"><button type="button" id="l_addc">➕ Ajouter une classe</button><button type="button" id="l_delc" class="sec" hidden>Supprimer cette classe</button></div>
@@ -430,13 +430,15 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="bar"><label>Trimestre <select id="b_trim"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label><button id="b_model" class="sec">Télécharger le modèle Excel</button><label class="file">📥 Importer le fichier rempli<input id="b_xl" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label></div>
 <h2>Élèves</h2>
 <textarea id="b_new" rows="3" placeholder="Nouveaux élèves : un nom et prénom par ligne"></textarea>
-<div class="bar"><button id="b_add">Ajouter</button></div>
+<div class="bar"><button id="b_add">Ajouter</button><button type="button" id="b_doss" class="sec">Reprendre les élèves du Dossier école</button></div>
 <div class="bar"><label>Élève <select id="b_el"></select></label><button id="b_del" class="red">Supprimer cet élève</button></div>
 <div class="head"><label>ID <input id="b_mat"></label><label>Nom et prénom <input id="b_nom"></label></div>
 <div class="wrap" style="margin-top:8px"><table><thead><tr><th>Matière</th><th>Coef.</th><th>1er trim.</th><th>2ème trim.</th><th>3ème trim.</th></tr></thead><tbody id="b_body"></tbody>
 <tfoot><tr id="b_tot"></tr><tr id="b_moy"></tr><tr id="b_rg"></tr><tr id="b_app"></tr></tfoot></table></div>
 <p id="b_msg" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div class="bar"><button id="b_pdf1">PDF de cet élève</button><button id="b_pdfall" class="sec">PDF de toute la classe</button></div>
+<h2>Publication aux parents</h2>
+<div class="bar"><label>Trimestre à publier <select id="b_ptrim"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label><button type="button" id="b_pub">📤 Publier aux parents</button></div>
 <div class="wrap"><table id="b_class" style="min-width:0"></table></div>
 </div>
 
@@ -1219,7 +1221,7 @@ async function qPublier(){await nRecevoir();
  const P=(await lireListe(F.query(col('parents'),F.where('dir','==',cur.uid)))).docs.map(x=>x.data()),lies=new Set(P.flatMap(p=>p.enfants||[]));
  const R={enfants:0,a:0,r:0,perdus:0,ok:true};const vus=new Set();
  for(const {r,c} of qTous())if(r.pid&&lies.has(r.pid)){const f=qFiche(r,c);vus.add(r.pid);
-  if(!await envoyer(F.setDoc(D('suivi',cur.uid,'eleves',r.pid),f)))R.ok=false;
+  if(!await envoyer(F.setDoc(D('suivi',cur.uid,'eleves',r.pid),f,{merge:true})))R.ok=false;
   R.enfants++;R.a+=f.abs.filter(x=>x.s==='A').length;R.r+=f.abs.filter(x=>x.s==='R').length}
  R.perdus=[...lies].filter(i=>!vus.has(i)).length;return R}
 const qAuto=()=>qPublier().catch(e=>console.error(e));
@@ -1243,7 +1245,7 @@ $('k_ok').onclick=async()=>{const nom=$('k_nom').value.trim(),ecole=$('l_ecole')
  try{let neuf=false;qSel.forEach((c,r)=>{if(!r.pid){r.pid=qId();neuf=true}});
   if(neuf){lDraft();const an=$('l_annee').value.trim()||'2026-2027',st=JSON.parse(JSON.stringify(lData));await lSave(an,st);mem.el[an]=st;lMenu()}
   const enfants=[...qSel.keys()].map(r=>r.pid);
-  for(const [r,c] of qSel)await F.setDoc(D('suivi',cur.uid,'eleves',r.pid),qFiche(r,c));
+  for(const [r,c] of qSel)await F.setDoc(D('suivi',cur.uid,'eleves',r.pid),qFiche(r,c),{merge:true});
   if(qEdit){await F.updateDoc(D('parents',qEdit.id),{nom,enfants,ecole});Object.assign(qEdit,{nom,enfants,ecole})}
   else{const tel=normTel($('k_tel').value),code=$('k_code').value.trim();
    if(tel.length<8){say('Numéro non valide.');return}if(code.length<4){say('Le code secret doit avoir au moins 4 caractères.');return}
@@ -1274,7 +1276,7 @@ async function rLoad(){const notes=$('r_notes'),kids=$('r_kids');notes.textConte
   const a=k.abs.filter(x=>x.s==='A');rEl('p',`Absences : ${a.length} (justifiées : ${a.filter(x=>x.j).length}) · Retards : ${k.abs.length-a.length}`,d);
   if(k.abs.length){const tb=document.createElement('table');d.appendChild(tb);const h=tb.insertRow();['Date','Nature','Motif / minutes'].forEach(v=>h.appendChild(document.createElement('th')).textContent=v);
    k.abs.forEach(x=>{const tr=tb.insertRow();[aFr(x.d),x.s==='A'?'Absence':'Retard',x.s==='A'?(x.j||'non justifiée'):(x.t?x.t+' min':'')].forEach(v=>tr.insertCell().textContent=v)})}
-  rEl('p','Observation de l\'école : '+(k.obs||'aucune'),d);rEl('p','Résultats et bulletins : bientôt disponibles.',d)})}
+  rEl('p','Observation de l\'école : '+(k.obs||'aucune'),d);rBulletins(k,d)})}
 $('r_out').onclick=()=>logout();$('r_rf').onclick=()=>rLoad();
 
 /* ---------- espace enseignant ---------- */
@@ -1455,6 +1457,7 @@ function blRes(e,t){
 const mention=m=>m===null?'':m>=9?'Excellent':m>=8?'Très bien':m>=7?'Bien':m>=6?'Assez bien':m>=5?'Passable':'Insuffisant';
 const apprec=(e,t)=>(e.app[t]||'').trim()||mention(blRes(e,t).moy);
 function rang(e,t){
+ if(e.rg)return e.rg[t]||'';
  const m=blRes(e,t).moy;if(m===null)return'';
  const all=bl.el.map(x=>blRes(x,t).moy).filter(x=>x!==null).map(x=>Math.round(x*100)),me=Math.round(m*100);
  const r=1+all.filter(x=>x>me).length;return(r===1?'1er':r+'e')+(all.filter(x=>x===me).length>1?' ex':'')+' / '+all.length;
@@ -1498,8 +1501,44 @@ function blCalc(){
 }
 function blStart(ecole){blMenu();let dr=null;try{dr=JSON.parse(localStorage.getItem(blKey()))}catch(e){}bl=dr||blBlank(ecole);blShow()}
 const blSave=(m,d)=>cloudSave('BL '+m,{json:JSON.stringify(d)});
-$('tobl').onclick=()=>nav('bl');
-$('b_back').onclick=()=>nav('home');
+$('tobl').onclick=()=>blOuvre(false);
+let blDossier=false;
+function blOuvre(dossier){blDossier=dossier;$('b_back').textContent=dossier?'← Dossier école':'← Tableau de bord';nav('bl')}
+$('b_back').onclick=()=>nav(blDossier?'el':'home');
+const blClasse=()=>lNames().find(c=>nz(c)===nz(bl.classe));
+$('b_doss').onclick=()=>{const c=blClasse();if(!c)return say('La classe « '+bl.classe+' » n\'existe pas dans le Dossier école. Corrigez le champ Classe.');
+ let n=0;lEff(c).R.filter(r=>r.n).forEach((r,k)=>{if(trouve({nom:r.n,mle:r.m||''}))return;bl.el.push({id:Date.now().toString(36)+k+Math.random().toString(36).slice(2,6),nom:r.n,mle:r.m||'',notes:[{},{},{}],app:['','','']});n++});
+ blShow();blDraft();say(n?n+' élève(s) repris du Dossier école.':'Tous les élèves de la classe sont déjà dans le carnet.')};
+/* élève du carnet correspondant à un élève du dossier : nom + matricule, sinon nom unique */
+function blDe(r){const L=bl.el.filter(e=>nz(e.nom)===nz(r.n));return L.find(e=>e.mle&&e.mle===(r.m||''))||(L.length===1?L[0]:null)}
+$('b_pub').onclick=async()=>{const t=+$('b_ptrim').value,nomT=['1er','2ème','3ème'][t],c=blClasse();
+ if(!c)return say('La classe « '+bl.classe+' » n\'existe pas dans le Dossier école. Corrigez le champ Classe.');
+ $('b_pub').disabled=true;
+ try{const P=(await lireListe(F.query(col('parents'),F.where('dir','==',cur.uid)))).docs.map(x=>x.data()),lies=new Set(P.flatMap(p=>p.enfants||[]));
+  const prets=[],incomplets=[],absents=[];
+  lEff(c).R.filter(r=>r.pid&&lies.has(r.pid)).forEach(r=>{const e=blDe(r);if(!e)absents.push(r.n);else if(!blRes(e,t).full)incomplets.push(r.n);else prets.push([r,e])});
+  const reste=(incomplets.length?'\n\nNotes incomplètes (non publié) : '+incomplets.join(', '):'')+(absents.length?'\n\nAbsents du carnet (non publié) : '+absents.join(', '):'');
+  if(!prets.length)return say('Aucun bulletin à publier pour le '+nomT+' trimestre en '+c+'.'+(reste||'\n\nAucun parent n\'a d\'enfant dans cette classe. Créez son compte dans « Parents ».'));
+  if(!await sure('Publier le bulletin du '+nomT+' trimestre pour '+prets.length+' élève(s) de '+c+' ? Leurs parents pourront le voir.'+reste))return;
+  let ok=true;
+  for(const [r,e] of prets){const R=blRes(e,t),h={};BL_H.forEach(k=>h[k]=bl[k]||'');
+   const b={h,niv:bl.niv||'CM',mat:bl.mat.map(m=>({n:m.n,c:m.c})),nom:e.nom,mle:e.mle||'',notes:{...e.notes[t]},app:apprec(e,t),rg:rang(e,t),total:R.total,max:maxTotal(),moy:R.moy,d:aToday()};
+   if(!await envoyer(F.setDoc(D('suivi',cur.uid,'eleves',r.pid),{...qFiche(r,c),bul:{['t'+t]:b}},{merge:true})))ok=false}
+  say(enregistre(prets.length+' bulletin(s) publié(s)',ok)+'\nLes parents touchent « Actualiser » pour les voir.')}
+ catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé par Firebase.':'Publication impossible : vérifiez votre connexion Internet.')}
+ finally{$('b_pub').disabled=false}};
+/* espace parents : bulletins publiés et PDF */
+function rBulletins(k,box){const B=k.bul||{},L=[0,1,2].filter(t=>B['t'+t]);
+ if(!L.length)return rEl('p','Résultats et bulletins : pas encore publiés.',box);
+ const an=L.map(t=>B['t'+t]).sort((a,b)=>b.d.localeCompare(a.d))[0].h.annee,S=[0,1,2].map(t=>B['t'+t]&&B['t'+t].h.annee===an?B['t'+t]:null);
+ rEl('h3','Bulletins '+an,box);
+ S.forEach((x,t)=>{if(!x)return;rEl('p',`${['1er','2ème','3ème'][t]} trimestre : moyenne ${fmt(x.moy)}/10 · rang ${x.rg} · ${x.app}`,box);
+  const tb=document.createElement('table');box.appendChild(tb);const h=tb.insertRow();['Matière','Note','Sur'].forEach(v=>h.appendChild(document.createElement('th')).textContent=v);
+  x.mat.forEach((m,i)=>{if(!String(m.n).trim()||!val(m.c))return;const tr=tb.insertRow();[m.n,fmt(val(x.notes[i])||0),m.c].forEach(v=>tr.insertCell().textContent=v)});
+  const tr=tb.insertRow();['TOTAL',fmt(x.total),fmt(x.max)].forEach(v=>tr.insertCell().textContent=v)});
+ const btn=rEl('button','📄 Télécharger le bulletin (PDF)',box);btn.type='button';
+ btn.onclick=()=>{const x=S.filter(Boolean).sort((a,b)=>b.d.localeCompare(a.d))[0],e={id:'p',nom:x.nom,mle:x.mle,notes:S.map(y=>y?.notes||{}),app:S.map(y=>y?.app||''),rg:S.map(y=>y?.rg||'')},avant=bl;
+  try{bl={...x.h,niv:x.niv,mat:x.mat,el:[e],sel:'p'};blDownload([e],x.nom)}finally{bl=avant}}}
 $('bl').addEventListener('input',ev=>{const x=ev.target,d=x.dataset,e=blEl();
  if(['b_list','b_el','b_new','b_trim','b_xl'].includes(x.id))return;
  if(d.m!==undefined)bl.mat[d.m].n=x.value;
@@ -1859,7 +1898,7 @@ $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
   menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>nav('bl');$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dRender();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>blOuvre(false);$('h_car').onclick=()=>blOuvre(true);$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dRender();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
