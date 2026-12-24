@@ -296,7 +296,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="bar noprint"><button id="l_back" class="sec">← Tableau de bord</button><button id="l_save">Enregistrer le dossier</button><select id="l_list"></select></div>
 <h2>Dossier école primaire</h2>
 <div class="cartes noprint"><button type="button" id="h_dire"><span class="ic">👔</span><b>Direction</b></button><button type="button" id="h_ens"><span class="ic">🧑‍🏫</span><b>Enseignants</b></button><button type="button" id="h_abs"><span class="ic">📝</span><b>Absences et retards</b></button><button type="button" id="h_car"><span class="ic">📗</span><b>Carnet de correspondance</b></button><button type="button" id="h_par"><span class="ic">👪</span><b>Parents</b></button></div>
-<div class="head"><label>MEN / IDENA <input id="l_idena"></label><label>ICEP <input id="l_icep"></label><label>SP <input id="l_sp"></label><label>École primaire de <input id="l_ecole"></label><label>Année scolaire <input id="l_annee" placeholder="2026-2027"></label></div>
+<div class="head"><label>MEN <input id="l_men"></label><label>DREN <input id="l_dren"></label><label>IDENA <input id="l_idena"></label><label>ICEP <input id="l_icep"></label><label>SP <input id="l_sp"></label><label>ÉCOLE <input id="l_ecole"></label><label>Année scolaire <input id="l_annee" placeholder="2026-2027"></label></div>
 <div class="chips" id="l_chips"></div>
 <div class="bar noprint"><button type="button" id="l_addc">➕ Ajouter une classe</button><button type="button" id="l_delc" class="sec" hidden>Supprimer cette classe</button></div>
 <div id="l_fiche" class="noprint" hidden>
@@ -975,7 +975,7 @@ function gPdf(){
 $('g_pdf').onclick=()=>livrePdf(gPdf(),'Taux execution CEG '+($('g_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
 
 /* ---------- dossier école primaire : liste nominative des élèves par classe ---------- */
-const LBASE=['JE','CI','CP','CE1','CE2','CM1','CM2'],LH=['idena','icep','sp','ecole','annee'],LF=['n','s','d','m','a','r'];
+const LBASE=['JE','CI','CP','CE1','CE2','CM1','CM2'],LH=['men','dren','idena','icep','sp','ecole','annee'],LF=['n','s','d','m','a','r'];
 let lData={h:{},classes:{},sortis:[]},lCur='CI';
 const lNames=()=>[...LBASE,...Object.keys(lData.classes).filter(k=>!LBASE.includes(k))];
 const lRows=c=>lData.classes[c]||(lData.classes[c]=[]);
@@ -1032,7 +1032,7 @@ function lPdf(list){
  const cw=[24,187,28,134,55,59,60],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));
  list.forEach(cl=>{const e=lEff(cl),n=Math.max(1,Math.ceil(e.t/per));
   for(let p=0;p<n;p++){c='0.5 w\n';
-   ['MEN','IDENA / '+v('l_idena'),'ICEP / '+v('l_icep'),'SP / '+v('l_sp'),'ÉCOLE PRIMAIRE DE '+v('l_ecole')].forEach((t,i)=>text(t,M,M+10+i*13,9.5,0));
+   ['MEN / '+v('l_men'),'DREN / '+v('l_dren'),'IDENA / '+v('l_idena'),'ICEP / '+v('l_icep'),'SP / '+v('l_sp'),'ÉCOLE / '+v('l_ecole')].forEach((t,i)=>text(t,M,M+10+i*12,9.5,0));
    const t=`LISTE NOMINATIVE DES ÉLÈVES ${cl} - ANNÉE SCOLAIRE ${v('l_annee')}`;text(t,(W-tw(t,11))/2,M+90,11,1);
    let y=M+100;['N°','Noms et prénoms','Sexe','Date et lieu de naissance','Mle','Scolarité','Cours dblé'].forEach((h,i)=>cell(h,X[i],y,cw[i],1,1));y+=rh;
    e.R.slice(p*per,(p+1)*per).forEach((r,k)=>{[p*per+k+1,...LF.map(f=>r[f]||'')].forEach((val,i)=>cell(String(val),X[i],y,cw[i],0,0,i===1||i===3));y+=rh});
