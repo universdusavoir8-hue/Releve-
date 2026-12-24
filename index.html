@@ -110,6 +110,12 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #nonpaye{display:none}
 @media print{body.nonpaye>*{display:none!important}body.nonpaye>#nonpaye{display:block!important}}
 @media print{#cg td input{border:0}#cs table{min-width:0;font-size:10px}#cs td input{width:100%}#ev table{min-width:0;font-size:8px}#ev td input{width:100%}#tx table{min-width:0;font-size:10px}#tx td input{width:100%}#st table{min-width:0;font-size:9px}#st td input,#st td input.nm,#st td input.mini{width:100%}#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
+/* cartes du dossier école : même présentation que le tableau de bord */
+#el .cartes{display:flex;flex-wrap:wrap;gap:14px 10px;padding:14px 4px}
+#el .cartes button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:2cm;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;cursor:pointer;color:#1f3324}
+#el .cartes .ic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.5cm;height:2cm;background:#fff;border:1px solid #d5e0c6;border-top:5px solid #5a9e4b;border-radius:10px;box-shadow:0 2px 6px rgba(47,93,58,.12);font-size:26px}
+#el .cartes b{font-size:11px;line-height:1.2;text-align:center}
+#el .cartes button:active .ic{background:#eef4e2}
 </style>
 </head>
 <body>
@@ -289,7 +295,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div id="el" hidden>
 <div class="bar noprint"><button id="l_back" class="sec">← Tableau de bord</button><button id="l_save">Enregistrer le dossier</button><select id="l_list"></select></div>
 <h2>Dossier école primaire</h2>
-<div class="bar noprint"><button type="button" id="h_abs">📝 Absences et retards</button><button type="button" id="h_ens">🧑‍🏫 Enseignants</button><button type="button" id="h_dire">👔 Direction</button><button type="button" id="h_par">👪 Parents</button><button type="button" id="h_car">📗 Carnet de correspondance</button></div>
+<div class="cartes noprint"><button type="button" id="h_dire"><span class="ic">👔</span><b>Direction</b></button><button type="button" id="h_ens"><span class="ic">🧑‍🏫</span><b>Enseignants</b></button><button type="button" id="h_abs"><span class="ic">📝</span><b>Absences et retards</b></button><button type="button" id="h_car"><span class="ic">📗</span><b>Carnet de correspondance</b></button><button type="button" id="h_par"><span class="ic">👪</span><b>Parents</b></button></div>
 <div class="head"><label>MEN / IDENA <input id="l_idena"></label><label>ICEP <input id="l_icep"></label><label>SP <input id="l_sp"></label><label>École primaire de <input id="l_ecole"></label><label>Année scolaire <input id="l_annee" placeholder="2026-2027"></label></div>
 <div class="chips" id="l_chips"></div>
 <div class="bar noprint"><button type="button" id="l_addc">➕ Ajouter une classe</button><button type="button" id="l_delc" class="sec" hidden>Supprimer cette classe</button></div>
