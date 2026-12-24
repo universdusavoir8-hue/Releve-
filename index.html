@@ -249,6 +249,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 
 <div id="ev" hidden>
 <div class="bar noprint"><button id="v_back" class="sec">← Tableau de bord</button><button id="v_save">Enregistrer la fiche</button><select id="v_list"></select><button id="v_new" class="sec">Nouvelle fiche</button><button id="v_pdf">Télécharger le PDF</button></div>
+<div class="bar noprint"><button type="button" id="v_auto" class="sec">📥 Remplir depuis les notes des classes</button></div>
 <div class="head" style="margin-top:6px"><b style="grid-column:1/-1;font-size:15px">RÉPUBLIQUE DU NIGER</b>
 <label>RÉGION DE <input id="v_reg"></label><label>IDEN/A/PL DE <input id="v_iden"></label><label>ICEP DE <input id="v_icep"></label><label>SP DE <input id="v_sp"></label><label>ÉCOLE <input id="v_ecole"></label><label>CLASSE <input id="v_classe"></label>
 <label>Année scolaire <input id="v_annee" placeholder="2026-2027"></label>
@@ -295,7 +296,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div id="el" hidden>
 <div class="bar noprint"><button id="l_back" class="sec">← Tableau de bord</button><button id="l_save">Enregistrer le dossier</button><select id="l_list"></select></div>
 <h2>Dossier école primaire</h2>
-<div class="cartes noprint"><button type="button" id="h_dire"><span class="ic">👔</span><b>Direction</b></button><button type="button" id="h_ens"><span class="ic">🧑‍🏫</span><b>Enseignants</b></button><button type="button" id="h_abs"><span class="ic">📝</span><b>Absences et retards</b></button><button type="button" id="h_car"><span class="ic">📗</span><b>Carnet de correspondance</b></button><button type="button" id="h_par"><span class="ic">👪</span><b>Parents</b></button></div>
+<div class="cartes noprint"><button type="button" id="h_dire"><span class="ic">👔</span><b>Direction</b></button><button type="button" id="h_ens"><span class="ic">🧑‍🏫</span><b>Enseignants</b></button><button type="button" id="h_abs"><span class="ic">📝</span><b>Absences et retards</b></button><button type="button" id="h_car"><span class="ic">📗</span><b>Carnet de correspondance</b></button><button type="button" id="h_par"><span class="ic">👪</span><b>Parents</b></button><button type="button" id="h_syn"><span class="ic">📊</span><b>Synthèse des évaluations</b></button></div>
 <div class="head"><label>MEN <input id="l_men"></label><label>DREN <input id="l_dren"></label><label>IDENA <input id="l_idena"></label><label>ICEP <input id="l_icep"></label><label>SP <input id="l_sp"></label><label>ÉCOLE <input id="l_ecole"></label><label>Année scolaire <input id="l_annee" placeholder="2026-2027"></label></div>
 <div class="chips" id="l_chips"></div>
 <div class="bar noprint"><button type="button" id="l_addc">➕ Ajouter une classe</button><button type="button" id="l_delc" class="sec" hidden>Supprimer cette classe</button></div>
@@ -345,6 +346,11 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <h2>Justification des absences</h2>
 <div class="wrap"><table><thead><tr><th>Date</th><th>Élève</th><th>Motif (certificat médical…)</th></tr></thead><tbody id="d_just"></tbody></table></div>
 <div class="bar noprint"><button type="button" id="d_save">Enregistrer les justifications</button><button type="button" id="d_pdf">PDF du mois</button></div>
+<h2>Synthèses des évaluations</h2>
+<div class="head"><label>Évaluation <select id="ds_tri"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label></div>
+<p id="ds_msg" style="font-size:13px;white-space:pre-line"></p>
+<div class="wrap" id="ds_tab"></div>
+<div class="bar noprint"><button type="button" id="ds_ok">📊 Ouvrir la synthèse de l'école (PDF)</button></div>
 <div style="height:60px"></div>
 </div>
 <div id="ens" hidden>
@@ -816,7 +822,43 @@ const vDraft=()=>{try{localStorage.setItem(vKey(),JSON.stringify(vState()))}catc
 const vMenu=()=>{const l=$('v_list');l.length=0;l.add(new Option('Fiches enregistrées…',''));Object.keys(mem.ev).forEach(m=>l.add(new Option(m,m)))};
 function vStart(){vMenu();let dr=null;try{dr=JSON.parse(localStorage.getItem(vKey()))}catch(e){}vLoad(dr||{v_annee:'2026-2027'})}
 const vSave=(m,s)=>cloudSave('EV '+m,s);
-$('v_back').onclick=()=>nav('home');
+let vRetour='home';
+function vOuvre(d){vRetour=d;$('v_back').textContent=d==='el'?'← Dossier école':d==='dire'?'← Direction':'← Tableau de bord';$('v_auto').parentNode.hidden=d==='home';nav('ev')}
+$('v_back').onclick=()=>nav(vRetour);
+/* synthèse calculée pour chaque classe à partir des notes envoyées (enseignant ou fichier Excel) */
+const VTRI=['1er trimestre','2ème trimestre','3ème trimestre'];
+async function vClasses(t){const out=[];
+ for(const c of lNames()){const M=pModele(c),niv=VLV.findIndex(v=>nz(c).replace(/ /g,'').startsWith(v)),R=lEff(c).R.filter(r=>r.n);if(!M||niv<0||!R.length)continue;
+  const x=await lireDoc(D('classes',cur.uid,'liste',cid(c),'notes','t'+t)),N=x.exists()?x.data().n||{}:{},mat=M.mat.filter(([n,co])=>n&&co),max=mat.reduce((a,m)=>a+m[1],0);
+  const o={};VF.forEach(f=>o[f]=0);const k={c,niv,o,notes:0,sans:0,incomplets:[],sexe:[]};
+  R.forEach(r=>{const g=r.s==='M'?'m':r.s==='F'?'f':'';if(!g){k.sexe.push(r.n);return}o['i'+g]++;
+   const v=mat.map(([n])=>val(N[aKey(r)]?.[n])),nb=v.filter(y=>y!==null).length;
+   if(!nb){o['a'+g]++;k.sans++;return}k.notes++;if(nb<mat.length){k.incomplets.push(r.n);return}
+   const moy=Math.round(v.reduce((a,y)=>a+y,0)*1000/max)/100;o[(moy<4?'w':moy<4.5?'x':moy<5?'y':'z')+g]++});
+  k.pret=k.notes>0&&!k.incomplets.length&&!k.sexe.length;out.push(k)}
+ return out}
+const vAvis=L=>L.map(k=>!k.notes?k.c+' : notes pas encore reçues.':k.incomplets.length?`${k.c} : non comptée, notes incomplètes pour ${k.incomplets.slice(0,5).join(', ')}${k.incomplets.length>5?'…':''} (${k.incomplets.length} élève(s)). Mettez 0 pour une matière non composée.`:k.sexe.length?`${k.c} : non comptée, sexe (M ou F) manquant pour ${k.sexe.slice(0,5).join(', ')}.`:k.sans?`⚠ ${k.c} : ${k.sans} élève(s) sans aucune note sont comptés absents. Vérifiez que la saisie est terminée.`:'').filter(Boolean).join('\n');
+let dsN=0;
+async function dsRender(){const t=+$('ds_tri').value,tour=++dsN,msg=$('ds_msg'),box=$('ds_tab');box.textContent='';msg.textContent='Chargement…';$('ds_ok').disabled=true;
+ try{const L=await vClasses(t);if(tour!==dsN)return;const P=L.filter(k=>k.pret);
+  msg.textContent=L.length?vAvis(L):'Aucune classe avec des élèves.';if(!P.length)return;
+  const tb=document.createElement('table');box.appendChild(tb);const h=tb.createTHead(),a=h.insertRow(),b=h.insertRow(),th=(tr,x)=>{const e=document.createElement('th');e.textContent=x;tr.appendChild(e);return e};
+  th(a,'CLASSE').rowSpan=2;VTITLES.forEach(x=>{th(a,x.replace(/\n/g,' ')).colSpan=3;['G','F','T'].forEach(y=>th(b,y))});
+  const T={};VF.forEach(f=>T[f]=0);const ligne=(n,o)=>{const tr=tb.insertRow();[n,...vCalc(o)].forEach(x=>tr.insertCell().textContent=x);return tr};
+  P.forEach(k=>{ligne(k.c,k.o);VF.forEach(f=>T[f]+=k.o[f])});ligne('TOTAL',T).style.fontWeight='bold';$('ds_ok').disabled=false}
+ catch(e){console.error(e);if(tour===dsN)msg.textContent=e&&e.code==='permission-denied'?'Accès refusé. Publiez les nouvelles règles Firebase.':'Synthèses indisponibles : connectez-vous à Internet.'}}
+$('ds_tri').onchange=dsRender;
+/* reporte les chiffres des classes dans la fiche officielle, une ligne par niveau */
+async function vRemplir(t,retour){
+ let L;try{L=await vClasses(t)}catch(e){console.error(e);return say('Impossible de lire les notes : vérifiez votre connexion Internet.')}
+ const P=L.filter(k=>k.pret),avis=vAvis(L);if(!P.length)return say('Aucune classe prête pour le '+VTRI[t]+'.'+(avis?'\n\n'+avis:''));
+ if(!await sure('Remplir la synthèse du '+VTRI[t]+' avec '+P.map(k=>k.c).join(', ')+' ? Les chiffres affichés dans la fiche sont remplacés.'+(avis?'\n\n'+avis:'')))return;
+ const h={reg:$('l_dren').value,iden:$('l_idena').value,icep:$('l_icep').value,sp:$('l_sp').value,ecole:$('l_ecole').value,annee:$('l_annee').value};
+ Object.entries(h).forEach(([k,v])=>{if(v)$('v_'+k).value=v});$('v_classe').value='';$('v_tri').value=VTRI[t];
+ VLV.forEach((n,i)=>{const G=P.filter(k=>k.niv===i);VF.forEach(f=>$(`n${i}_${f}`).value=G.length?G.reduce((a,k)=>a+k.o[f],0):'')});
+ vRefresh();vDraft();vOuvre(retour)}
+$('ds_ok').onclick=()=>vRemplir(+$('ds_tri').value,'dire');
+$('v_auto').onclick=()=>{const t=VTRI.indexOf($('v_tri').value);if(t<0)return say('Choisissez l\'évaluation (trimestre) en haut de la fiche.');vRemplir(t,vRetour)};
 $('ev').addEventListener('input',e=>{if(e.target.id==='v_list')return;vRefresh();vDraft()});
 $('v_save').onclick=async()=>{const t=$('v_tri').value;if(!t)return say('Choisissez le trimestre.');const m=(t+' '+$('v_annee').value.trim()).trim();
  if(mem.ev[m]&&!await sure('Remplacer la fiche « '+m+' » ?'))return;
@@ -1997,7 +2039,7 @@ $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
   menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>blOuvre(false);$('h_car').onclick=()=>blOuvre(true);$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>nav('ev');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dRender();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>blOuvre(false);$('h_car').onclick=()=>blOuvre(true);$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>vOuvre('home');$('h_syn').onclick=()=>vOuvre('el');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dRender();dsRender();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
