@@ -148,7 +148,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.9</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.10</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -364,20 +364,20 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 <div style="height:60px"></div>
 </div>
 <div id="par" hidden>
-<div class="bar noprint"><button id="q_back" class="sec">← Dossier école</button></div>
+<div class="bar noprint"><button id="k_back" class="sec">← Dossier école</button></div>
 <h2>Comptes des parents</h2>
-<p id="q_msg" style="color:#b00020;white-space:pre-line"></p>
-<h3 id="q_titre">Enregistrer un parent</h3>
-<div class="head"><label>Nom du parent <input id="q_nom"></label><label>Numéro de téléphone <input id="q_tel" type="tel"></label><label id="q_lc">Code secret (4 caractères ou plus) <input id="q_code" autocomplete="off"></label></div>
+<p id="k_msg" style="color:#b00020;white-space:pre-line"></p>
+<h3 id="k_titre">Enregistrer un parent</h3>
+<div class="head"><label>Nom du parent <input id="k_nom"></label><label>Numéro de téléphone <input id="k_tel" type="tel"></label><label id="k_lc">Code secret (4 caractères ou plus) <input id="k_code" autocomplete="off"></label></div>
 <p style="margin-bottom:0"><b>Ses enfants</b></p>
-<div class="head"><label>Classe <select id="q_cl"></select></label></div>
-<div class="cases" id="q_el"></div><p id="q_sel"></p>
-<div class="bar"><button type="button" id="q_ok">Créer le compte</button><button type="button" id="q_no" class="sec" hidden>Annuler</button></div>
-<h3>Parents enregistrés</h3><div id="q_list"></div>
-<div class="bar"><button type="button" id="q_pub" class="sec">Actualiser les informations des parents</button></div>
+<div class="head"><label>Classe <select id="k_cl"></select></label></div>
+<div class="cases" id="k_el"></div><p id="k_sel"></p>
+<div class="bar"><button type="button" id="k_ok">Créer le compte</button><button type="button" id="k_no" class="sec" hidden>Annuler</button></div>
+<h3>Parents enregistrés</h3><div id="k_list"></div>
+<div class="bar"><button type="button" id="k_pub" class="sec">Actualiser les informations des parents</button></div>
 <h3>Notification aux parents</h3>
-<textarea id="q_note" rows="3" maxlength="500" placeholder="Ex. : Réunion des parents samedi à 9 h."></textarea>
-<div class="bar"><button type="button" id="q_send">Envoyer à tous les parents</button></div>
+<textarea id="k_note" rows="3" maxlength="500" placeholder="Ex. : Réunion des parents samedi à 9 h."></textarea>
+<div class="bar"><button type="button" id="k_send">Envoyer à tous les parents</button></div>
 <div style="height:60px"></div>
 </div>
 <div id="parent" hidden>
@@ -1204,7 +1204,7 @@ async function nRecevoir(){
 
 /* ---------- parents : comptes créés par le directeur ---------- */
 let pars=[],qEdit=null,qSel=new Map(),rMe=null;
-const qErr=e=>{console.error(e);$('q_msg').textContent=e&&e.code==='permission-denied'?'Accès refusé. Publiez d\'abord les nouvelles règles Firebase et vérifiez que votre abonnement est payé.':'Opération impossible : vérifiez votre connexion Internet. ('+((e&&e.code)||'')+')'};
+const qErr=e=>{console.error(e);$('k_msg').textContent=e&&e.code==='permission-denied'?'Accès refusé. Publiez d\'abord les nouvelles règles Firebase et vérifiez que votre abonnement est payé.':'Opération impossible : vérifiez votre connexion Internet. ('+((e&&e.code)||'')+')'};
 const qId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const qTous=()=>lNames().flatMap(c=>lEff(c).R.filter(r=>r.n).map(r=>({r,c})));
 /* informations d'un enfant envoyées à ses parents (les observations internes ne partent pas) */
@@ -1212,41 +1212,41 @@ function qFiche(r,c){const k=aKey(r),L=[];Object.values(mem.ab).forEach(m=>Objec
  L.sort((a,b)=>b.d.localeCompare(a.d));return {n:r.n,m:r.m||'',classe:c,obs:r.po||'',abs:L.slice(0,200),u:Date.now()}}
 async function qPublier(){await nRecevoir();const lies=new Set(pars.flatMap(p=>p.enfants||[]));
  for(const {r,c} of qTous())if(r.pid&&lies.has(r.pid))await F.setDoc(D('suivi',cur.uid,'eleves',r.pid),qFiche(r,c))}
-function qChoix(){const c=$('q_cl').value,box=$('q_el');box.textContent='';const R=lEff(c).R.filter(r=>r.n);if(!R.length)box.textContent='Aucun élève dans cette classe.';
+function qChoix(){const c=$('k_cl').value,box=$('k_el');box.textContent='';const R=lEff(c).R.filter(r=>r.n);if(!R.length)box.textContent='Aucun élève dans cette classe.';
  R.forEach(r=>{const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.checked=qSel.has(r);i.onchange=()=>{i.checked?qSel.set(r,c):qSel.delete(r);qResume()};l.append(i,' '+r.n);box.appendChild(l)})}
-const qResume=()=>$('q_sel').textContent=qSel.size?'Choisi(s) : '+[...qSel].map(([r,c])=>r.n+' ('+c+')').join(', '):'Aucun enfant choisi.';
-function qForm(t){qEdit=t;$('q_titre').textContent=t?'Modifier : '+t.nom:'Enregistrer un parent';$('q_nom').value=t?.nom||'';$('q_tel').value=t?.tel||'';$('q_tel').disabled=!!t;$('q_code').value='';$('q_lc').hidden=!!t;
- $('q_ok').textContent=t?'Enregistrer les changements':'Créer le compte';$('q_no').hidden=!t;qSel=new Map();qTous().forEach(({r,c})=>{if(r.pid&&t?.enfants?.includes(r.pid))qSel.set(r,c)});
- const sel=$('q_cl'),was=sel.value;sel.length=0;lNames().forEach(c=>sel.add(new Option(c+' ('+lEff(c).t+')',c)));sel.value=lNames().includes(was)?was:lCur;qChoix();qResume()}
-function qRender(){const box=$('q_list');box.textContent=pars.length?'':'Aucun parent pour le moment.';const noms=new Map(qTous().filter(x=>x.r.pid).map(x=>[x.r.pid,x.r.n]));
+const qResume=()=>$('k_sel').textContent=qSel.size?'Choisi(s) : '+[...qSel].map(([r,c])=>r.n+' ('+c+')').join(', '):'Aucun enfant choisi.';
+function qForm(t){qEdit=t;$('k_titre').textContent=t?'Modifier : '+t.nom:'Enregistrer un parent';$('k_nom').value=t?.nom||'';$('k_tel').value=t?.tel||'';$('k_tel').disabled=!!t;$('k_code').value='';$('k_lc').hidden=!!t;
+ $('k_ok').textContent=t?'Enregistrer les changements':'Créer le compte';$('k_no').hidden=!t;qSel=new Map();qTous().forEach(({r,c})=>{if(r.pid&&t?.enfants?.includes(r.pid))qSel.set(r,c)});
+ const sel=$('k_cl'),was=sel.value;sel.length=0;lNames().forEach(c=>sel.add(new Option(c+' ('+lEff(c).t+')',c)));sel.value=lNames().includes(was)?was:lCur;qChoix();qResume()}
+function qRender(){const box=$('k_list');box.textContent=pars.length?'':'Aucun parent pour le moment.';const noms=new Map(qTous().filter(x=>x.r.pid).map(x=>[x.r.pid,x.r.n]));
  pars.forEach(t=>{const d=document.createElement('div');d.className='carte';const p=document.createElement('p');p.textContent=`${t.nom} — ${t.tel} — ${(t.enfants||[]).map(i=>noms.get(i)||'élève parti').join(', ')}${t.actif?'':' (compte désactivé)'}`;
-  const m=document.createElement('button');m.type='button';m.textContent='Modifier';m.onclick=()=>{qForm(t);$('q_titre').scrollIntoView()};
+  const m=document.createElement('button');m.type='button';m.textContent='Modifier';m.onclick=()=>{qForm(t);$('k_titre').scrollIntoView()};
   const a=document.createElement('button');a.type='button';a.className='sec';a.textContent=t.actif?'Désactiver':'Réactiver';
   a.onclick=async()=>{try{await F.updateDoc(D('parents',t.id),{actif:!t.actif});t.actif=!t.actif;qRender()}catch(e){qErr(e)}};d.append(p,m,' ',a);box.appendChild(d)})}
-async function qOpen(){nav('par');$('q_msg').textContent='';qForm(null);$('q_list').textContent='Chargement…';
- try{pars=(await lireListe(F.query(col('parents'),F.where('dir','==',cur.uid)))).docs.map(d=>({id:d.id,...d.data()}));qRender()}catch(e){$('q_list').textContent='';qErr(e)}}
-$('q_cl').onchange=qChoix;$('q_no').onclick=()=>qForm(null);$('q_back').onclick=()=>nav('el');
-$('q_ok').onclick=async()=>{const nom=$('q_nom').value.trim(),ecole=$('l_ecole').value.trim();$('q_msg').textContent='';
+async function qOpen(){nav('par');$('k_msg').textContent='';qForm(null);$('k_list').textContent='Chargement…';
+ try{pars=(await lireListe(F.query(col('parents'),F.where('dir','==',cur.uid)))).docs.map(d=>({id:d.id,...d.data()}));qRender()}catch(e){$('k_list').textContent='';qErr(e)}}
+$('k_cl').onchange=qChoix;$('k_no').onclick=()=>qForm(null);$('k_back').onclick=()=>nav('el');
+$('k_ok').onclick=async()=>{const nom=$('k_nom').value.trim(),ecole=$('l_ecole').value.trim();$('k_msg').textContent='';
  if(!nom)return say('Saisissez le nom du parent.');if(!qSel.size)return say('Cochez au moins un enfant.');if(!ecole)return say('Saisissez le nom de l\'école dans le Dossier école.');
- $('q_ok').disabled=true;
+ $('k_ok').disabled=true;
  try{let neuf=false;qSel.forEach((c,r)=>{if(!r.pid){r.pid=qId();neuf=true}});
   if(neuf){lDraft();const an=$('l_annee').value.trim()||'2026-2027',st=JSON.parse(JSON.stringify(lData));await lSave(an,st);mem.el[an]=st;lMenu()}
   const enfants=[...qSel.keys()].map(r=>r.pid);
   for(const [r,c] of qSel)await F.setDoc(D('suivi',cur.uid,'eleves',r.pid),qFiche(r,c));
   if(qEdit){await F.updateDoc(D('parents',qEdit.id),{nom,enfants,ecole});Object.assign(qEdit,{nom,enfants,ecole})}
-  else{const tel=normTel($('q_tel').value),code=$('q_code').value.trim();
+  else{const tel=normTel($('k_tel').value),code=$('k_code').value.trim();
    if(tel.length<8){say('Numéro non valide.');return}if(code.length<4){say('Le code secret doit avoir au moins 4 caractères.');return}
    const id=await nCompte(tel+DOM,code,'parents'),t={dir:cur.uid,nom,tel,enfants,actif:true,ecole};
    await F.setDoc(D('parents',id),t);await A.signOut(fbSec.auth);pars=pars.filter(x=>x.id!==id);pars.push({id,...t});
    await say(`Compte créé.\nNuméro : ${tel}\nCode secret : ${code}\nDonnez ces informations à ${nom}.`)}
   qForm(null);qRender()}
- catch(e){if(e&&e.code==='directeur')$('q_msg').textContent='Ce numéro appartient déjà à un compte d\'école ou d\'enseignant. Utilisez un autre numéro.';
-  else if(/wrong-password|invalid-credential|invalid-login/.test(e&&e.code))$('q_msg').textContent='Ce numéro a déjà un compte avec un autre code secret.';else qErr(e)}
- finally{$('q_ok').disabled=false}};
-$('q_pub').onclick=async()=>{try{await qPublier();say('Informations envoyées aux parents.')}catch(e){qErr(e)}};
-$('q_send').onclick=async()=>{const t=$('q_note').value.trim();if(!t)return say('Écrivez le message.');
+ catch(e){if(e&&e.code==='directeur')$('k_msg').textContent='Ce numéro appartient déjà à un compte d\'école ou d\'enseignant. Utilisez un autre numéro.';
+  else if(/wrong-password|invalid-credential|invalid-login/.test(e&&e.code))$('k_msg').textContent='Ce numéro a déjà un compte avec un autre code secret.';else qErr(e)}
+ finally{$('k_ok').disabled=false}};
+$('k_pub').onclick=async()=>{try{await qPublier();say('Informations envoyées aux parents.')}catch(e){qErr(e)}};
+$('k_send').onclick=async()=>{const t=$('k_note').value.trim();if(!t)return say('Écrivez le message.');
  try{const ref=D('annonces',cur.uid),x=await lireDoc(ref).catch(()=>null),L=x&&x.exists()?x.data().list||[]:[];
-  const ok=await envoyer(F.setDoc(ref,{list:[{d:aToday(),t},...L].slice(0,30)}));$('q_note').value='';say(enregistre('Notification envoyée',ok))}catch(e){qErr(e)}};
+  const ok=await envoyer(F.setDoc(ref,{list:[{d:aToday(),t},...L].slice(0,30)}));$('k_note').value='';say(enregistre('Notification envoyée',ok))}catch(e){qErr(e)}};
 
 /* ---------- espace parents ---------- */
 async function rStart(u,t){
@@ -1756,7 +1756,7 @@ function authScreen(mode,legacy){
 const logout=async()=>{if(!navigator.onLine&&!await sure('Vous êtes hors connexion. Après la déconnexion, il faudra Internet pour vous reconnecter. Se déconnecter quand même ?'))return;A.signOut(auth)};
 function waitScreen(html){showGate(html+'<button type="button" id="g_info" class="wa2">💬 Plus d\'informations (WhatsApp)</button><button type="button" id="g_rf">Actualiser</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_info').onclick=contactAdmin;$('g_rf').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
 function fail(e){console.error(e);const c=(e&&e.code)||'';
- const why=c==='permission-denied'?'La base de données a refusé l\'accès (règles de sécurité). Prévenez l\'administrateur.':(c==='unavailable'||c==='auth/network-request-failed'||!c)?'Vérifiez votre connexion Internet.':'Erreur : '+esc(c);
+ const why=c==='permission-denied'?'La base de données a refusé l\'accès (règles de sécurité). Prévenez l\'administrateur.':(c==='unavailable'||c==='auth/network-request-failed')?'Vérifiez votre connexion Internet.':'Erreur dans l\'application : '+esc(c||e?.message||e)+'. Envoyez une capture à l\'administrateur.';
  showGate('<b>Impossible de lire votre compte.</b><div>'+why+'</div><button type="button" id="g_rt">Réessayer</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_rt').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
 
 async function enter(u){
