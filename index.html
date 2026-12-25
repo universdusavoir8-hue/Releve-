@@ -111,11 +111,12 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 @media print{body.nonpaye>*{display:none!important}body.nonpaye>#nonpaye{display:block!important}}
 @media print{#cg td input{border:0}#cs table{min-width:0;font-size:10px}#cs td input{width:100%}#ev table{min-width:0;font-size:8px}#ev td input{width:100%}#tx table{min-width:0;font-size:10px}#tx td input{width:100%}#st table{min-width:0;font-size:9px}#st td input,#st td input.nm,#st td input.mini{width:100%}#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
 /* cartes du dossier école : même présentation que le tableau de bord */
-:is(#el,#prof) .cartes{display:flex;flex-wrap:wrap;gap:14px 10px;padding:14px 4px}
-:is(#el,#prof) .cartes button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:2cm;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;cursor:pointer;color:#1f3324}
-:is(#el,#prof) .cartes .ic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.5cm;height:2cm;background:#fff;border:1px solid #d5e0c6;border-top:5px solid #5a9e4b;border-radius:10px;box-shadow:0 2px 6px rgba(47,93,58,.12);font-size:26px}
-:is(#el,#prof) .cartes b{font-size:11px;line-height:1.2;text-align:center}
-:is(#el,#prof) .cartes button:active .ic{background:#eef4e2}
+:is(#el,#prof,#dire) .cartes{display:flex;flex-wrap:wrap;gap:14px 10px;padding:14px 4px}
+:is(#el,#prof,#dire) .cartes button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:2cm;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;cursor:pointer;color:#1f3324}
+:is(#el,#prof,#dire) .cartes .ic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.5cm;height:2cm;background:#fff;border:1px solid #d5e0c6;border-top:5px solid #5a9e4b;border-radius:10px;box-shadow:0 2px 6px rgba(47,93,58,.12);font-size:26px}
+:is(#el,#prof,#dire) .cartes b{font-size:11px;line-height:1.2;text-align:center}
+:is(#el,#prof,#dire) .cartes button:active .ic{background:#eef4e2}
+#dire .cartes .ic{width:1cm;height:1cm;font-size:20px;border-top-width:3px;border-radius:8px}
 #dire .sk-cles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:520px}
 #dire .sk-cles div{background:#fff;border:1px solid #d5e0c6;border-top:5px solid #5a9e4b;border-radius:10px;padding:10px;text-align:center}
 #dire .sk-cles b{display:block;font-size:20px;color:#1f4a2c}#dire .sk-cles span{font-size:12px;color:#4b5f4f}
@@ -355,44 +356,68 @@ details.cp-carte{max-width:100%}
 <div id="dire" hidden>
 <div class="bar noprint"><button id="d_back" class="sec">← Dossier école</button></div>
 <h2>Direction de l'école</h2>
-<div class="bar noprint"><button type="button" id="sk_va">📈 Voir les statistiques</button><button type="button" id="dc_va" class="sec">📒 Contrôler les cahiers</button><button type="button" id="nt_va" class="sec">📣 Envoyer un message</button></div>
+<div data-dp="menu">
+<div class="cartes noprint"><button type="button" data-dv="stats"><span class="ic">📈</span><b>Statistiques</b></button><button type="button" data-dv="msg"><span class="ic">📣</span><b>Envoyer un message</b></button><button type="button" data-dv="cahier"><span class="ic">📒</span><b>Cahiers de préparation</b></button><button type="button" data-dv="prog"><span class="ic">🗓️</span><b>Progression</b></button><button type="button" data-dv="visa"><span class="ic">✅</span><b>Visa du directeur</b></button><button type="button" data-dv="eff"><span class="ic">👥</span><b>Effectifs et présences</b></button><button type="button" data-dv="syn"><span class="ic">📋</span><b>Synthèse évaluation</b></button><button type="button" data-dv="abs"><span class="ic">⏰</span><b>Absences et retards</b></button><button type="button" data-dv="perf"><span class="ic">🏆</span><b>Classes performantes</b></button></div>
+</div>
+<div data-dp="eff" hidden>
+<h2>👥 Effectifs et présences du jour</h2>
 <div class="head"><label>Date <input id="d_date" type="date"></label></div>
-<h2>Effectifs et présences du jour</h2>
 <div class="wrap"><table><thead><tr><th>Classe</th><th>G</th><th>F</th><th>Total</th><th>Présents</th><th>Absents</th><th>Retards</th></tr></thead><tbody id="d_day"></tbody></table></div>
+</div>
+<div data-dp="abs" hidden>
+<h2>⏰ Absences et retards</h2>
 <div class="head" style="margin-top:14px"><label>Bilan du mois <input id="d_mois" type="month"></label></div>
 <div class="wrap"><table><thead><tr><th>Élève</th><th>Classe</th><th>Absences</th><th>Justifiées</th><th>Retards</th><th>Minutes</th></tr></thead><tbody id="d_sum"></tbody></table></div>
 <h2>Justification des absences</h2>
 <div class="wrap"><table><thead><tr><th>Date</th><th>Élève</th><th>Motif (certificat médical…)</th></tr></thead><tbody id="d_just"></tbody></table></div>
 <div class="bar noprint"><button type="button" id="d_save">Enregistrer les justifications</button><button type="button" id="d_pdf">PDF du mois</button></div>
+<h3>Absences et retards par classe</h3>
+<div class="head"><label>Période <select id="sk_per"><option value="m">Mois choisi (Bilan du mois)</option><option value="a">Toute l'année scolaire</option></select></label></div>
+<div class="wrap" id="sk_ass"></div>
+</div>
+<div data-dp="syn" hidden>
 <h2>Synthèses des évaluations</h2>
 <div class="head"><label>Évaluation <select id="ds_tri"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label></div>
 <p id="ds_msg" style="font-size:13px;white-space:pre-line"></p>
 <div class="wrap" id="ds_tab"></div>
 <div class="bar noprint"><button type="button" id="ds_ok">📊 Ouvrir la synthèse de l'école (PDF)</button></div>
+</div>
+<div data-dp="cahier prog visa" hidden>
 <h2 id="dc_titre">📒 Cahiers de préparation et progression</h2>
 <div class="head"><label>Classe <select id="dc_cl"></select></label><label>Mois <input id="dc_mois" type="month"></label></div>
 <p id="dc_etat" style="font-weight:bold;white-space:pre-line"></p>
+</div>
+<div data-dp="prog" hidden>
 <h3>Progression du mois</h3>
 <div class="wrap" id="dc_prog"></div>
+</div>
+<div data-dp="cahier" hidden>
 <h3>Préparations</h3>
 <div id="dc_liste"></div>
+</div>
+<div data-dp="visa" hidden>
 <label class="cp-zone">Observation du directeur<textarea id="dc_obs" rows="2"></textarea></label>
 <div class="bar noprint"><button type="button" id="dc_visa">✅ Viser le cahier de ce mois</button></div>
+</div>
+<div data-dp="msg" hidden>
 <h2 id="nt_titre">📣 Notifications</h2>
 <div class="head"><label>Envoyer à <select id="nt_qui"><option value="pe">Parents et enseignants</option><option value="p">Parents seulement</option><option value="e">Enseignants seulement</option></select></label></div>
 <label class="cp-zone">Message<textarea id="nt_texte" rows="3" maxlength="500" placeholder="Ex. : Conseil des maîtres samedi à 9 h."></textarea></label>
 <div class="bar noprint"><button type="button" id="nt_send">Envoyer le message</button></div>
 <div id="nt_liste"></div>
+</div>
+<div data-dp="stats" hidden>
 <h2 id="sk_titre">📈 Statistiques de l'école</h2>
 <div id="sk_cles" class="sk-cles"></div>
-<h3>Absences et retards par classe</h3>
-<div class="head"><label>Période <select id="sk_per"><option value="m">Mois choisi (Bilan du mois)</option><option value="a">Toute l'année scolaire</option></select></label></div>
-<div class="wrap" id="sk_ass"></div>
+</div>
+<div data-dp="perf" hidden>
 <h3>Classes les plus performantes</h3>
 <div class="head"><label>Évaluation <select id="sk_tri"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label></div>
 <div class="wrap" id="sk_cla"></div>
 <h3>Meilleurs élèves</h3>
 <div class="wrap" id="sk_top"></div>
+</div>
+<div class="bar noprint"><button type="button" id="dv_back" class="sec" hidden>← Direction</button></div>
 <div style="height:60px"></div>
 </div>
 <div id="ens" hidden>
@@ -1036,7 +1061,7 @@ async function dcCharge(){const c=$('dc_cl').value,mois=$('dc_mois').value,tour=
  cpCartes($('dc_liste'),d);$('dc_obs').value=d.V?.o||'';$('dc_visa').disabled=!(cpListe(d).length||L.length)}
 $('dc_cl').onchange=$('dc_mois').onchange=dcCharge;
 $('dc_visa').onclick=async()=>{const c=$('dc_cl').value,mois=$('dc_mois').value;if(await cpEcrit(cur.uid,c,mois,{V:{d:aToday(),o:$('dc_obs').value.trim()}},'Visa enregistré'))dcCharge()};
-$('dc_va').onclick=()=>$('dc_titre').scrollIntoView({behavior:'smooth'});
+
 
 /* ---------- notifications du directeur ----------
    parents : annonces/{directeur} ; enseignants : une copie dans le dossier de chaque classe */
@@ -1069,7 +1094,7 @@ $('nt_send').onclick=async()=>{const t=$('nt_texte').value.trim(),qui=$('nt_qui'
   if(E)ok=await ntEcritE([n,...E].slice(0,30))&&ok;
   $('nt_texte').value='';await say(enregistre('Message envoyé',ok));ntCharge()}
  catch(e){ntErr(e)}finally{$('nt_send').disabled=false}};
-$('nt_va').onclick=()=>$('nt_titre').scrollIntoView({behavior:'smooth'});
+
 async function pMsgs(){const box=$('p_msgs');try{const L=await ntLireE(pT.dir,pT.classes||[]);box.textContent=L.length?'':'Aucun message.';
   L.forEach(n=>{const d=document.createElement('div');d.className='cp-carte';d.textContent=aFr(n.d)+' : '+n.t;box.appendChild(d)})}
  catch(e){console.error(e);box.textContent='Messages indisponibles : connectez-vous à Internet.'}}
@@ -1094,7 +1119,7 @@ function stEval(L){
  stTable($('sk_top'),['Rang','Élève','Classe','Moyenne'],top.map(x=>{const r=1+T.filter(y=>y.m>x.m).length;return [r===1?'1er':r+'e',x.n,x.c,fmt(x.m)]}),'Aucune note complète reçue pour ce trimestre.');
  stCle.moy=T.length?fmt(T.reduce((a,x)=>a+x.m,0)/T.length)+' /10':'—';stCle.reu=T.length?String(st1(T.filter(x=>x.m>=5).length*100/T.length)).replace('.',',')+' %':'—';stCles()}
 $('sk_per').onchange=stAss;$('sk_tri').onchange=()=>{$('ds_tri').value=$('sk_tri').value;dsRender()};
-$('sk_va').onclick=()=>$('sk_titre').scrollIntoView({behavior:'smooth'});
+
 /* reporte les chiffres des classes dans la fiche officielle, une ligne par niveau */
 async function vRemplir(t,retour){
  let L;try{L=await vClasses(t)}catch(e){console.error(e);return say('Impossible de lire les notes : vérifiez votre connexion Internet.')}
@@ -1440,6 +1465,8 @@ function dRender(){
  M.J.forEach(({d,cl,x})=>{const tr=dRow(J,[aFr(d),x.n+' ('+cl+')'],1),i=document.createElement('input');i.value=x.j||'';i.setAttribute('aria-label','Motif pour '+x.n+' le '+aFr(d));i.oninput=()=>{x.j=i.value;const c=mem.ab[$('d_mois').value].days[d][cl];c.u=Date.now();try{localStorage.setItem(aLocal(),JSON.stringify(mem.ab))}catch(e){}};tr.insertCell().appendChild(i)});
  if(!M.J.length)dVide(J,3,'Aucune absence à justifier.')}
 $('d_date').onchange=dRender;$('d_mois').onchange=dRender;$('d_back').onclick=()=>nav('el');
+function dVue(v){document.querySelectorAll('#dire [data-dp]').forEach(e=>e.hidden=!e.dataset.dp.split(' ').includes(v||'menu'));$('dv_back').hidden=!v;$('d_back').hidden=!!v;window.scrollTo(0,0)}
+document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>dVue(b.dataset.dv));$('dv_back').onclick=()=>dVue('');
 $('d_save').onclick=async()=>{const m=$('d_mois').value;if(!mem.ab[m])return say('Rien à enregistrer pour ce mois.');
  try{const ok=await aStore(m);dRender();qAuto();say(enregistre('Justifications enregistrées',ok))}catch(er){denied(er)}};
 function dPdf(){
@@ -2287,7 +2314,7 @@ $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
   menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>blOuvre(false);$('h_car').onclick=()=>blOuvre(true);$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>vOuvre('home');$('h_syn').onclick=()=>vOuvre('el');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dRender();dsRender();dcMenu();dcCharge();ntCharge();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>blOuvre(false);$('h_car').onclick=()=>blOuvre(true);$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>vOuvre('home');$('h_syn').onclick=()=>vOuvre('el');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dVue('');dRender();dsRender();dcMenu();dcCharge();ntCharge();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
