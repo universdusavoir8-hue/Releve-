@@ -124,6 +124,8 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 button[id$="_back"],button#tohome,button#back{position:fixed;left:12px;bottom:12px;z-index:10;margin:0;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.28)}
 body{padding-bottom:80px}
 @media print{button[id$="_back"],button#tohome,button#back{display:none}body{padding-bottom:0}}
+.cp-zone{display:block;max-width:640px;margin:8px 0;font-weight:bold}.cp-zone textarea{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:8px;font:inherit;font-weight:normal;border:1px solid #bbc8b0;border-radius:8px;background:#fff;color:#111}
+.cp-carte{max-width:640px;margin:8px 0;padding:10px;background:#fff;border:1px solid #d5e0c6;border-radius:10px;color:#111}.cp-carte summary{font-weight:bold;cursor:pointer}.cp-carte p{white-space:pre-wrap;margin:8px 0}
 </style>
 </head>
 <body>
@@ -346,7 +348,7 @@ body{padding-bottom:80px}
 <div id="dire" hidden>
 <div class="bar noprint"><button id="d_back" class="sec">← Dossier école</button></div>
 <h2>Direction de l'école</h2>
-<div class="bar noprint"><button type="button" id="sk_va">📈 Voir les statistiques</button></div>
+<div class="bar noprint"><button type="button" id="sk_va">📈 Voir les statistiques</button><button type="button" id="dc_va" class="sec">📒 Contrôler les cahiers</button></div>
 <div class="head"><label>Date <input id="d_date" type="date"></label></div>
 <h2>Effectifs et présences du jour</h2>
 <div class="wrap"><table><thead><tr><th>Classe</th><th>G</th><th>F</th><th>Total</th><th>Présents</th><th>Absents</th><th>Retards</th></tr></thead><tbody id="d_day"></tbody></table></div>
@@ -360,6 +362,15 @@ body{padding-bottom:80px}
 <p id="ds_msg" style="font-size:13px;white-space:pre-line"></p>
 <div class="wrap" id="ds_tab"></div>
 <div class="bar noprint"><button type="button" id="ds_ok">📊 Ouvrir la synthèse de l'école (PDF)</button></div>
+<h2 id="dc_titre">📒 Cahiers de préparation et progression</h2>
+<div class="head"><label>Classe <select id="dc_cl"></select></label><label>Mois <input id="dc_mois" type="month"></label></div>
+<p id="dc_etat" style="font-weight:bold;white-space:pre-line"></p>
+<h3>Progression du mois</h3>
+<div class="wrap" id="dc_prog"></div>
+<h3>Préparations</h3>
+<div id="dc_liste"></div>
+<label class="cp-zone">Observation du directeur<textarea id="dc_obs" rows="2"></textarea></label>
+<div class="bar noprint"><button type="button" id="dc_visa">✅ Viser le cahier de ce mois</button></div>
 <h2 id="sk_titre">📈 Statistiques de l'école</h2>
 <div id="sk_cles" class="sk-cles"></div>
 <h3>Absences et retards par classe</h3>
@@ -391,16 +402,30 @@ body{padding-bottom:80px}
 <div class="bar noprint"><button type="button" id="p_out" class="sec">Se déconnecter</button></div>
 <h2>Espace enseignant</h2>
 <p id="p_nom" style="font-weight:bold"></p>
+<div class="bar noprint"><button type="button" class="sec" data-va="p_body">Appel</button><button type="button" class="sec" data-va="pn_titre">Notes</button><button type="button" class="sec" data-va="cp_titre">Cahier de préparation</button><button type="button" class="sec" data-va="pg_titre">Progression</button></div>
 <div class="head"><label>Ma classe <select id="p_cl"></select></label><label>Date <input id="p_date" type="date"></label></div>
 <p id="p_eff" style="font-weight:bold"></p>
 <table><thead><tr><th>Élève</th><th>Statut</th><th>Retard (min)</th></tr></thead><tbody id="p_body"></tbody></table>
 <div class="bar"><button type="button" id="p_save">Enregistrer l'appel</button></div>
-<h2>Notes pour les bulletins</h2>
+<h2 id="pn_titre">Notes pour les bulletins</h2>
 <div class="head"><label>Trimestre <select id="p_trim"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label><label>Matière <select id="p_mat"></select></label></div>
 <div class="bar"><button type="button" id="p_mod" class="sec">Télécharger le modèle Excel</button><label class="file">📥 Ajouter le fichier Excel des notes<input id="p_xl" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label></div>
 <p id="p_etat" style="font-weight:bold"></p>
 <table><thead><tr><th>Élève</th><th id="p_sur">Note</th></tr></thead><tbody id="p_notes"></tbody></table>
 <div class="bar"><button type="button" id="p_nsave">Enregistrer les notes</button></div>
+<h2 id="cp_titre">📒 Cahier de préparation</h2>
+<div class="head"><label>Date de la leçon <input id="cp_date" type="date"></label><label>Matière <select id="cp_mat"></select></label><label>Titre de la leçon <input id="cp_titrel"></label></div>
+<label class="cp-zone">Objectif<textarea id="cp_obj" rows="2"></textarea></label>
+<label class="cp-zone">Matériel<textarea id="cp_mater" rows="2"></textarea></label>
+<label class="cp-zone">Déroulement<textarea id="cp_der" rows="5"></textarea></label>
+<label class="cp-zone">Évaluation<textarea id="cp_eval" rows="2"></textarea></label>
+<div class="bar"><button type="button" id="cp_save">Enregistrer la préparation</button><button type="button" id="cp_new" class="sec">Nouvelle préparation</button></div>
+<p id="cp_etat" style="font-weight:bold;white-space:pre-line"></p>
+<div id="cp_liste"></div>
+<h2 id="pg_titre">📈 Progression mensuelle</h2>
+<div class="head"><label>Mois <input id="pg_mois" type="month"></label></div>
+<div class="wrap"><table><thead><tr><th>Matière</th><th>Leçons prévues</th><th>Leçons faites</th><th>Taux</th><th>Observations</th></tr></thead><tbody id="pg_body"></tbody></table></div>
+<div class="bar"><button type="button" id="pg_save">Enregistrer la progression</button></div>
 <div style="height:60px"></div>
 </div>
 <div id="par" hidden>
@@ -867,6 +892,68 @@ async function dsRender(){const t=+$('ds_tri').value,tour=++dsN,msg=$('ds_msg'),
   P.forEach(k=>{ligne(k.c,k.o);VF.forEach(f=>T[f]+=k.o[f])});ligne('TOTAL',T).style.fontWeight='bold';$('ds_ok').disabled=false}
  catch(e){console.error(e);if(tour===dsN)msg.textContent=e&&e.code==='permission-denied'?'Accès refusé. Publiez les nouvelles règles Firebase.':'Synthèses indisponibles : connectez-vous à Internet.'}}
 $('ds_tri').onchange=dsRender;
+/* ---------- cahier de préparation et progression mensuelle ----------
+   un document par classe et par mois, rangé avec les notes (mêmes droits : directeur et enseignant de la classe) :
+   L = préparations, P = progression par matière, V = visa du directeur */
+const cpDoc=(dir,c,mois)=>D('classes',dir,'liste',cid(c),'notes','mois-'+mois);
+const moisFr=m=>new Date(m+'-15').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+const jourFr=d=>d.split('-').reverse().join('/');
+async function cpLire(dir,c,mois){try{const x=await lireDoc(cpDoc(dir,c,mois));return x.exists()?x.data():{}}catch(e){if(e&&e.code==='permission-denied')throw e;return null}}
+const cpListe=d=>Object.entries(d.L||{}).filter(([,x])=>x).sort((a,b)=>b[1].date.localeCompare(a[1].date));
+function cpCartes(box,d,actions){box.textContent='';const L=cpListe(d);if(!L.length){box.textContent='Aucune préparation pour ce mois.';return}
+ L.forEach(([id,x])=>{const c=document.createElement('details');c.className='cp-carte';const t=document.createElement('summary');t.textContent=`${jourFr(x.date)} · ${x.mat} · ${x.titre}`;c.appendChild(t);
+  [['Objectif',x.obj],['Matériel',x.mater],['Déroulement',x.der],['Évaluation',x.eval]].forEach(([l,v])=>{if(!v)return;const p=document.createElement('p'),b=document.createElement('b');b.textContent=l+' : ';p.append(b,v);c.appendChild(p)});
+  if(actions){const bar=document.createElement('div');bar.className='bar';actions.forEach(([l,f])=>{const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=l;b.onclick=()=>f(id,x);bar.appendChild(b)});c.appendChild(bar)}
+  box.appendChild(c)})}
+const cpVisa=d=>d&&d.V?`✅ Cahier visé par le directeur le ${jourFr(d.V.d)}${d.V.o?' : '+d.V.o:''}`:'';
+const CPF=['date','mat','titrel','obj','mater','der','eval'];
+let cpD={},cpId=null,cpN=0,pgN=0;
+const cpBrouillon=()=>'cahier_'+pT.uid+'_'+$('p_cl').value;
+const cpGarde=()=>{const o={id:cpId};CPF.forEach(k=>o[k]=$('cp_'+k).value);try{localStorage.setItem(cpBrouillon(),JSON.stringify(o))}catch(e){}};
+const cpMats=c=>(pModele(c)?.mat||[]).map(m=>m[0]).filter(Boolean);
+function cpForm(x,id){cpId=id||null;CPF.forEach(k=>{const v=k==='titrel'?x?.titre??x?.titrel:x?.[k];if(k==='date')$('cp_date').value=v||aToday();else if(k!=='mat')$('cp_'+k).value=v||''});if(x?.mat)$('cp_mat').value=x.mat}
+function cpStart(){const c=$('p_cl').value,sel=$('cp_mat');sel.length=0;const M=cpMats(c);(M.length?M:['Activité']).forEach(m=>sel.add(new Option(m,m)));
+ let b=null;try{b=JSON.parse(localStorage.getItem(cpBrouillon()))}catch(e){}cpForm(b,b?.id);if(!$('pg_mois').value)$('pg_mois').value=aToday().slice(0,7);cpCharge();pgCharge()}
+async function cpCharge(){const c=$('p_cl').value,mois=$('cp_date').value.slice(0,7),tour=++cpN;cpD={};$('cp_liste').textContent='';$('cp_etat').textContent='';if(!c||!mois)return;
+ try{const d=await cpLire(pT.dir,c,mois);if(tour!==cpN)return;if(!d){$('cp_etat').textContent='Préparations enregistrées indisponibles : connectez-vous à Internet.';return}cpD=d;cpRender(mois)}
+ catch(e){if(tour===cpN)$('cp_etat').textContent='Accès refusé par Firebase.'}}
+function cpRender(mois){$('cp_etat').textContent=`${cpListe(cpD).length} préparation(s) en ${moisFr(mois)}`+(cpVisa(cpD)?'\n'+cpVisa(cpD):'');
+ cpCartes($('cp_liste'),cpD,[['Modifier',(id,x)=>{cpForm(x,id);cpGarde();$('cp_titre').scrollIntoView({behavior:'smooth'})}],['Supprimer',async(id,x)=>{if(!await sure('Supprimer la préparation « '+x.titre+' » ?'))return;
+  if(await cpEcrit(pT.dir,$('p_cl').value,x.date.slice(0,7),{L:{[id]:null}},'Préparation supprimée')){cpD.L[id]=null;if(cpId===id){cpForm(null);cpGarde()}cpRender(mois)}}]])}
+async function cpEcrit(dir,c,mois,donnees,fait){try{const ok=await envoyer(F.setDoc(cpDoc(dir,c,mois),donnees,{merge:true}));say(enregistre(fait,ok));return true}
+ catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé par Firebase.':'Enregistrement impossible : vérifiez votre connexion Internet.');return false}}
+CPF.forEach(k=>$('cp_'+k).addEventListener('input',cpGarde));
+$('cp_date').onchange=()=>{cpGarde();cpCharge()};
+$('cp_new').onclick=async()=>{if(($('cp_titrel').value||$('cp_der').value)&&!await sure('Effacer le formulaire pour une nouvelle préparation ? Ce qui n\'est pas enregistré sera perdu.'))return;cpForm(null);cpGarde()};
+$('cp_save').onclick=async()=>{const c=$('p_cl').value,x={date:$('cp_date').value,mat:$('cp_mat').value,titre:$('cp_titrel').value.trim(),obj:$('cp_obj').value.trim(),mater:$('cp_mater').value.trim(),der:$('cp_der').value.trim(),eval:$('cp_eval').value.trim()};
+ if(!c)return say('Aucune classe.');if(!x.date||!x.titre)return say('Indiquez la date et le titre de la leçon.');
+ const mois=x.date.slice(0,7),id=cpId||'p'+Date.now().toString(36);
+ if(await cpEcrit(pT.dir,c,mois,{L:{[id]:x}},'Préparation enregistrée')){cpD.L={...cpD.L,[id]:x};cpForm(null);$('cp_date').value=x.date;cpGarde();cpRender(mois)}};
+const pgTaux=(p,e)=>p>0?String(Math.round(e*1000/p)/10).replace('.',',')+' %':'';
+async function pgCharge(){const c=$('p_cl').value,mois=$('pg_mois').value,tour=++pgN,body=$('pg_body');body.textContent='';$('pg_save').disabled=true;if(!c||!mois)return;
+ let d=null;try{d=await cpLire(pT.dir,c,mois)}catch(e){}if(tour!==pgN||!d)return;$('pg_save').disabled=false;
+ const M=cpMats(c);(M.length?M:['Activité']).forEach(m=>{const tr=body.insertRow();tr.dataset.m=m;tr.insertCell().textContent=m;const v=d.P?.[m]||{};
+  const champ=(k,num)=>{const i=document.createElement('input');i.dataset.k=k;if(num){i.type='number';i.min=0;i.inputMode='numeric';i.style.width='64px'}i.value=v[k]??'';i.setAttribute('aria-label',m+' '+k);tr.insertCell().appendChild(i);return i};
+  const a=champ('p',1),b=champ('e',1),t=tr.insertCell();champ('o');const maj=()=>t.textContent=pgTaux(+a.value,+b.value);a.oninput=b.oninput=maj;maj()})}
+$('pg_mois').onchange=pgCharge;
+$('pg_save').onclick=async()=>{const P={};[...$('pg_body').rows].forEach(tr=>{const o={};tr.querySelectorAll('input').forEach(i=>o[i.dataset.k]=i.value.trim());P[tr.dataset.m]=o});
+ await cpEcrit(pT.dir,$('p_cl').value,$('pg_mois').value,{P},'Progression enregistrée')};
+document.querySelectorAll('[data-va]').forEach(b=>b.onclick=()=>$(b.dataset.va).scrollIntoView({behavior:'smooth'}));
+/* contrôle par le directeur */
+let dcN=0;
+function dcMenu(){const s=$('dc_cl'),was=s.value;s.length=0;lNames().forEach(c=>{if(lEff(c).t)s.add(new Option(c,c))});if([...s.options].some(o=>o.value===was))s.value=was;if(!$('dc_mois').value)$('dc_mois').value=aToday().slice(0,7)}
+async function dcCharge(){const c=$('dc_cl').value,mois=$('dc_mois').value,tour=++dcN;$('dc_prog').textContent=$('dc_liste').textContent='';$('dc_obs').value='';$('dc_visa').disabled=true;
+ if(!c||!mois){$('dc_etat').textContent='Aucune classe avec des élèves.';return}$('dc_etat').textContent='Chargement…';
+ let d=null;try{d=await cpLire(cur.uid,c,mois)}catch(e){if(tour===dcN)$('dc_etat').textContent='Accès refusé par Firebase.';return}
+ if(tour!==dcN)return;if(!d){$('dc_etat').textContent='Cahiers indisponibles : connectez-vous à Internet.';return}
+ $('dc_etat').textContent=`${c}, ${moisFr(mois)} : ${cpListe(d).length} préparation(s).`+(cpVisa(d)?'\n'+cpVisa(d):'\nPas encore visé.');
+ const L=Object.entries(d.P||{}).filter(([,x])=>x.p||x.e||x.o),ordre=cpMats(c);L.sort((a,b)=>ordre.indexOf(a[0])-ordre.indexOf(b[0]));
+ stTable($('dc_prog'),['Matière','Prévues','Faites','Taux','Observations'],L.map(([m,x])=>[m,x.p,x.e,pgTaux(+x.p,+x.e),x.o]),'Progression non remplie pour ce mois.');
+ cpCartes($('dc_liste'),d);$('dc_obs').value=d.V?.o||'';$('dc_visa').disabled=!(cpListe(d).length||L.length)}
+$('dc_cl').onchange=$('dc_mois').onchange=dcCharge;
+$('dc_visa').onclick=async()=>{const c=$('dc_cl').value,mois=$('dc_mois').value;if(await cpEcrit(cur.uid,c,mois,{V:{d:aToday(),o:$('dc_obs').value.trim()}},'Visa enregistré'))dcCharge()};
+$('dc_va').onclick=()=>$('dc_titre').scrollIntoView({behavior:'smooth'});
+
 /* ---------- statistiques de la direction ---------- */
 const stCle={eff:'—',pres:'—',reu:'—',moy:'—'};
 function stCles(){const b=$('sk_cles');b.textContent='';[['eff','Élèves'],['pres','Taux de présence'],['reu','Moyenne ≥ 5/10'],['moy','Moyenne générale']].forEach(([k,l])=>{const d=document.createElement('div'),x=document.createElement('b'),y=document.createElement('span');x.textContent=stCle[k];y.textContent=l;d.append(x,y);b.appendChild(d)})}
@@ -1415,7 +1502,7 @@ async function pStart(u,t){
  if(!t.actif)return waitScreen('<b>Compte désactivé</b><div>Adressez-vous à votre directeur.</div>');
  pT={uid:u.uid,...t};gate.hidden=true;homeUser=null;nav('prof');$('pay').hidden=true;document.body.classList.remove('nonpaye');
  $('p_nom').textContent=t.nom+(t.ecole?' — École de '+t.ecole:'');
- const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();await Promise.all([pLoad(),pNLoad()])}
+ const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();cpStart();await Promise.all([pLoad(),pNLoad()])}
 async function pLoad(){
  const c=$('p_cl').value,d=$('p_date').value,body=$('p_body');body.textContent='';$('p_eff').textContent='Chargement…';pDay={};if(!c||!d)return;
  let R=[],old={};
@@ -1428,7 +1515,7 @@ async function pLoad(){
   const st=document.createElement('select');Object.entries(aLib).forEach(([v,l])=>st.add(new Option(l,v)));st.value=x.s;st.setAttribute('aria-label','Statut de '+r.n);tr.insertCell().appendChild(st);
   const mn=document.createElement('input');mn.type='number';mn.min=0;mn.value=x.t;mn.disabled=x.s!=='R';mn.setAttribute('aria-label','Retard de '+r.n);tr.insertCell().appendChild(mn);
   st.onchange=()=>{x.s=st.value;mn.disabled=x.s!=='R';if(mn.disabled){x.t='';mn.value=''}};mn.oninput=()=>x.t=mn.value})}
-$('p_cl').onchange=()=>{pLoad();pNLoad()};$('p_date').onchange=pLoad;$('p_out').onclick=()=>logout();
+$('p_cl').onchange=()=>{pLoad();pNLoad();cpStart()};$('p_date').onchange=pLoad;$('p_out').onclick=()=>logout();
 $('p_save').onclick=async()=>{const c=$('p_cl').value,d=$('p_date').value;if(!Object.keys(pDay).length)return say('Aucun élève à enregistrer.');
  try{const ok=await envoyer(F.setDoc(D('classes',pT.dir,'liste',cid(c),'appels',d),{e:pDay,u:Date.now()}));say(enregistre('Appel enregistré',ok))}
  catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé. Adressez-vous à votre directeur.':'Opération impossible : vérifiez votre connexion Internet.')}};
@@ -2080,7 +2167,7 @@ $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
   menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>blOuvre(false);$('h_car').onclick=()=>blOuvre(true);$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>vOuvre('home');$('h_syn').onclick=()=>vOuvre('el');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dRender();dsRender();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>blOuvre(false);$('h_car').onclick=()=>blOuvre(true);$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>vOuvre('home');$('h_syn').onclick=()=>vOuvre('el');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dRender();dsRender();dcMenu();dcCharge();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
