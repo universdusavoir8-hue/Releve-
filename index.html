@@ -927,7 +927,7 @@ async function cpLire(dir,c,mois){try{const x=await lireDoc(cpDoc(dir,c,mois));r
 const cpListe=d=>Object.entries(d.L||{}).filter(([,x])=>x).sort((a,b)=>b[1].date.localeCompare(a[1].date));
 const CPT=['Objectif','Étapes','Durée','Activités','Situations','Techniques','Supports','Observations'];
 const cpEntete=x=>[['Discipline',x.mat],['Matière',x.matiere],['Chapitre',x.chap],['Titre',x.titre],['Séance',x.seance],['Durée',x.duree],['Référence',x.ref]].filter(([,v])=>v);
-const cpRangs=x=>CPE.map((e,i)=>{const l=x.lignes?.[i]||cpDefaut(e);return [i?'':x.obj||'',e[0],l.dur,e[2],l.sit,l.tech,l.sup,l.obs]});
+const cpRangs=x=>CPE.map((e,i)=>{const l={...cpDefaut(e),...x.lignes?.[i]};return [i?'':x.obj||'',e[0],l.dur,l.act,l.sit,l.tech,l.sup,l.obs]});
 function cpFiche(c,x){const p=(l,v)=>{const q=document.createElement('p'),b=document.createElement('b');b.textContent=l+' : ';q.append(b,v);c.appendChild(q)};
  if(!x.lignes){[['Objectif',x.obj],['Matériel',x.mater],['Déroulement',x.der],['Évaluation',x.eval]].forEach(([l,v])=>v&&p(l,v));return}
  if(x.fiche)p('Fiche N°',x.fiche);cpEntete(x).forEach(([l,v])=>p(l,v));
@@ -969,8 +969,8 @@ const cpVisa=d=>d&&d.V?`✅ Cahier visé par le directeur le ${jourFr(d.V.d)}${d
 const CPF=['region','date','fiche','mat','matiere','chap','titrel','seance','duree','ref','obj'];
 /* étapes du modèle : [étape, durée, activité, technique, supports] */
 const CPE=[['Calcul mental','5 MN','Résolution mentale','PLM','Ardoises, craies'],['Prérequis','10 MN','Contrôle des acquis','PLM',''],['Savoirs nouveaux','35 MN','Exploitation de la situation et découverte de la nouvelle acquisition','Brainstorming',''],['','','Schématisation','',''],['','','Récapitulation','','Ardoises, craies'],['','','Renforcement','Travail individuel','Ardoises, craies'],['Évaluation','10 MN','Exercice de contrôle','Travail individuel','']];
-const CPC=[['dur','Durée'],['sit','Situations'],['tech','Techniques'],['sup','Supports'],['obs','Observations']];
-const cpDefaut=([,dur,,tech,sup])=>({dur,sit:'',tech,sup,obs:''});
+const CPC=[['dur','Durée'],['act','Activités'],['sit','Situations'],['tech','Techniques'],['sup','Supports'],['obs','Observations']];
+const cpDefaut=([,dur,act,tech,sup])=>({dur,act,sit:'',tech,sup,obs:''});
 const cpHaut=c=>{c.style.height='auto';if(c.scrollHeight)c.style.height=c.scrollHeight+2+'px'};
 const cpAjuste=()=>document.querySelectorAll('#cp_form textarea').forEach(cpHaut);
 CPE.forEach((e,i)=>{const tr=$('cp_form').tBodies[0].insertRow();
@@ -979,7 +979,7 @@ CPE.forEach((e,i)=>{const tr=$('cp_form').tBodies[0].insertRow();
  if(!i)zone('cp_obj','Objectif',CPE.length);
  /* comme sur la fiche : étape et durée couvrent les activités suivantes */
  if(e[0]){let n=1;while(CPE[i+n]&&!CPE[i+n][0])n++;texte(e[0],n);zone('cpl'+i+'_dur','Durée '+e[0],n)}
- texte(e[2]);CPC.slice(1).forEach(([k,l])=>zone('cpl'+i+'_'+k,l+' — '+e[2]))});
+ CPC.slice(1).forEach(([k,l])=>zone('cpl'+i+'_'+k,l+' — '+e[2]))});
 $('cp_form').addEventListener('input',ev=>cpHaut(ev.target));
 let cpEntier=false;
 function cpZoom(){const t=$('cp_form');t.style.zoom='';if(cpEntier){t.style.zoom=Math.min(1,$('cp_etapes').clientWidth/t.offsetWidth);$('cp_etapes').scrollLeft=0}$('cp_zoom').textContent=cpEntier?'✏️ Agrandir pour écrire':'🔍 Voir la fiche entière'}
@@ -991,7 +991,7 @@ const cpGarde=()=>{const o={id:cpId,lignes:cpLignes()};CPF.forEach(k=>o[k]=$('cp
 const cpMats=c=>(pModele(c)?.mat||[]).map(m=>m[0]).filter(Boolean);
 const cpReg=()=>{try{return localStorage.getItem('region_'+pT.uid)||''}catch(e){return ''}};
 function cpForm(x,id){cpId=id||null;CPF.forEach(k=>{const v=k==='titrel'?x?.titre??x?.titrel:x?.[k];if(k==='date')$('cp_date').value=v||aToday();else if(k==='region')$('cp_region').value=v??cpReg();else if(k!=='mat')$('cp_'+k).value=v||''});
- if(x?.mat)$('cp_mat').value=x.mat;CPE.forEach((e,i)=>{const l=x?.lignes?.[i]||cpDefaut(e);CPC.forEach(([k])=>{const c=$('cpl'+i+'_'+k);if(c)c.value=l[k]||''})});cpAjuste()}
+ if(x?.mat)$('cp_mat').value=x.mat;CPE.forEach((e,i)=>{const l={...cpDefaut(e),...x?.lignes?.[i]};CPC.forEach(([k])=>{const c=$('cpl'+i+'_'+k);if(c)c.value=l[k]||''})});cpAjuste()}
 function cpStart(){const c=$('p_cl').value,sel=$('cp_mat');sel.length=0;const M=cpMats(c);(M.length?M:['Activité']).forEach(m=>sel.add(new Option(m,m)));
  let b=null;try{b=JSON.parse(localStorage.getItem(cpBrouillon()))}catch(e){}cpForm(b,b?.id);if(!$('pg_mois').value)$('pg_mois').value=aToday().slice(0,7);cpCharge();pgCharge()}
 async function cpCharge(){const c=$('p_cl').value,mois=$('cp_date').value.slice(0,7),tour=++cpN;cpD={};$('cp_liste').textContent='';$('cp_etat').textContent='';if(!c||!mois)return;
