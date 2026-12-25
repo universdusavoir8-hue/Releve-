@@ -127,6 +127,10 @@ body{padding-bottom:80px}
 .cp-zone{display:block;max-width:640px;margin:8px 0;font-weight:bold}.cp-zone textarea{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:8px;font:inherit;font-weight:normal;border:1px solid #bbc8b0;border-radius:8px;background:#fff;color:#111}
 .cp-carte{max-width:640px;margin:8px 0;padding:10px;background:#fff;border:1px solid #d5e0c6;border-radius:10px;color:#111}.cp-carte summary{font-weight:bold;cursor:pointer}.cp-carte p{white-space:pre-wrap;margin:8px 0}
 .cp-carte .cp-zone input{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:8px;font:inherit;font-weight:normal;border:1px solid #bbc8b0;border-radius:8px;background:#fff;color:#111}
+#cp_form{width:960px;table-layout:fixed;border-collapse:collapse;font-size:13px}
+#cp_form th,#cp_form td{border:1px solid #777;padding:3px;vertical-align:top;text-align:left;overflow-wrap:break-word}
+#cp_form th:nth-child(1){width:110px}#cp_form th:nth-child(2){width:90px}#cp_form th:nth-child(3){width:55px}#cp_form th:nth-child(4){width:125px}#cp_form th:nth-child(5){width:280px}#cp_form th:nth-child(6){width:105px}#cp_form th:nth-child(7){width:100px}#cp_form th:nth-child(8){width:95px}
+#cp_form textarea{display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:3px;border:0;border-radius:0;background:#f7faf3;color:#111;font:inherit;resize:none;overflow:hidden}
 .cp-table{min-width:900px;font-size:12px}.cp-table td{white-space:pre-wrap;vertical-align:top;text-align:left}
 details.cp-carte{max-width:100%}
 </style>
@@ -433,10 +437,10 @@ details.cp-carte{max-width:100%}
 <div id="pv_cahier" hidden>
 <h2 id="cp_titre">📒 Cahier de préparation</h2>
 <div class="head"><label>Région (DREN de) <input id="cp_region"></label><label>Date de la leçon <input id="cp_date" type="date"></label><label>Fiche N° <input id="cp_fiche"></label><label>Discipline <select id="cp_mat"></select></label><label>Matière <input id="cp_matiere"></label><label>Chapitre <input id="cp_chap"></label><label>Titre <input id="cp_titrel"></label><label>Séance <input id="cp_seance"></label><label>Durée <input id="cp_duree"></label><label>Référence <input id="cp_ref"></label></div>
-<label class="cp-zone">Objectif<textarea id="cp_obj" rows="3"></textarea></label>
 <h3>Stratégie</h3>
-<div id="cp_etapes"></div>
-<div class="bar"><button type="button" id="cp_save">Enregistrer la préparation</button><button type="button" id="cp_new" class="sec">Nouvelle préparation</button></div>
+<div class="bar noprint"><button type="button" id="cp_zoom" class="sec">🔍 Voir la fiche entière</button></div>
+<div class="wrap" id="cp_etapes"><table id="cp_form"><thead><tr><th>Objectif</th><th>Étapes</th><th>Durée</th><th>Activités</th><th>Situations</th><th>Techniques</th><th>Supports</th><th>Observations</th></tr></thead><tbody></tbody></table></div>
+<div class="bar"><button type="button" id="cp_save">Enregistrer la préparation</button><button type="button" id="cp_new" class="sec">Nouvelle préparation</button><button type="button" id="cp_pdf">📄 Télécharger la fiche (PDF)</button></div>
 <p id="cp_etat" style="font-weight:bold;white-space:pre-line"></p>
 <div id="cp_liste"></div>
 </div>
@@ -931,6 +935,7 @@ function cpFiche(c,x){const p=(l,v)=>{const q=document.createElement('p'),b=docu
  const h=t.createTHead().insertRow();CPT.forEach(v=>h.appendChild(document.createElement('th')).textContent=v);const R=cpRangs(x),corps=t.createTBody();
  R.forEach((r,i)=>{const tr=corps.insertRow();r.forEach((v,j)=>{if(!j&&i)return;const td=tr.insertCell();td.textContent=v;if(!j)td.rowSpan=R.length})})}
 function cpPdf(x){
+ if(!x.lignes){const l=CPE.map(cpDefaut);l[2].sit=x.der||'';l[2].sup=x.mater||'';l[6].sit=x.eval||'';x={...x,lignes:l}}
  const W=842,H=595,M=24,larg=[80,68,38,98,272,80,90,68];
  const net=t=>String(t??'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/œ/g,'oe').replace(/[–—]/g,'-');
  const e2=t=>net(t).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
@@ -957,8 +962,8 @@ function cpPdf(x){
  fin();return pdfBlobN(pages,W,H)}
 const cpNomPdf=x=>'Preparation '+(x.titre||'lecon').replace(/[^\p{L}\d\- ]/gu,' ').replace(/\s+/g,' ').trim().slice(0,50)+'.pdf';
 function cpCartes(box,d,actions){box.textContent='';const L=cpListe(d);if(!L.length){box.textContent='Aucune préparation pour ce mois.';return}
- L.forEach(([id,x])=>{const c=document.createElement('details');c.className='cp-carte';const t=document.createElement('summary');t.textContent=`${jourFr(x.date)} · ${x.mat} · ${x.titre}`;c.appendChild(t);cpFiche(c,x);
-  const bar=document.createElement('div');bar.className='bar';[...(x.lignes?[['PDF',()=>livrePdf(cpPdf(x),cpNomPdf(x))]]:[]),...(actions||[])].forEach(([l,f])=>{const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=l;b.onclick=()=>f(id,x);bar.appendChild(b)});c.appendChild(bar);
+ L.forEach(([id,x])=>{const c=document.createElement('div');c.className='cp-carte';const det=document.createElement('details'),t=document.createElement('summary');t.textContent=`${jourFr(x.date)} · ${x.mat} · ${x.titre}`;det.appendChild(t);cpFiche(det,x);c.appendChild(det);
+  const bar=document.createElement('div');bar.className='bar';[['📄 Télécharger (PDF)',()=>livrePdf(cpPdf(x),cpNomPdf(x))],...(actions||[])].forEach(([l,f])=>{const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=l;b.onclick=()=>f(id,x);bar.appendChild(b)});c.appendChild(bar);
   box.appendChild(c)})}
 const cpVisa=d=>d&&d.V?`✅ Cahier visé par le directeur le ${jourFr(d.V.d)}${d.V.o?' : '+d.V.o:''}`:'';
 const CPF=['region','date','fiche','mat','matiere','chap','titrel','seance','duree','ref','obj'];
@@ -966,8 +971,19 @@ const CPF=['region','date','fiche','mat','matiere','chap','titrel','seance','dur
 const CPE=[['Calcul mental','5 MN','Résolution mentale','PLM','Ardoises, craies'],['Prérequis','10 MN','Contrôle des acquis','PLM',''],['Savoirs nouveaux','35 MN','Exploitation de la situation et découverte de la nouvelle acquisition','Brainstorming',''],['','','Schématisation','',''],['','','Récapitulation','','Ardoises, craies'],['','','Renforcement','Travail individuel','Ardoises, craies'],['Évaluation','10 MN','Exercice de contrôle','Travail individuel','']];
 const CPC=[['dur','Durée'],['sit','Situations'],['tech','Techniques'],['sup','Supports'],['obs','Observations']];
 const cpDefaut=([,dur,,tech,sup])=>({dur,sit:'',tech,sup,obs:''});
-CPE.forEach((e,i)=>{const d=document.createElement('div');d.className='cp-carte';const t=document.createElement('b');t.textContent=(e[0]?e[0]+' — ':'')+e[2];d.appendChild(t);
- CPC.forEach(([k,l])=>{if(k==='dur'&&!e[0])return;const z=document.createElement('label');z.className='cp-zone';z.textContent=l;const c=document.createElement(k==='sit'?'textarea':'input');if(k==='sit')c.rows=3;c.id='cpl'+i+'_'+k;z.appendChild(c);d.appendChild(z)});$('cp_etapes').appendChild(d)});
+const cpHaut=c=>{c.style.height='auto';if(c.scrollHeight)c.style.height=c.scrollHeight+2+'px'};
+const cpAjuste=()=>document.querySelectorAll('#cp_form textarea').forEach(cpHaut);
+CPE.forEach((e,i)=>{const tr=$('cp_form').tBodies[0].insertRow();
+ const zone=(id,nom,span)=>{const td=tr.insertCell(),c=document.createElement('textarea');c.id=id;c.rows=2;c.setAttribute('aria-label',nom);td.rowSpan=span||1;td.appendChild(c)};
+ const texte=(v,span)=>{const td=tr.insertCell();td.textContent=v;td.rowSpan=span||1};
+ if(!i)zone('cp_obj','Objectif',CPE.length);
+ /* comme sur la fiche : étape et durée couvrent les activités suivantes */
+ if(e[0]){let n=1;while(CPE[i+n]&&!CPE[i+n][0])n++;texte(e[0],n);zone('cpl'+i+'_dur','Durée '+e[0],n)}
+ texte(e[2]);CPC.slice(1).forEach(([k,l])=>zone('cpl'+i+'_'+k,l+' — '+e[2]))});
+$('cp_form').addEventListener('input',ev=>cpHaut(ev.target));
+let cpEntier=false;
+function cpZoom(){const t=$('cp_form');t.style.zoom='';if(cpEntier){t.style.zoom=Math.min(1,$('cp_etapes').clientWidth/t.offsetWidth);$('cp_etapes').scrollLeft=0}$('cp_zoom').textContent=cpEntier?'✏️ Agrandir pour écrire':'🔍 Voir la fiche entière'}
+$('cp_zoom').onclick=()=>{cpEntier=!cpEntier;cpZoom()};window.addEventListener('resize',()=>{if(cpEntier)cpZoom();cpAjuste()});
 const cpLignes=()=>CPE.map((e,i)=>{const o={};CPC.forEach(([k])=>o[k]=$('cpl'+i+'_'+k)?.value.trim()||'');return o});
 let cpD={},cpId=null,cpN=0,pgN=0;
 const cpBrouillon=()=>'cahier_'+pT.uid+'_'+$('p_cl').value;
@@ -975,7 +991,7 @@ const cpGarde=()=>{const o={id:cpId,lignes:cpLignes()};CPF.forEach(k=>o[k]=$('cp
 const cpMats=c=>(pModele(c)?.mat||[]).map(m=>m[0]).filter(Boolean);
 const cpReg=()=>{try{return localStorage.getItem('region_'+pT.uid)||''}catch(e){return ''}};
 function cpForm(x,id){cpId=id||null;CPF.forEach(k=>{const v=k==='titrel'?x?.titre??x?.titrel:x?.[k];if(k==='date')$('cp_date').value=v||aToday();else if(k==='region')$('cp_region').value=v??cpReg();else if(k!=='mat')$('cp_'+k).value=v||''});
- if(x?.mat)$('cp_mat').value=x.mat;CPE.forEach((e,i)=>{const l=x?.lignes?.[i]||cpDefaut(e);CPC.forEach(([k])=>{const c=$('cpl'+i+'_'+k);if(c)c.value=l[k]||''})})}
+ if(x?.mat)$('cp_mat').value=x.mat;CPE.forEach((e,i)=>{const l=x?.lignes?.[i]||cpDefaut(e);CPC.forEach(([k])=>{const c=$('cpl'+i+'_'+k);if(c)c.value=l[k]||''})});cpAjuste()}
 function cpStart(){const c=$('p_cl').value,sel=$('cp_mat');sel.length=0;const M=cpMats(c);(M.length?M:['Activité']).forEach(m=>sel.add(new Option(m,m)));
  let b=null;try{b=JSON.parse(localStorage.getItem(cpBrouillon()))}catch(e){}cpForm(b,b?.id);if(!$('pg_mois').value)$('pg_mois').value=aToday().slice(0,7);cpCharge();pgCharge()}
 async function cpCharge(){const c=$('p_cl').value,mois=$('cp_date').value.slice(0,7),tour=++cpN;cpD={};$('cp_liste').textContent='';$('cp_etat').textContent='';if(!c||!mois)return;
@@ -989,6 +1005,8 @@ async function cpEcrit(dir,c,mois,donnees,fait){try{const ok=await envoyer(F.set
 CPF.forEach(k=>$('cp_'+k).addEventListener('input',cpGarde));$('cp_etapes').addEventListener('input',cpGarde);
 $('cp_date').onchange=()=>{cpGarde();cpCharge()};
 $('cp_new').onclick=async()=>{if(($('cp_titrel').value||cpLignes().some(l=>l.sit))&&!await sure('Effacer le formulaire pour une nouvelle préparation ? Ce qui n\'est pas enregistré sera perdu.'))return;cpForm(null);cpGarde()};
+$('cp_pdf').onclick=()=>{const x={lignes:cpLignes()};CPF.forEach(k=>x[k==='titrel'?'titre':k]=$('cp_'+k).value.trim());
+ if(!x.titre)return say('Indiquez le titre de la leçon.');livrePdf(cpPdf(x),cpNomPdf(x))};
 $('cp_save').onclick=async()=>{const c=$('p_cl').value,x={lignes:cpLignes()};CPF.forEach(k=>x[k==='titrel'?'titre':k]=$('cp_'+k).value.trim());
  if(!c)return say('Aucune classe.');if(!x.date||!x.titre)return say('Indiquez la date et le titre de la leçon.');
  try{localStorage.setItem('region_'+pT.uid,x.region)}catch(e){}
@@ -1003,7 +1021,7 @@ async function pgCharge(){const c=$('p_cl').value,mois=$('pg_mois').value,tour=+
 $('pg_mois').onchange=pgCharge;
 $('pg_save').onclick=async()=>{const P={};[...$('pg_body').rows].forEach(tr=>{const o={};tr.querySelectorAll('input').forEach(i=>o[i.dataset.k]=i.value.trim());P[tr.dataset.m]=o});
  await cpEcrit(pT.dir,$('p_cl').value,$('pg_mois').value,{P},'Progression enregistrée')};
-function pVue(v){['menu','appel','notes','cahier','prog'].forEach(k=>$('pv_'+k).hidden=k!==(v||'menu'));$('pv_back').hidden=!v;window.scrollTo(0,0)}
+function pVue(v){['menu','appel','notes','cahier','prog'].forEach(k=>$('pv_'+k).hidden=k!==(v||'menu'));$('pv_back').hidden=!v;if(v==='cahier')cpAjuste();window.scrollTo(0,0)}
 document.querySelectorAll('[data-vue]').forEach(b=>b.onclick=()=>pVue(b.dataset.vue));$('pv_back').onclick=()=>pVue('');
 /* contrôle par le directeur */
 let dcN=0;
