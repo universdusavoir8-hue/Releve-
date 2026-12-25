@@ -111,11 +111,11 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 @media print{body.nonpaye>*{display:none!important}body.nonpaye>#nonpaye{display:block!important}}
 @media print{#cg td input{border:0}#cs table{min-width:0;font-size:10px}#cs td input{width:100%}#ev table{min-width:0;font-size:8px}#ev td input{width:100%}#tx table{min-width:0;font-size:10px}#tx td input{width:100%}#st table{min-width:0;font-size:9px}#st td input,#st td input.nm,#st td input.mini{width:100%}#sx table{min-width:0;font-size:8px}#sx td input{width:100%}#ts table{min-width:0;font-size:10px}#ts td input,#ts td input.cl,#ts td input.mini{width:100%}@page{size:A4 landscape;margin:10mm}.noprint{display:none!important}body{padding:0}table{min-width:0;font-size:11px}td input{width:100%;background:none}.wrap{overflow:visible}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{grid-template-columns:repeat(3,1fr)}}
 /* cartes du dossier école : même présentation que le tableau de bord */
-#el .cartes{display:flex;flex-wrap:wrap;gap:14px 10px;padding:14px 4px}
-#el .cartes button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:2cm;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;cursor:pointer;color:#1f3324}
-#el .cartes .ic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.5cm;height:2cm;background:#fff;border:1px solid #d5e0c6;border-top:5px solid #5a9e4b;border-radius:10px;box-shadow:0 2px 6px rgba(47,93,58,.12);font-size:26px}
-#el .cartes b{font-size:11px;line-height:1.2;text-align:center}
-#el .cartes button:active .ic{background:#eef4e2}
+:is(#el,#prof) .cartes{display:flex;flex-wrap:wrap;gap:14px 10px;padding:14px 4px}
+:is(#el,#prof) .cartes button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:2cm;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;cursor:pointer;color:#1f3324}
+:is(#el,#prof) .cartes .ic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.5cm;height:2cm;background:#fff;border:1px solid #d5e0c6;border-top:5px solid #5a9e4b;border-radius:10px;box-shadow:0 2px 6px rgba(47,93,58,.12);font-size:26px}
+:is(#el,#prof) .cartes b{font-size:11px;line-height:1.2;text-align:center}
+:is(#el,#prof) .cartes button:active .ic{background:#eef4e2}
 #dire .sk-cles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:520px}
 #dire .sk-cles div{background:#fff;border:1px solid #d5e0c6;border-top:5px solid #5a9e4b;border-radius:10px;padding:10px;text-align:center}
 #dire .sk-cles b{display:block;font-size:20px;color:#1f4a2c}#dire .sk-cles span{font-size:12px;color:#4b5f4f}
@@ -126,6 +126,9 @@ body{padding-bottom:80px}
 @media print{button[id$="_back"],button#tohome,button#back{display:none}body{padding-bottom:0}}
 .cp-zone{display:block;max-width:640px;margin:8px 0;font-weight:bold}.cp-zone textarea{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:8px;font:inherit;font-weight:normal;border:1px solid #bbc8b0;border-radius:8px;background:#fff;color:#111}
 .cp-carte{max-width:640px;margin:8px 0;padding:10px;background:#fff;border:1px solid #d5e0c6;border-radius:10px;color:#111}.cp-carte summary{font-weight:bold;cursor:pointer}.cp-carte p{white-space:pre-wrap;margin:8px 0}
+.cp-carte .cp-zone input{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:8px;font:inherit;font-weight:normal;border:1px solid #bbc8b0;border-radius:8px;background:#fff;color:#111}
+.cp-table{min-width:900px;font-size:12px}.cp-table td{white-space:pre-wrap;vertical-align:top;text-align:left}
+details.cp-carte{max-width:100%}
 </style>
 </head>
 <body>
@@ -407,32 +410,43 @@ body{padding-bottom:80px}
 <div class="bar noprint"><button type="button" id="p_out" class="sec">Se déconnecter</button></div>
 <h2>Espace enseignant</h2>
 <p id="p_nom" style="font-weight:bold"></p>
+<div class="head"><label>Ma classe <select id="p_cl"></select></label></div>
+<div id="pv_menu"><div class="cartes noprint"><button type="button" data-vue="appel"><span class="ic">📋</span><b>Appel</b></button><button type="button" data-vue="notes"><span class="ic">📝</span><b>Notes</b></button><button type="button" data-vue="cahier"><span class="ic">📒</span><b>Cahier de préparation</b></button><button type="button" data-vue="prog"><span class="ic">📈</span><b>Progression</b></button></div>
 <h3>📣 Messages du directeur</h3>
 <div id="p_msgs"></div>
-<div class="bar noprint"><button type="button" class="sec" data-va="p_body">Appel</button><button type="button" class="sec" data-va="pn_titre">Notes</button><button type="button" class="sec" data-va="cp_titre">Cahier de préparation</button><button type="button" class="sec" data-va="pg_titre">Progression</button></div>
-<div class="head"><label>Ma classe <select id="p_cl"></select></label><label>Date <input id="p_date" type="date"></label></div>
+</div>
+<div id="pv_appel" hidden>
+<h2>📋 Appel</h2>
+<div class="head"><label>Date <input id="p_date" type="date"></label></div>
 <p id="p_eff" style="font-weight:bold"></p>
 <table><thead><tr><th>Élève</th><th>Statut</th><th>Retard (min)</th></tr></thead><tbody id="p_body"></tbody></table>
 <div class="bar"><button type="button" id="p_save">Enregistrer l'appel</button></div>
+</div>
+<div id="pv_notes" hidden>
 <h2 id="pn_titre">Notes pour les bulletins</h2>
 <div class="head"><label>Trimestre <select id="p_trim"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label><label>Matière <select id="p_mat"></select></label></div>
 <div class="bar"><button type="button" id="p_mod" class="sec">Télécharger le modèle Excel</button><label class="file">📥 Ajouter le fichier Excel des notes<input id="p_xl" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label></div>
 <p id="p_etat" style="font-weight:bold"></p>
 <table><thead><tr><th>Élève</th><th id="p_sur">Note</th></tr></thead><tbody id="p_notes"></tbody></table>
 <div class="bar"><button type="button" id="p_nsave">Enregistrer les notes</button></div>
+</div>
+<div id="pv_cahier" hidden>
 <h2 id="cp_titre">📒 Cahier de préparation</h2>
-<div class="head"><label>Date de la leçon <input id="cp_date" type="date"></label><label>Matière <select id="cp_mat"></select></label><label>Titre de la leçon <input id="cp_titrel"></label></div>
-<label class="cp-zone">Objectif<textarea id="cp_obj" rows="2"></textarea></label>
-<label class="cp-zone">Matériel<textarea id="cp_mater" rows="2"></textarea></label>
-<label class="cp-zone">Déroulement<textarea id="cp_der" rows="5"></textarea></label>
-<label class="cp-zone">Évaluation<textarea id="cp_eval" rows="2"></textarea></label>
+<div class="head"><label>Région (DREN de) <input id="cp_region"></label><label>Date de la leçon <input id="cp_date" type="date"></label><label>Fiche N° <input id="cp_fiche"></label><label>Discipline <select id="cp_mat"></select></label><label>Matière <input id="cp_matiere"></label><label>Chapitre <input id="cp_chap"></label><label>Titre <input id="cp_titrel"></label><label>Séance <input id="cp_seance"></label><label>Durée <input id="cp_duree"></label><label>Référence <input id="cp_ref"></label></div>
+<label class="cp-zone">Objectif<textarea id="cp_obj" rows="3"></textarea></label>
+<h3>Stratégie</h3>
+<div id="cp_etapes"></div>
 <div class="bar"><button type="button" id="cp_save">Enregistrer la préparation</button><button type="button" id="cp_new" class="sec">Nouvelle préparation</button></div>
 <p id="cp_etat" style="font-weight:bold;white-space:pre-line"></p>
 <div id="cp_liste"></div>
+</div>
+<div id="pv_prog" hidden>
 <h2 id="pg_titre">📈 Progression mensuelle</h2>
 <div class="head"><label>Mois <input id="pg_mois" type="month"></label></div>
 <div class="wrap"><table><thead><tr><th>Matière</th><th>Leçons prévues</th><th>Leçons faites</th><th>Taux</th><th>Observations</th></tr></thead><tbody id="pg_body"></tbody></table></div>
 <div class="bar"><button type="button" id="pg_save">Enregistrer la progression</button></div>
+</div>
+<button type="button" id="pv_back" class="sec" hidden>← Espace enseignant</button>
 <div style="height:60px"></div>
 </div>
 <div id="par" hidden>
@@ -907,18 +921,61 @@ const moisFr=m=>new Date(m+'-15').toLocaleDateString('fr-FR',{month:'long',year:
 const jourFr=d=>d.split('-').reverse().join('/');
 async function cpLire(dir,c,mois){try{const x=await lireDoc(cpDoc(dir,c,mois));return x.exists()?x.data():{}}catch(e){if(e&&e.code==='permission-denied')throw e;return null}}
 const cpListe=d=>Object.entries(d.L||{}).filter(([,x])=>x).sort((a,b)=>b[1].date.localeCompare(a[1].date));
+const CPT=['Objectif','Étapes','Durée','Activités','Situations','Techniques','Supports','Observations'];
+const cpEntete=x=>[['Discipline',x.mat],['Matière',x.matiere],['Chapitre',x.chap],['Titre',x.titre],['Séance',x.seance],['Durée',x.duree],['Référence',x.ref]].filter(([,v])=>v);
+const cpRangs=x=>CPE.map((e,i)=>{const l=x.lignes?.[i]||cpDefaut(e);return [i?'':x.obj||'',e[0],l.dur,e[2],l.sit,l.tech,l.sup,l.obs]});
+function cpFiche(c,x){const p=(l,v)=>{const q=document.createElement('p'),b=document.createElement('b');b.textContent=l+' : ';q.append(b,v);c.appendChild(q)};
+ if(!x.lignes){[['Objectif',x.obj],['Matériel',x.mater],['Déroulement',x.der],['Évaluation',x.eval]].forEach(([l,v])=>v&&p(l,v));return}
+ if(x.fiche)p('Fiche N°',x.fiche);cpEntete(x).forEach(([l,v])=>p(l,v));
+ const w=document.createElement('div');w.className='wrap';const t=document.createElement('table');t.className='cp-table';w.appendChild(t);c.appendChild(w);
+ const h=t.createTHead().insertRow();CPT.forEach(v=>h.appendChild(document.createElement('th')).textContent=v);const R=cpRangs(x),corps=t.createTBody();
+ R.forEach((r,i)=>{const tr=corps.insertRow();r.forEach((v,j)=>{if(!j&&i)return;const td=tr.insertCell();td.textContent=v;if(!j)td.rowSpan=R.length})})}
+function cpPdf(x){
+ const W=842,H=595,M=24,larg=[80,68,38,98,272,80,90,68];
+ const net=t=>String(t??'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/œ/g,'oe').replace(/[–—]/g,'-');
+ const e2=t=>net(t).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(t,z)=>[...t].reduce((a,h)=>a+(/\d/.test(h)?.556:/[ .,:;'|!il]/.test(h)?.28:/[A-ZÀ-Ü]/.test(h)?.7:/[mw]/.test(h)?.8:.52),0)*z;
+ const coupe=(t,w,z)=>{const out=[];net(t).split('\n').forEach(par=>{let l='';par.split(/\s+/).forEach(m=>{const n=l?l+' '+m:m;if(tw(n,z)<=w){l=n;return}if(l)out.push(l);l=m;while(tw(l,z)>w&&l.length>1){let k=l.length-1;while(k>1&&tw(l.slice(0,k),z)>w)k--;out.push(l.slice(0,k));l=l.slice(k)}});out.push(l)});return out};
+ const pages=[];let c='',y=0;
+ const text=(t,px,py,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${px.toFixed(1)} ${(H-py).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const rect=(px,py,w,h,fond)=>{if(fond)c+=`0.91 g ${px} ${H-py-h} ${w} ${h} re f 0 g\n`;c+=`${px} ${H-py-h} ${w} ${h} re S\n`};
+ const tete=()=>{c='0.5 w\n';const t="Direction Régionale de l'Éducation Nationale, de l'Alphabétisation, de l'Enseignement Professionnel et de la promotion des Langues Nationales"+(x.region?' de '+x.region:'');
+  y=M+8;coupe(t,W-2*M,9).forEach(l=>{text(l,M,y,9,0);y+=11});c+=`${M} ${H-y+5} m ${W-M} ${H-y+5} l S\n`;y+=8};
+ const titres=()=>{let px=M;CPT.forEach((t,i)=>{rect(px,y,larg[i],16,1);text(t,px+3,y+11,8.5,1);px+=larg[i]});y+=16};
+ const trait=(a,b,d,e)=>{c+=`${a} ${H-b} m ${d} ${H-e} l S\n`};const cote=h=>{trait(M,y,M,y+h);trait(M+larg[0],y,M+larg[0],y+h)};
+ const fin=()=>{trait(M,y,M+larg[0],y);pages.push(c)};
+ tete();if(x.fiche)text('Fiche : N° '+x.fiche,W-M-110,y+4,10,1);
+ cpEntete(x).forEach(([l,v])=>coupe(l+' : '+v,600,10).forEach(q=>{text(q,M,y+4,10,0);y+=13}));
+ y+=8;text('STRATÉGIE',W/2-30,y,10,1);y+=8;titres();
+ const Z=8.5,pas=11,bas=H-M;let reste=coupe(x.obj||'',larg[0]-6,Z);
+ cpRangs(x).forEach(r=>{let col=r.map((v,i)=>i?coupe(v,larg[i]-6,Z):[]);col[0]=reste;
+  let n=Math.max(1,...col.slice(1).map(a=>a.length));
+  for(;;){let place=Math.floor((bas-y-6)/pas);if(place<Math.min(n,3)){fin();tete();titres();place=Math.floor((bas-y-6)/pas)}
+   const k=Math.min(n,place),h=k*pas+6;let px=M;col.forEach((a,i)=>{if(i)rect(px,y,larg[i],h);else cote(h);a.slice(0,k).forEach((q,j)=>text(q,px+3,y+11+j*pas,Z,0));px+=larg[i]});y+=h;col=col.map(a=>a.slice(k));n-=k;if(n<=0)break}
+  reste=col[0]});
+ while(reste.length){let place=Math.floor((bas-y-6)/pas);if(place<1){fin();tete();titres();place=Math.floor((bas-y-6)/pas)}const k=Math.min(reste.length,place),h=k*pas+6;cote(h);reste.slice(0,k).forEach((q,j)=>text(q,M+3,y+11+j*pas,Z,0));reste=reste.slice(k);y+=h}
+ fin();return pdfBlobN(pages,W,H)}
+const cpNomPdf=x=>'Preparation '+(x.titre||'lecon').replace(/[^\p{L}\d\- ]/gu,' ').replace(/\s+/g,' ').trim().slice(0,50)+'.pdf';
 function cpCartes(box,d,actions){box.textContent='';const L=cpListe(d);if(!L.length){box.textContent='Aucune préparation pour ce mois.';return}
- L.forEach(([id,x])=>{const c=document.createElement('details');c.className='cp-carte';const t=document.createElement('summary');t.textContent=`${jourFr(x.date)} · ${x.mat} · ${x.titre}`;c.appendChild(t);
-  [['Objectif',x.obj],['Matériel',x.mater],['Déroulement',x.der],['Évaluation',x.eval]].forEach(([l,v])=>{if(!v)return;const p=document.createElement('p'),b=document.createElement('b');b.textContent=l+' : ';p.append(b,v);c.appendChild(p)});
-  if(actions){const bar=document.createElement('div');bar.className='bar';actions.forEach(([l,f])=>{const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=l;b.onclick=()=>f(id,x);bar.appendChild(b)});c.appendChild(bar)}
+ L.forEach(([id,x])=>{const c=document.createElement('details');c.className='cp-carte';const t=document.createElement('summary');t.textContent=`${jourFr(x.date)} · ${x.mat} · ${x.titre}`;c.appendChild(t);cpFiche(c,x);
+  const bar=document.createElement('div');bar.className='bar';[...(x.lignes?[['PDF',()=>livrePdf(cpPdf(x),cpNomPdf(x))]]:[]),...(actions||[])].forEach(([l,f])=>{const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=l;b.onclick=()=>f(id,x);bar.appendChild(b)});c.appendChild(bar);
   box.appendChild(c)})}
 const cpVisa=d=>d&&d.V?`✅ Cahier visé par le directeur le ${jourFr(d.V.d)}${d.V.o?' : '+d.V.o:''}`:'';
-const CPF=['date','mat','titrel','obj','mater','der','eval'];
+const CPF=['region','date','fiche','mat','matiere','chap','titrel','seance','duree','ref','obj'];
+/* étapes du modèle : [étape, durée, activité, technique, supports] */
+const CPE=[['Calcul mental','5 MN','Résolution mentale','PLM','Ardoises, craies'],['Prérequis','10 MN','Contrôle des acquis','PLM',''],['Savoirs nouveaux','35 MN','Exploitation de la situation et découverte de la nouvelle acquisition','Brainstorming',''],['','','Schématisation','',''],['','','Récapitulation','','Ardoises, craies'],['','','Renforcement','Travail individuel','Ardoises, craies'],['Évaluation','10 MN','Exercice de contrôle','Travail individuel','']];
+const CPC=[['dur','Durée'],['sit','Situations'],['tech','Techniques'],['sup','Supports'],['obs','Observations']];
+const cpDefaut=([,dur,,tech,sup])=>({dur,sit:'',tech,sup,obs:''});
+CPE.forEach((e,i)=>{const d=document.createElement('div');d.className='cp-carte';const t=document.createElement('b');t.textContent=(e[0]?e[0]+' — ':'')+e[2];d.appendChild(t);
+ CPC.forEach(([k,l])=>{if(k==='dur'&&!e[0])return;const z=document.createElement('label');z.className='cp-zone';z.textContent=l;const c=document.createElement(k==='sit'?'textarea':'input');if(k==='sit')c.rows=3;c.id='cpl'+i+'_'+k;z.appendChild(c);d.appendChild(z)});$('cp_etapes').appendChild(d)});
+const cpLignes=()=>CPE.map((e,i)=>{const o={};CPC.forEach(([k])=>o[k]=$('cpl'+i+'_'+k)?.value.trim()||'');return o});
 let cpD={},cpId=null,cpN=0,pgN=0;
 const cpBrouillon=()=>'cahier_'+pT.uid+'_'+$('p_cl').value;
-const cpGarde=()=>{const o={id:cpId};CPF.forEach(k=>o[k]=$('cp_'+k).value);try{localStorage.setItem(cpBrouillon(),JSON.stringify(o))}catch(e){}};
+const cpGarde=()=>{const o={id:cpId,lignes:cpLignes()};CPF.forEach(k=>o[k]=$('cp_'+k).value);try{localStorage.setItem(cpBrouillon(),JSON.stringify(o))}catch(e){}};
 const cpMats=c=>(pModele(c)?.mat||[]).map(m=>m[0]).filter(Boolean);
-function cpForm(x,id){cpId=id||null;CPF.forEach(k=>{const v=k==='titrel'?x?.titre??x?.titrel:x?.[k];if(k==='date')$('cp_date').value=v||aToday();else if(k!=='mat')$('cp_'+k).value=v||''});if(x?.mat)$('cp_mat').value=x.mat}
+const cpReg=()=>{try{return localStorage.getItem('region_'+pT.uid)||''}catch(e){return ''}};
+function cpForm(x,id){cpId=id||null;CPF.forEach(k=>{const v=k==='titrel'?x?.titre??x?.titrel:x?.[k];if(k==='date')$('cp_date').value=v||aToday();else if(k==='region')$('cp_region').value=v??cpReg();else if(k!=='mat')$('cp_'+k).value=v||''});
+ if(x?.mat)$('cp_mat').value=x.mat;CPE.forEach((e,i)=>{const l=x?.lignes?.[i]||cpDefaut(e);CPC.forEach(([k])=>{const c=$('cpl'+i+'_'+k);if(c)c.value=l[k]||''})})}
 function cpStart(){const c=$('p_cl').value,sel=$('cp_mat');sel.length=0;const M=cpMats(c);(M.length?M:['Activité']).forEach(m=>sel.add(new Option(m,m)));
  let b=null;try{b=JSON.parse(localStorage.getItem(cpBrouillon()))}catch(e){}cpForm(b,b?.id);if(!$('pg_mois').value)$('pg_mois').value=aToday().slice(0,7);cpCharge();pgCharge()}
 async function cpCharge(){const c=$('p_cl').value,mois=$('cp_date').value.slice(0,7),tour=++cpN;cpD={};$('cp_liste').textContent='';$('cp_etat').textContent='';if(!c||!mois)return;
@@ -929,11 +986,12 @@ function cpRender(mois){$('cp_etat').textContent=`${cpListe(cpD).length} prépar
   if(await cpEcrit(pT.dir,$('p_cl').value,x.date.slice(0,7),{L:{[id]:null}},'Préparation supprimée')){cpD.L[id]=null;if(cpId===id){cpForm(null);cpGarde()}cpRender(mois)}}]])}
 async function cpEcrit(dir,c,mois,donnees,fait){try{const ok=await envoyer(F.setDoc(cpDoc(dir,c,mois),donnees,{merge:true}));say(enregistre(fait,ok));return true}
  catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé par Firebase.':'Enregistrement impossible : vérifiez votre connexion Internet.');return false}}
-CPF.forEach(k=>$('cp_'+k).addEventListener('input',cpGarde));
+CPF.forEach(k=>$('cp_'+k).addEventListener('input',cpGarde));$('cp_etapes').addEventListener('input',cpGarde);
 $('cp_date').onchange=()=>{cpGarde();cpCharge()};
-$('cp_new').onclick=async()=>{if(($('cp_titrel').value||$('cp_der').value)&&!await sure('Effacer le formulaire pour une nouvelle préparation ? Ce qui n\'est pas enregistré sera perdu.'))return;cpForm(null);cpGarde()};
-$('cp_save').onclick=async()=>{const c=$('p_cl').value,x={date:$('cp_date').value,mat:$('cp_mat').value,titre:$('cp_titrel').value.trim(),obj:$('cp_obj').value.trim(),mater:$('cp_mater').value.trim(),der:$('cp_der').value.trim(),eval:$('cp_eval').value.trim()};
+$('cp_new').onclick=async()=>{if(($('cp_titrel').value||cpLignes().some(l=>l.sit))&&!await sure('Effacer le formulaire pour une nouvelle préparation ? Ce qui n\'est pas enregistré sera perdu.'))return;cpForm(null);cpGarde()};
+$('cp_save').onclick=async()=>{const c=$('p_cl').value,x={lignes:cpLignes()};CPF.forEach(k=>x[k==='titrel'?'titre':k]=$('cp_'+k).value.trim());
  if(!c)return say('Aucune classe.');if(!x.date||!x.titre)return say('Indiquez la date et le titre de la leçon.');
+ try{localStorage.setItem('region_'+pT.uid,x.region)}catch(e){}
  const mois=x.date.slice(0,7),id=cpId||'p'+Date.now().toString(36);
  if(await cpEcrit(pT.dir,c,mois,{L:{[id]:x}},'Préparation enregistrée')){cpD.L={...cpD.L,[id]:x};cpForm(null);$('cp_date').value=x.date;cpGarde();cpRender(mois)}};
 const pgTaux=(p,e)=>p>0?String(Math.round(e*1000/p)/10).replace('.',',')+' %':'';
@@ -945,7 +1003,8 @@ async function pgCharge(){const c=$('p_cl').value,mois=$('pg_mois').value,tour=+
 $('pg_mois').onchange=pgCharge;
 $('pg_save').onclick=async()=>{const P={};[...$('pg_body').rows].forEach(tr=>{const o={};tr.querySelectorAll('input').forEach(i=>o[i.dataset.k]=i.value.trim());P[tr.dataset.m]=o});
  await cpEcrit(pT.dir,$('p_cl').value,$('pg_mois').value,{P},'Progression enregistrée')};
-document.querySelectorAll('[data-va]').forEach(b=>b.onclick=()=>$(b.dataset.va).scrollIntoView({behavior:'smooth'}));
+function pVue(v){['menu','appel','notes','cahier','prog'].forEach(k=>$('pv_'+k).hidden=k!==(v||'menu'));$('pv_back').hidden=!v;window.scrollTo(0,0)}
+document.querySelectorAll('[data-vue]').forEach(b=>b.onclick=()=>pVue(b.dataset.vue));$('pv_back').onclick=()=>pVue('');
 /* contrôle par le directeur */
 let dcN=0;
 function dcMenu(){const s=$('dc_cl'),was=s.value;s.length=0;lNames().forEach(c=>{if(lEff(c).t)s.add(new Option(c,c))});if([...s.options].some(o=>o.value===was))s.value=was;if(!$('dc_mois').value)$('dc_mois').value=aToday().slice(0,7)}
@@ -1545,7 +1604,7 @@ async function pStart(u,t){
  if(!t.actif)return waitScreen('<b>Compte désactivé</b><div>Adressez-vous à votre directeur.</div>');
  pT={uid:u.uid,...t};gate.hidden=true;homeUser=null;nav('prof');$('pay').hidden=true;document.body.classList.remove('nonpaye');
  $('p_nom').textContent=t.nom+(t.ecole?' — École de '+t.ecole:'');
- const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();cpStart();pMsgs();await Promise.all([pLoad(),pNLoad()])}
+ const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();pVue('');cpStart();pMsgs();await Promise.all([pLoad(),pNLoad()])}
 async function pLoad(){
  const c=$('p_cl').value,d=$('p_date').value,body=$('p_body');body.textContent='';$('p_eff').textContent='Chargement…';pDay={};if(!c||!d)return;
  let R=[],old={};
