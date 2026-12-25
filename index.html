@@ -277,6 +277,8 @@ details.cp-carte{max-width:100%}
 <h2 id="v_titre">Synthèse de l'évaluation</h2>
 <p class="noprint" style="font-size:13px;color:#1b5e20"><b>Une ligne par niveau :</b> saisissez les garçons (G) et les filles (F) : inscrits, absents, puis le nombre d'élèves de chaque tranche de moyenne. Les élèves ayant composé, les totaux (T) et les pourcentages se calculent tout seuls.</p>
 <div id="v_tabs"></div>
+<div class="head" style="margin-top:14px"><label>Fait à <input id="v_lieu"></label><label>Le <input id="v_date" type="date"></label><label>Le Directeur / La Directrice (nom) <input id="v_dir"></label></div>
+<div class="sign"><b>Signature du Directeur</b><div style="height:60px"></div></div>
 <p id="v_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div style="height:60px"></div>
 </div>
@@ -898,7 +900,7 @@ $('x_pdf').onclick=()=>livrePdf(xPdf(),'Secteur pedagogique '+($('x_mois').value
 
 /* ---------- synthèse de l'évaluation (école primaire) : une ligne par niveau ---------- */
 const VLV=['CI','CP','CE1','CE2','CM1','CM2'];
-const VF=['im','if','am','af','wm','wf','xm','xf','ym','yf','zm','zf'],VH=['reg','iden','icep','sp','ecole','classe','annee','tri'];
+const VF=['im','if','am','af','wm','wf','xm','xf','ym','yf','zm','zf'],VH=['reg','iden','icep','sp','ecole','classe','annee','tri','lieu','date','dir'];
 const vIds=[...VH.map(k=>'v_'+k),...VLV.flatMap((_,i)=>VF.map(f=>`n${i}_${f}`))];
 const VBR=['w','x','y','z'];
 const VTITLES=['Nombre d\'élèves\ninscrits','Nombre d\'élèves\nabsents','Nombre d\'élèves\nayant\ncomposé','Nombre d\'élèves\nayant obtenu\nune moyenne M\n< 4/10','%','Nombre d\'élèves\nayant obtenu\nune moyenne M\n≥ 4/10 et\n≤ 4,49','%','Nombre d\'élèves\nayant obtenu\nune moyenne M\n≥ 4,5/10 et\n≤ 4,99','%','Nombre d\'élèves\nayant obtenu\nune moyenne M\n≥ 5/10','%'];
@@ -1172,8 +1174,8 @@ function vPdf(){
  [...VLV,'TOTAL'].forEach((nv,i)=>{const tot=i===VLV.length;cell(nv,X[0],y,wd[0],rh,1,1,8);
   for(let j=0;j<33;j++){const f=VIN[j];cell(f&&!tot?v(`n${i}_${f}`):$(`vc${i}_${j}`).textContent,X[1+j],y,wd[1],rh,tot,tot,7.5)}y+=rh});
  y+=26;
- text('FAIT A ................................................, LE .......... / .......... / 20.....',M+200,y,9,0);
- text('LE/LA TITULAIRE DE LA CLASSE',M,y+30,9,1);text('LE/LA DIRECTEUR(TRICE)',M+580,y+30,9,1);
+ text('FAIT À '+(v('v_lieu')||'................................................')+', LE '+(v('v_date')?v('v_date').split('-').reverse().join('/'):'.......... / .......... / 20.....'),M+200,y,9,0);
+ text('LE/LA TITULAIRE DE LA CLASSE',M,y+30,9,1);text('SIGNATURE DU DIRECTEUR',M+580,y+30,9,1);if(v('v_dir'))text(v('v_dir'),M+580,y+78,9,0);
  return pdfBlobN([c],W,H);
 }
 $('v_pdf').onclick=()=>livrePdf(vPdf(),'Synthese evaluation '+(($('v_tri').value+' '+$('v_annee').value).replace(/[^\p{L}\d\- ]/gu,'').trim()||'ecole')+'.pdf');
