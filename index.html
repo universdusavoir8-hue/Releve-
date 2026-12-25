@@ -132,6 +132,7 @@ body{padding-bottom:80px}
 #cp_form th,#cp_form td{border:1px solid #777;padding:3px;vertical-align:top;text-align:left;overflow-wrap:break-word}
 #cp_form th:nth-child(1){width:110px}#cp_form th:nth-child(2){width:90px}#cp_form th:nth-child(3){width:55px}#cp_form th:nth-child(4){width:125px}#cp_form th:nth-child(5){width:280px}#cp_form th:nth-child(6){width:105px}#cp_form th:nth-child(7){width:100px}#cp_form th:nth-child(8){width:95px}
 #cp_form textarea{display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:3px;border:0;border-radius:0;background:#f7faf3;color:#111;font:inherit;resize:none;overflow:hidden}
+#sa_t{min-width:1000px}#sa_t th{background:#e6efdc;font-size:11px;padding:3px}#sa_t td{text-align:center;padding:3px}#sa_t td input{width:64px}#sa_t td input.nm{width:130px;text-align:left}#sa_t td.r,#sa_t tfoot td{background:#f4f8ee;font-weight:bold}
 .cp-table{min-width:900px;font-size:12px}.cp-table td{white-space:pre-wrap;vertical-align:top;text-align:left}
 details.cp-carte{max-width:100%}
 </style>
@@ -154,6 +155,7 @@ details.cp-carte{max-width:100%}
 <h3 class="sec3">🏫 ÉCOLE PRIMAIRE</h3>
 <div class="grid">
 <button type="button" class="tile" id="h_rel"><span class="ic">📊</span><b>Relevé mensuel</b><span>Présences et absences du mois, totaux et pourcentages</span><em id="h_n1"></em></button>
+<button type="button" class="tile" id="h_sa"><span class="ic">🧾</span><b>Synthèse des absences</b><span>Synthèse mensuelle des présences et absences par école</span><em id="h_n10"></em></button>
 <button type="button" class="tile" id="h_ts"><span class="ic">🕒</span><b>Temps scolaire</b><span>Fiche de synthèse : temps dû, perdu et effectué</span><em id="h_n2"></em></button>
 <button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
 <button type="button" class="tile" id="h_tx"><span class="ic">📈</span><b>Taux d'exécution</b><span>Leçons prévues, exécutées et taux par classe</span><em id="h_n6"></em></button>
@@ -309,6 +311,14 @@ details.cp-carte{max-width:100%}
 <div class="wrap"><table id="g_tab"><thead><tr><th>Matière</th><th>6e</th><th>5e</th><th>4e</th><th>3e</th><th>Moy. (%)</th></tr></thead><tbody id="g_body"></tbody></table></div>
 <p id="g_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div class="head"><label>Fait à <input id="g_lieu"></label><label>Le <input id="g_date" type="date"></label><label>Directeur / Directrice du CEG <input id="g_dir"></label></div>
+<div style="height:60px"></div>
+</div>
+<div id="sa" hidden>
+<div class="bar noprint"><button type="button" id="sa_back" class="sec">← Tableau de bord</button></div>
+<h2>Synthèse des absences du mois</h2>
+<div class="head"><label>École / Secteur <input id="sa_lieu"></label><label>Mois <input id="sa_mois" type="month"></label></div>
+<div class="wrap"><table id="sa_t"><thead><tr><th rowspan="2">Écoles</th><th rowspan="2">Nbre de demi-jours de classe du mois (1)</th><th colspan="4">RENSEIGNEMENTS GÉNÉRAUX</th><th colspan="3">RENSEIGNEMENTS SPÉCIAUX</th><th rowspan="2">Pourcentage des présences (9)</th><th rowspan="2">Pourcentage des absences (10)</th></tr><tr><th>Total des élèves qui ont fréquenté l'école pendant le mois (2)</th><th>Total des présences possibles au maximum (3)</th><th>Total des absences du mois (4)</th><th>Total des présences effectives (5)</th><th>Nbre d'élèves n'ayant jamais manqué la classe ou n'ayant pas manqué plus de 3 classes (6)</th><th>Nombre d'élèves ayant manqué plus de 3 classes (7)</th><th>Total des absences imputables aux élèves de la colonne 7 (8)</th></tr></thead><tbody id="sa_b"></tbody><tfoot id="sa_f"></tfoot></table></div>
+<div class="bar noprint"><button type="button" id="sa_add" class="sec">➕ Ajouter une ligne</button><button type="button" id="sa_save">Enregistrer</button><button type="button" id="sa_pdf">📄 Télécharger (PDF)</button></div>
 <div style="height:60px"></div>
 </div>
 <div id="el" hidden>
@@ -585,7 +595,11 @@ function box(text,two){return new Promise(done=>{$('dtxt').textContent=text;$('d
 const say=t=>box(t,false),sure=t=>box(t,true);
 
 /* ---------- PDF : téléchargement, puis choix « Ouvrir le fichier » ---------- */
+/* comptes non payés : ni téléchargement ni impression */
+function bloque(){if(!document.body.classList.contains('nonpaye'))return false;
+ sure('Les téléchargements et l\'impression sont réservés aux abonnés : 1000 F pour '+DUREE+' mois.\n\nTouchez OK pour envoyer votre preuve de paiement sur WhatsApp.').then(ok=>{if(ok)$('pay_wa').click()});return true}
 function livrePdf(blob,nom){
+ if(bloque())return;
  const url=URL.createObjectURL(blob);
  const a=document.createElement('a');a.href=url;a.download=nom;document.body.appendChild(a);a.click();a.remove();
  const f=new File([blob],nom,{type:'application/pdf'});
@@ -669,7 +683,7 @@ function pdfBlob(c,W,H){
  return new Blob([Uint8Array.from(out,ch=>ch.charCodeAt(0))],{type:'application/pdf'});
 }
 $('dlpdf').onclick=()=>livrePdf(makePdf(),'Releve '+($('mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
-$('print').onclick=()=>window.print();
+$('print').onclick=()=>{if(!bloque())window.print()};
 
 /* ---------- fiche de synthèse mensuelle du temps scolaire ---------- */
 const TN=15,TI=['cl','hf','tsu','fc','de'],TV=['du','pe','ef','c1','c2','c3','c4','c5'];
@@ -717,7 +731,7 @@ $('t_list').onchange=async e=>{const s=mem.ts[e.target.value];e.target.value='';
  if(s&&await sure('Ouvrir cette fiche ? La saisie non enregistrée sera remplacée.')){tsLoad(s);tsDraft()}};
 $('t_new').onclick=async()=>{if(!await sure('Nouvelle fiche ? Les classes et le temps dû sont gardés, le temps perdu et les causes sont effacés. Enregistrez d\'abord la fiche actuelle.'))return;
  for(let n=0;n<TN;n++)TV.filter(k=>k!=='du').forEach(k=>$(`t${n}_${k}`).value='');$('t_mois').value='';$('t_date').value='';tsRefresh();tsDraft()};
-$('t_print').onclick=()=>window.print();
+$('t_print').onclick=()=>{if(!bloque())window.print()};
 function tsPdf(){
  const W=842,H=595,M=22;let c='0.6 w\n';
  const v=id=>$(id).value,fr=d=>d.split('-').reverse().join('/');
@@ -2085,7 +2099,7 @@ function blXlsx(t){
   ['xl/styles.xml','<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>'],
   ['xl/worksheets/sheet1.xml',sheet]]);
 }
-$('b_model').onclick=()=>{const t=+$('b_trim').value,a=document.createElement('a');a.href=URL.createObjectURL(blXlsx(t));a.download='Notes '+(bl.classe||'CM').replace(/[^\p{L}\d\- ]/gu,'')+' trimestre '+(t+1)+'.xlsx';document.body.appendChild(a);a.click();a.remove()};
+$('b_model').onclick=()=>{if(bloque())return;const t=+$('b_trim').value,a=document.createElement('a');a.href=URL.createObjectURL(blXlsx(t));a.download='Notes '+(bl.classe||'CM').replace(/[^\p{L}\d\- ]/gu,'')+' trimestre '+(t+1)+'.xlsx';document.body.appendChild(a);a.click();a.remove()};
 
 /* ---------- direction : notes d'une classe depuis un fichier Excel ---------- */
 function nxMenu(){const s=$('nx_cl'),was=s.value;s.length=0;lNames().filter(c=>pModele(c)&&lEff(c).R.some(r=>r.n)).forEach(c=>s.add(new Option(c+' ('+lEff(c).t+')',c)));if([...s.options].some(o=>o.value===was))s.value=was;if(!s.length)s.add(new Option('Aucune classe avec des élèves',''))}
@@ -2094,7 +2108,7 @@ function nxMenu(){const s=$('nx_cl'),was=s.value;s.length=0;lNames().filter(c=>p
 function nxAvec(c,R,f,t=0,N={}){const avant=bl,M=pModele(c);bl={...blBlank('',Object.keys(BL_MOD).find(k=>BL_MOD[k]===M)),classe:c};
  bl.el=R.map((r,i)=>{const notes=[{},{},{}],o=N[aKey(r)]||{};bl.mat.forEach((m,j)=>{if(o[m.n]!==undefined)notes[t][j]=o[m.n]});return {id:'x'+i,nom:r.n,mle:r.m||'',notes,app:['','','']}});
  try{return f()}finally{bl=avant}}
-function nxModele(c,t,R,N){const a=document.createElement('a');a.href=URL.createObjectURL(nxAvec(c,R,()=>blXlsx(t),t,N));a.download='Notes '+c.replace(/[^\p{L}\d\- ]/gu,'')+' trimestre '+(t+1)+'.xlsx';document.body.appendChild(a);a.click();a.remove()}
+function nxModele(c,t,R,N){if(bloque())return;const a=document.createElement('a');a.href=URL.createObjectURL(nxAvec(c,R,()=>blXlsx(t),t,N));a.download='Notes '+c.replace(/[^\p{L}\d\- ]/gu,'')+' trimestre '+(t+1)+'.xlsx';document.body.appendChild(a);a.click();a.remove()}
 /* lit le fichier, montre ce qui sera ajouté, puis envoie ; renvoie les notes envoyées */
 async function nxImport(f,c,t,R,dir){const nomT=['1er','2ème','3ème'][t];let a,mat;
  try{if(/\.xls$/i.test(f.name))throw new Error('Ancien format .xls : dans Excel, faites « Enregistrer sous » au format .xlsx.');
@@ -2129,7 +2143,7 @@ $('p_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!
 const gate=$('gate');
 /* navigation : un seul écran à la fois */
 let homeUser=null;
-function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cg','el','abs','dire','ens','prof','par','parent','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
+function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cg','el','sa','abs','dire','ens','prof','par','parent','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
 function homeStats(){
  if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
  $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
@@ -2138,6 +2152,7 @@ function homeStats(){
  const t=(k,un,pl)=>k?k+' '+(k>1?pl:un):'Rien d\'enregistré';
  $('h_n1').textContent=t(n(mem.months),'mois enregistré','mois enregistrés');
  $('h_n2').textContent=t(n(mem.ts),'fiche enregistrée','fiches enregistrées');
+ $('h_n10').textContent=t(n(mem.sa),'mois enregistré','mois enregistrés');
  $('h_n4').textContent=t(n(mem.sx),'relevé enregistré','relevés enregistrés');
  $('h_n7').textContent=t(n(mem.ev),'fiche enregistrée','fiches enregistrées');
  $('h_n8').textContent=t(n(mem.cs),'fiche enregistrée','fiches enregistrées');
@@ -2146,7 +2161,7 @@ function homeStats(){
  $('h_n5').textContent=t(n(mem.st),'fiche enregistrée','fiches enregistrées');
  $('h_n3').textContent=t(n(mem.bl),'classe enregistrée','classes enregistrées');
 }
-function showGate(inner){document.getElementById('pay').hidden=true;$('home').hidden=true;gate.innerHTML=`<div class="card"><img src="cover.jpg" alt="" style="width:100%;height:auto;border-radius:10px;display:block;margin:0 0 10px"><h2 style="margin:0">monecoledigital.com</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('sx').hidden=true;$('st').hidden=true;$('tx').hidden=true;$('ev').hidden=true;$('bl').hidden=true;['cs','cg','el','abs','dire','ens','prof','par','parent'].forEach(k=>$(k).hidden=true)}
+function showGate(inner){document.getElementById('pay').hidden=true;$('home').hidden=true;gate.innerHTML=`<div class="card"><img src="cover.jpg" alt="" style="width:100%;height:auto;border-radius:10px;display:block;margin:0 0 10px"><h2 style="margin:0">monecoledigital.com</h2>${inner}</div>`;gate.hidden=false;$('app').hidden=true;$('admin').hidden=true;$('ts').hidden=true;$('sx').hidden=true;$('st').hidden=true;$('tx').hidden=true;$('ev').hidden=true;$('bl').hidden=true;['cs','cg','el','sa','abs','dire','ens','prof','par','parent'].forEach(k=>$(k).hidden=true)}
 
 if(CFG.apiKey.startsWith('COLLER')){
  showGate('<b>Configuration manquante</b><div>Le logiciel n\'est pas encore relié à Firebase. Suivez le « Guide de mise en ligne » pour coller votre configuration dans le fichier.</div>');
@@ -2190,7 +2205,7 @@ const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
 const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
 const isInternal=m=>String(m||'').endsWith(DOM);
 const MSG={'auth/invalid-credential':'Numéro ou code secret incorrect.','auth/wrong-password':'Numéro ou code secret incorrect.','auth/user-not-found':'Numéro ou code secret incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Code secret trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre code secret.'};
-let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},ab:{},bl:{}};
+let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},sa:{},ab:{},bl:{}};
 
 function authScreen(mode,legacy){
  const reg=mode==='register';
@@ -2262,7 +2277,7 @@ function bandeau(u,d){
  $('pay').hidden=paye;document.body.classList.toggle('nonpaye',!paye);
  if(paye)return;
  const fini=d.status==='approved';
- $('pay_txt').innerHTML=`<b>${fini?'Abonnement expiré le '+jour(d.fin):'Abonnement non payé'}</b><br>Vous pouvez voir et remplir l'application, mais le <b>PDF et l'impression sont bloqués</b>.<br>Réglez <b>1000 F</b> (valable ${DUREE} mois) au <b>${PAY_NUM}</b> par Nita, Amana, Airtel Money ou Wave, envoyez la preuve, puis touchez « Actualiser ».`;
+ $('pay_txt').innerHTML=`<b>${fini?'Abonnement expiré le '+jour(d.fin):'Abonnement non payé'}</b><br>Vous pouvez voir et remplir l'application, mais les <b>téléchargements et l'impression sont bloqués</b>.<br>Réglez <b>1000 F</b> (valable ${DUREE} mois) au <b>${PAY_NUM}</b> par Nita, Amana, Airtel Money ou Wave, envoyez la preuve, puis touchez « Actualiser ».`;
  $('pay_wa').onclick=()=>window.open('https://wa.me/'+normTel(PAY_NUM)+'?text='+encodeURIComponent(`Bonjour, je paie l'abonnement de 1000 F du logiciel de relevé (numéro ${telOf({tel:d.tel,email:u.email})}). Voici la preuve de paiement.`),'_blank');
  $('pay_rf').onclick=()=>enter(u).catch(fail);
 }
@@ -2278,9 +2293,9 @@ async function startApp(u,d){
  gate.hidden=true;homeUser={u,d};nav('home');
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
- mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},ab:{},bl:{}};
+ mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},sa:{},ab:{},bl:{}};
  try{const col=F.collection(db,'releves',u.uid,'mois');
-  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('AB '))mem.ab[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
+  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('SA '))mem.sa[m.slice(3)]=v.state;else if(m.startsWith('AB '))mem.ab[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
@@ -2308,12 +2323,55 @@ $('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='
  if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
 $('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
  C.forEach(c=>['j','ag','af'].forEach(k=>$(c+'_'+k).value=''));$('mois').value='';$('date').value='';$('all').value='';refresh();saveDraft()};
-$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cg:mem.cg,el:mem.el,ab:mem.ab,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
+$('exp').onclick=()=>{if(bloque())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cg:mem.cg,el:mem.el,sa:mem.sa,ab:mem.ab,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
 $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  f.text().then(async x=>{const d=JSON.parse(x);if(!d.months||!d.draft)throw 0;
-  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
+  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.sa||{}){await cloudSave('SA '+m,d.sa[m]);mem.sa[m]=d.sa[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
   menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
+/* ---------- synthèse mensuelle des absences ---------- */
+const SAH=["Écoles", "Nbre de demi-jours de classe du mois (1)", "Total des élèves qui ont fréquenté l'école pendant le mois (2)", "Total des présences possibles au maximum (3)", "Total des absences du mois (4)", "Total des présences effectives (5)", "Nbre d'élèves n'ayant jamais manqué la classe ou n'ayant pas manqué plus de 3 classes (6)", "Nombre d'élèves ayant manqué plus de 3 classes (7)", "Total des absences imputables aux élèves de la colonne 7 (8)", "Pourcentage des présences (9)", "Pourcentage des absences (10)"];
+const SAK=['ecole','dj','eleves','abs','reg','abs7'];
+const saN=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:null};
+/* colonnes 1 à 10 : 3 = 1×2, 5 = 3−4, 7 = 2−6, 9 = 5×100/3, 10 = 4×100/3 */
+function saCalc(o){const dj=saN(o.dj),el=saN(o.eleves),ab=saN(o.abs),rg=saN(o.reg),poss=dj!==null&&el!==null?dj*el:null,eff=poss!==null&&ab!==null?poss-ab:null;
+ return [o.ecole||'',dj,el,poss,ab,eff,rg,el!==null&&rg!==null?el-rg:null,saN(o.abs7),eff!==null&&poss?eff*100/poss:null,ab!==null&&poss?ab*100/poss:null]}
+const saT=(v,i)=>v===null?'':i===0?v:fmt(v);
+function saTotal(L){const R=L.map(saCalc),som=(i,f)=>{const v=R.filter(f||(()=>true)).map(r=>r[i]).filter(x=>x!==null);return v.length?v.reduce((a,b)=>a+b,0):null};
+ const plein=r=>r[3]!==null&&r[4]!==null,p=som(3,plein),a=som(4,plein);
+ return ['TOTAL',null,som(2),som(3),som(4),som(5),som(6),som(7),som(8),p?(p-a)*100/p:null,p?a*100/p:null]}
+const saLignes=()=>[...$('sa_b').rows].map(tr=>Object.fromEntries(SAK.map(k=>[k,tr.querySelector('[data-k="'+k+'"]').value.trim()])));
+const saCle=m=>'sa_'+cur.uid+'_'+m;
+function saMaj(){const L=saLignes();[...$('sa_b').rows].forEach((tr,n)=>saCalc(L[n]).forEach((v,i)=>{if([3,5,7,9,10].includes(i))tr.cells[i].textContent=saT(v,i)}));
+ const f=$('sa_f');f.textContent='';const tr=f.insertRow();saTotal(L).forEach((v,i)=>tr.insertCell().textContent=saT(v,i))}
+function saLigne(o){const tr=$('sa_b').insertRow();SAH.forEach((h,i)=>{const td=tr.insertCell(),k={0:'ecole',1:'dj',2:'eleves',4:'abs',6:'reg',8:'abs7'}[i];if(!k){td.className='r';return}
+ const c=document.createElement('input');c.dataset.k=k;c.value=o?.[k]||'';c.setAttribute('aria-label',h);if(i)c.inputMode='decimal';else c.className='nm';td.appendChild(c)})}
+function saCharge(){const m=$('sa_mois').value;let x=null;try{x=JSON.parse(localStorage.getItem(saCle(m)))}catch(e){}x=x||mem.sa[m];
+ $('sa_lieu').value=x?.lieu??($('ecole').value||'');$('sa_b').textContent='';const L=x?.lignes?.length?x.lignes:[{ecole:$('sa_lieu').value}];L.forEach(saLigne);saMaj()}
+const saEtat=()=>({lieu:$('sa_lieu').value.trim(),lignes:saLignes()});
+$('sa_t').addEventListener('input',()=>{saMaj();saGarde()});$('sa_lieu').addEventListener('input',()=>saGarde());
+function saGarde(){try{localStorage.setItem(saCle($('sa_mois').value),JSON.stringify(saEtat()))}catch(e){}}
+$('sa_mois').onchange=saCharge;$('sa_back').onclick=()=>nav('home');
+$('h_sa').onclick=()=>{if(!$('sa_mois').value)$('sa_mois').value=aToday().slice(0,7);nav('sa');saCharge()};
+$('sa_add').onclick=()=>{saLigne();saMaj()};
+$('sa_save').onclick=async()=>{const m=$('sa_mois').value;if(!m)return say('Choisissez le mois.');const x=saEtat();saGarde();
+ try{const ok=await cloudSave('SA '+m,x);mem.sa[m]=x;try{localStorage.removeItem(saCle(m))}catch(e){}say(enregistre('Synthèse enregistrée',ok))}catch(e){denied(e)}};
+function saPdf(x,mois){
+ const W=842,H=595,M=20,larg=[122,62,72,68,62,68,82,68,74,62,62];
+ const net=t=>String(t??'').replace(/[’‘]/g,"'").replace(/œ/g,'oe').replace(/[–—]/g,'-');
+ const e2=t=>net(t).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const coupe=(t,w,z)=>{const max=Math.max(3,Math.floor(w/(z*.55))),out=[];let l='';net(t).split(/\s+/).forEach(m=>{const n=l?l+' '+m:m;if(n.length<=max){l=n;return}if(l)out.push(l);l=m;while(l.length>max){out.push(l.slice(0,max));l=l.slice(max)}});out.push(l);return out};
+ const pages=[];let c='',y=0;
+ const text=(t,px,py,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${px.toFixed(1)} ${(H-py).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const rect=(px,py,w,h,fond)=>{if(fond)c+=`0.91 g ${px} ${H-py-h} ${w} ${h} re f 0 g\n`;c+=`${px} ${H-py-h} ${w} ${h} re S\n`};
+ const boite=(t,px,py,w,h,z,b,fond)=>{rect(px,py,w,h,fond);coupe(t,w-6,z).forEach((l,i)=>text(l,px+3,py+z+3+i*(z+2),z,b))};
+ const nom=new Date(mois+'-15').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+ const tete=()=>{c='0.5 w\n';text('SYNTHÈSE DES ABSENCES DU MOIS DE '+nom.toUpperCase(),M,34,13,1);text('École / Secteur : '+x.lieu,M,52,10,0);y=64;
+  const h1=16,h2=100;let px=M;SAH.forEach((h,i)=>{if(i<2||i>8)boite(h,px,y,larg[i],h1+h2,7.5,1,1);else boite(h,px,y+h1,larg[i],h2,7.5,0,1);px+=larg[i]});
+  const g=M+larg[0]+larg[1],g1=larg.slice(2,6).reduce((a,b)=>a+b),g2=larg.slice(6,9).reduce((a,b)=>a+b);boite('RENSEIGNEMENTS GÉNÉRAUX',g,y,g1,h1,8,1,1);boite('RENSEIGNEMENTS SPÉCIAUX',g+g1,y,g2,h1,8,1,1);y+=h1+h2};
+ const rang=(r,b)=>{const nl=coupe(r[0]||'',larg[0]-6,8.5),h=Math.max(18,nl.length*11+7);if(y+h>H-M){pages.push(c);tete()}let px=M;r.forEach((v,i)=>{boite(i?saT(v,i):v||'',px,y,larg[i],h,8.5,b||0,b);px+=larg[i]});y+=h};
+ tete();x.lignes.map(saCalc).filter(r=>r.some(v=>v!==null&&v!=='')).forEach(r=>rang(r));rang(saTotal(x.lignes),1);pages.push(c);return pdfBlobN(pages,W,H)}
+$('sa_pdf').onclick=()=>{const m=$('sa_mois').value;if(!m)return say('Choisissez le mois.');livrePdf(saPdf(saEtat(),m),'Synthese absences '+m+'.pdf')};
 $('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>blOuvre(false);$('h_car').onclick=()=>blOuvre(true);$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>vOuvre('home');$('h_syn').onclick=()=>vOuvre('el');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dVue('');dRender();dsRender();dcMenu();dcCharge();ntCharge();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
 /* installation comme application (sans APK) */
 let invite=null;
