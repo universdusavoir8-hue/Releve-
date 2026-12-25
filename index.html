@@ -348,7 +348,7 @@ body{padding-bottom:80px}
 <div id="dire" hidden>
 <div class="bar noprint"><button id="d_back" class="sec">← Dossier école</button></div>
 <h2>Direction de l'école</h2>
-<div class="bar noprint"><button type="button" id="sk_va">📈 Voir les statistiques</button><button type="button" id="dc_va" class="sec">📒 Contrôler les cahiers</button></div>
+<div class="bar noprint"><button type="button" id="sk_va">📈 Voir les statistiques</button><button type="button" id="dc_va" class="sec">📒 Contrôler les cahiers</button><button type="button" id="nt_va" class="sec">📣 Envoyer un message</button></div>
 <div class="head"><label>Date <input id="d_date" type="date"></label></div>
 <h2>Effectifs et présences du jour</h2>
 <div class="wrap"><table><thead><tr><th>Classe</th><th>G</th><th>F</th><th>Total</th><th>Présents</th><th>Absents</th><th>Retards</th></tr></thead><tbody id="d_day"></tbody></table></div>
@@ -371,6 +371,11 @@ body{padding-bottom:80px}
 <div id="dc_liste"></div>
 <label class="cp-zone">Observation du directeur<textarea id="dc_obs" rows="2"></textarea></label>
 <div class="bar noprint"><button type="button" id="dc_visa">✅ Viser le cahier de ce mois</button></div>
+<h2 id="nt_titre">📣 Notifications</h2>
+<div class="head"><label>Envoyer à <select id="nt_qui"><option value="pe">Parents et enseignants</option><option value="p">Parents seulement</option><option value="e">Enseignants seulement</option></select></label></div>
+<label class="cp-zone">Message<textarea id="nt_texte" rows="3" maxlength="500" placeholder="Ex. : Conseil des maîtres samedi à 9 h."></textarea></label>
+<div class="bar noprint"><button type="button" id="nt_send">Envoyer le message</button></div>
+<div id="nt_liste"></div>
 <h2 id="sk_titre">📈 Statistiques de l'école</h2>
 <div id="sk_cles" class="sk-cles"></div>
 <h3>Absences et retards par classe</h3>
@@ -402,6 +407,8 @@ body{padding-bottom:80px}
 <div class="bar noprint"><button type="button" id="p_out" class="sec">Se déconnecter</button></div>
 <h2>Espace enseignant</h2>
 <p id="p_nom" style="font-weight:bold"></p>
+<h3>📣 Messages du directeur</h3>
+<div id="p_msgs"></div>
 <div class="bar noprint"><button type="button" class="sec" data-va="p_body">Appel</button><button type="button" class="sec" data-va="pn_titre">Notes</button><button type="button" class="sec" data-va="cp_titre">Cahier de préparation</button><button type="button" class="sec" data-va="pg_titre">Progression</button></div>
 <div class="head"><label>Ma classe <select id="p_cl"></select></label><label>Date <input id="p_date" type="date"></label></div>
 <p id="p_eff" style="font-weight:bold"></p>
@@ -954,6 +961,42 @@ $('dc_cl').onchange=$('dc_mois').onchange=dcCharge;
 $('dc_visa').onclick=async()=>{const c=$('dc_cl').value,mois=$('dc_mois').value;if(await cpEcrit(cur.uid,c,mois,{V:{d:aToday(),o:$('dc_obs').value.trim()}},'Visa enregistré'))dcCharge()};
 $('dc_va').onclick=()=>$('dc_titre').scrollIntoView({behavior:'smooth'});
 
+/* ---------- notifications du directeur ----------
+   parents : annonces/{directeur} ; enseignants : une copie dans le dossier de chaque classe */
+const ntDocE=(dir,c)=>D('classes',dir,'liste',cid(c),'notes','messages');
+const ntRefP=()=>D('annonces',cur.uid);
+const ntListe=async ref=>{const x=await lireDoc(ref);return x.exists()?x.data().list||[]:[]};
+const ntCle=n=>n.id||n.d+'|'+n.t;
+async function ntLireE(dir,classes){const L=await Promise.all(classes.map(c=>ntListe(ntDocE(dir,c)))),vus=new Map();L.flat().forEach(n=>vus.set(ntCle(n),n));
+ return [...vus.values()].sort((a,b)=>String(b.id||b.d).localeCompare(String(a.id||a.d))).slice(0,30)}
+async function ntEcritE(L){const r=await Promise.all(lNames().map(c=>envoyer(F.setDoc(ntDocE(cur.uid,c),{list:L}))));return r.every(Boolean)}
+const ntErr=e=>{console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé par Firebase.':'Impossible pour le moment : vérifiez votre connexion Internet.')};
+let ntN=0;
+async function ntCharge(){const tour=++ntN,box=$('nt_liste');box.textContent='Chargement…';
+ try{const [P,E]=await Promise.all([ntListe(ntRefP()),ntLireE(cur.uid,lNames())]);if(tour!==ntN)return;const M=new Map();
+  P.forEach(n=>M.set(ntCle(n),{...n,p:1}));E.forEach(n=>M.set(ntCle(n),{...(M.get(ntCle(n))||n),e:1}));
+  box.textContent=M.size?'':'Aucun message envoyé.';
+  [...M.values()].sort((a,b)=>b.d.localeCompare(a.d)).forEach(n=>{const d=document.createElement('div');d.className='cp-carte';const t=document.createElement('p');t.textContent=n.t;
+   const i=document.createElement('small');i.textContent=aFr(n.d)+' · '+(n.p&&n.e?'parents et enseignants':n.p?'parents':'enseignants');
+   const b=document.createElement('button');b.type='button';b.className='sec';b.textContent='Supprimer';b.onclick=()=>ntSupprime(ntCle(n));const bar=document.createElement('div');bar.className='bar';bar.appendChild(b);d.append(i,t,bar);box.appendChild(d)})}
+ catch(e){console.error(e);if(tour===ntN)box.textContent='Messages indisponibles : connectez-vous à Internet.'}}
+async function ntSupprime(k){if(!await sure('Supprimer ce message ? Il ne sera plus visible.'))return;
+ try{const [P,E]=await Promise.all([ntListe(ntRefP()),ntLireE(cur.uid,lNames())]);let ok=true;
+  if(P.some(n=>ntCle(n)===k))ok=await envoyer(F.setDoc(ntRefP(),{list:P.filter(n=>ntCle(n)!==k)}));
+  if(E.some(n=>ntCle(n)===k))ok=await ntEcritE(E.filter(n=>ntCle(n)!==k))&&ok;
+  await say(enregistre('Message supprimé',ok));ntCharge()}catch(e){ntErr(e)}}
+$('nt_send').onclick=async()=>{const t=$('nt_texte').value.trim(),qui=$('nt_qui').value;if(!t)return say('Écrivez le message.');
+ const n={d:aToday(),t,id:new Date().toISOString()};$('nt_send').disabled=true;
+ try{const [P,E]=await Promise.all([qui.includes('p')?ntListe(ntRefP()):null,qui.includes('e')?ntLireE(cur.uid,lNames()):null]);let ok=true;
+  if(P)ok=await envoyer(F.setDoc(ntRefP(),{list:[n,...P].slice(0,30)}));
+  if(E)ok=await ntEcritE([n,...E].slice(0,30))&&ok;
+  $('nt_texte').value='';await say(enregistre('Message envoyé',ok));ntCharge()}
+ catch(e){ntErr(e)}finally{$('nt_send').disabled=false}};
+$('nt_va').onclick=()=>$('nt_titre').scrollIntoView({behavior:'smooth'});
+async function pMsgs(){const box=$('p_msgs');try{const L=await ntLireE(pT.dir,pT.classes||[]);box.textContent=L.length?'':'Aucun message.';
+  L.forEach(n=>{const d=document.createElement('div');d.className='cp-carte';d.textContent=aFr(n.d)+' : '+n.t;box.appendChild(d)})}
+ catch(e){console.error(e);box.textContent='Messages indisponibles : connectez-vous à Internet.'}}
+
 /* ---------- statistiques de la direction ---------- */
 const stCle={eff:'—',pres:'—',reu:'—',moy:'—'};
 function stCles(){const b=$('sk_cles');b.textContent='';[['eff','Élèves'],['pres','Taux de présence'],['reu','Moyenne ≥ 5/10'],['moy','Moyenne générale']].forEach(([k,l])=>{const d=document.createElement('div'),x=document.createElement('b'),y=document.createElement('span');x.textContent=stCle[k];y.textContent=l;d.append(x,y);b.appendChild(d)})}
@@ -1477,7 +1520,7 @@ $('k_ok').onclick=async()=>{const nom=$('k_nom').value.trim(),ecole=$('l_ecole')
 $('k_pub').onclick=async()=>{try{const R=await qPublier();
  say(enregistre(`${R.enfants} enfant(s) : ${R.a} absence(s), ${R.r} retard(s). Informations envoyées`,R.ok)+(R.perdus?`\n${R.perdus} enfant(s) introuvable(s) dans le Dossier école : ouvrez « Modifier » sur le parent et cochez-le de nouveau.`:''))}catch(e){qErr(e)}};
 $('k_send').onclick=async()=>{const t=$('k_note').value.trim();if(!t)return say('Écrivez le message.');
- try{const ref=D('annonces',cur.uid),x=await lireDoc(ref).catch(()=>null),L=x&&x.exists()?x.data().list||[]:[];
+ try{const ref=D('annonces',cur.uid),x=await lireDoc(ref),L=x.exists()?x.data().list||[]:[];
   const ok=await envoyer(F.setDoc(ref,{list:[{d:aToday(),t},...L].slice(0,30)}));$('k_note').value='';say(enregistre('Notification envoyée',ok))}catch(e){qErr(e)}};
 
 /* ---------- espace parents ---------- */
@@ -1502,7 +1545,7 @@ async function pStart(u,t){
  if(!t.actif)return waitScreen('<b>Compte désactivé</b><div>Adressez-vous à votre directeur.</div>');
  pT={uid:u.uid,...t};gate.hidden=true;homeUser=null;nav('prof');$('pay').hidden=true;document.body.classList.remove('nonpaye');
  $('p_nom').textContent=t.nom+(t.ecole?' — École de '+t.ecole:'');
- const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();cpStart();await Promise.all([pLoad(),pNLoad()])}
+ const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();cpStart();pMsgs();await Promise.all([pLoad(),pNLoad()])}
 async function pLoad(){
  const c=$('p_cl').value,d=$('p_date').value,body=$('p_body');body.textContent='';$('p_eff').textContent='Chargement…';pDay={};if(!c||!d)return;
  let R=[],old={};
@@ -2167,7 +2210,7 @@ $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
   menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>blOuvre(false);$('h_car').onclick=()=>blOuvre(true);$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>vOuvre('home');$('h_syn').onclick=()=>vOuvre('el');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dRender();dsRender();dcMenu();dcCharge();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>blOuvre(false);$('h_car').onclick=()=>blOuvre(true);$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>vOuvre('home');$('h_syn').onclick=()=>vOuvre('el');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dRender();dsRender();dcMenu();dcCharge();ntCharge();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
