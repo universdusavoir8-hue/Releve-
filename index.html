@@ -173,7 +173,7 @@ details.cp-carte{max-width:100%}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.35</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.36</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -349,7 +349,7 @@ details.cp-carte{max-width:100%}
 <div class="bar noprint"><button type="button" id="l_insc">📝 Inscrire un nouvel élève</button><button type="button" id="l_add" class="sec">➕ Ligne rapide</button><button type="button" id="l_tri" class="sec">Classer de A à Z</button></div>
 <div class="bar noprint"><button type="button" id="l_pdf">PDF de cette classe</button><button type="button" id="l_pdfa">PDF de toutes les classes</button></div>
 <details class="noprint"><summary><b>🚪 Élèves transférés ou partis</b></summary><div id="l_sortis"></div></details>
-<div class="bar noprint"><label class="file">📥 Ajouter la liste (fichier Excel)<input id="l_xl" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label></div>
+<div class="bar noprint"><button type="button" id="l_mod" class="sec">Télécharger le modèle Excel</button><label class="file">📥 Ajouter la liste (fichier Excel)<input id="l_xl" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label></div>
 <p class="noprint" style="font-size:13px;color:#4b5f4f">La liste est ajoutée à la classe sélectionnée. Première ligne du fichier : N°, Noms et prénoms, Sexe, Date et lieu, Mle, Scolarité, Cours dblé.</p>
 <details class="noprint"><summary><b>📋 Coller une liste (depuis Excel)</b></summary>
 <p style="font-size:13px">Dans Excel, copiez les lignes (colonnes : N°, Noms et prénoms, Sexe, Date et lieu, Mle, Scolarité, Cours dblé), collez-les ici puis touchez « Ajouter à la classe ». Un nom par ligne convient aussi.</p>
@@ -1360,6 +1360,12 @@ function lFichier(rows){
  const date=v=>/^\d{5}(\.\d+)?$/.test(v)?new Date(Math.round((+v-25569)*864e5)).toISOString().slice(0,10).split('-').reverse().join('/'):v;
  return rows.slice(hi+1).map(line=>{const o={};LF.forEach(f=>o[f]=(K[f]||[]).map(i=>f==='d'?date(line[i]||''):line[i]||'').join(' ').trim());
   o.s=/^[mg]/i.test(o.s)?'M':/^f/i.test(o.s)?'F':'';return o}).filter(o=>o.n&&!/^(TOTAL|EFFECTIF)/.test(nz(o.n)))}
+$('l_mod').onclick=()=>{if(bloque())return;
+ const H=['N°','Noms et prénoms','Sexe','Date et lieu de naissance','Mle','Scolarité','Cours dblé'],W=[6,34,8,30,12,12,12];
+ const cell=(v,st)=>v===''?`<c${st}/>`:typeof v==='number'?`<c${st}><v>${v}</v></c>`:`<c t="inlineStr"${st}><is><t>${esc(v)}</t></is></c>`;
+ const rows=[H,...Array.from({length:80},(_,i)=>[i+1,'','','','','',''])];
+ const sheet=`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r,i)=>`<row>${r.map(v=>cell(v,i?'':' s="1"')).join('')}</row>`).join('')}</sheetData></worksheet>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(classeur(sheet,'Élèves'));a.download='Liste eleves '+lCur.replace(/[^\p{L}\d\- ]/gu,'')+'.xlsx';document.body.appendChild(a);a.click();a.remove()};
 $('l_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const c=lCur;let L;
  try{if(/\.xls$/i.test(f.name))throw new Error('Ancien format .xls : dans Excel, faites « Enregistrer sous » au format .xlsx.');L=lFichier(await readRows(f))}
  catch(e){console.error(e);return say(/\.xls$/i.test(f.name)?e.message:'Impossible de lire ce fichier. Choisissez un fichier Excel (.xlsx) ou CSV.')}
@@ -2112,11 +2118,14 @@ function blXlsx(t){
  const M=active(),rows=[['ID','NOMS ET PRENOMS',...M.map(m=>m.n)],...(bl.el.length?bl.el:Array.from({length:40},()=>null)).map(e=>e?[e.mle,e.nom,...M.map(m=>{const v=val(note(e,t,m.i));return v===null?'':v})]:[])];
  const cell=(v,s)=>v===''?`<c${s}/>`:typeof v==='number'?`<c${s}><v>${v}</v></c>`:`<c t="inlineStr"${s}><is><t>${esc(v)}</t></is></c>`;
  const sheet=`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="8" customWidth="1"/><col min="2" max="2" width="34" customWidth="1"/><col min="3" max="${M.length+2}" width="16" customWidth="1"/></cols><sheetData>${rows.map((r,i)=>`<row>${r.map(v=>cell(v,i?'':' s="1"')).join('')}</row>`).join('')}</sheetData></worksheet>`;
+ return classeur(sheet,'Notes');
+}
+function classeur(sheet,nom){
  const rel=(id,type,to)=>`<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${to}"/>`,rels=x=>`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${x}</Relationships>`;
  const CT='application/vnd.openxmlformats-officedocument.spreadsheetml.';
  return zip([['[Content_Types].xml',`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${CT}worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}styles+xml"/></Types>`],
   ['_rels/.rels',rels(rel('rId1','officeDocument','xl/workbook.xml'))],
-  ['xl/workbook.xml',`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Notes" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+  ['xl/workbook.xml',`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${nom}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
   ['xl/_rels/workbook.xml.rels',rels(rel('rId1','worksheet','worksheets/sheet1.xml')+rel('rId2','styles','styles.xml'))],
   ['xl/styles.xml','<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>'],
   ['xl/worksheets/sheet1.xml',sheet]]);
