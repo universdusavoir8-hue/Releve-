@@ -173,7 +173,7 @@ details.cp-carte{max-width:100%}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.34</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.35</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -349,6 +349,8 @@ details.cp-carte{max-width:100%}
 <div class="bar noprint"><button type="button" id="l_insc">📝 Inscrire un nouvel élève</button><button type="button" id="l_add" class="sec">➕ Ligne rapide</button><button type="button" id="l_tri" class="sec">Classer de A à Z</button></div>
 <div class="bar noprint"><button type="button" id="l_pdf">PDF de cette classe</button><button type="button" id="l_pdfa">PDF de toutes les classes</button></div>
 <details class="noprint"><summary><b>🚪 Élèves transférés ou partis</b></summary><div id="l_sortis"></div></details>
+<div class="bar noprint"><label class="file">📥 Ajouter la liste (fichier Excel)<input id="l_xl" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label></div>
+<p class="noprint" style="font-size:13px;color:#4b5f4f">La liste est ajoutée à la classe sélectionnée. Première ligne du fichier : N°, Noms et prénoms, Sexe, Date et lieu, Mle, Scolarité, Cours dblé.</p>
 <details class="noprint"><summary><b>📋 Coller une liste (depuis Excel)</b></summary>
 <p style="font-size:13px">Dans Excel, copiez les lignes (colonnes : N°, Noms et prénoms, Sexe, Date et lieu, Mle, Scolarité, Cours dblé), collez-les ici puis touchez « Ajouter à la classe ». Un nom par ligne convient aussi.</p>
 <textarea id="l_paste"></textarea><div class="bar"><button type="button" id="l_imp">Ajouter à la classe</button></div></details>
@@ -1348,6 +1350,24 @@ function lParse(txt){const out=[];txt.split(/\r?\n/).forEach(line=>{let c=line.s
   if(c.length>1&&/^\d*$/.test(c[0]))c=c.slice(1);
   if(!c.some(x=>x)||/^noms? (et|&) pr/i.test(c[0]))return;
   const r={};LF.forEach((f,i)=>r[f]=c[i]||'');r.s=/^[mg]/i.test(r.s)?'M':/^f/i.test(r.s)?'F':'';out.push(r)});return out}
+/* liste d'élèves depuis un fichier Excel ou CSV */
+function lFichier(rows){
+ const hi=rows.slice(0,20).findIndex(r=>r.some(c=>/\bNOMS?\b|\bPRENOMS?\b|\bELEVES?\b/.test(nz(c)))&&r.filter(c=>c).length>1);
+ if(hi<0)return lParse(rows.map(r=>r.map(c=>c||'').join('\t')).join('\n'));
+ const h=rows[hi].map(c=>nz(c||'')),col=re=>h.map((c,i)=>re.test(c)?i:-1).filter(i=>i>=0);
+ const K={s:col(/^(SEXE|GENRE|S)\b/),m:col(/^MLE\b|MATRICULE/),a:col(/SCOLARITE/),r:col(/DBLE|DOUBL/)},pris=Object.values(K).flat();
+ K.d=col(/DATE|NAISS|LIEU/).filter(i=>!pris.includes(i));K.n=col(/\bNOMS?\b|\bPRENOMS?\b|\bELEVES?\b/).filter(i=>!pris.includes(i)&&!K.d.includes(i));
+ const date=v=>/^\d{5}(\.\d+)?$/.test(v)?new Date(Math.round((+v-25569)*864e5)).toISOString().slice(0,10).split('-').reverse().join('/'):v;
+ return rows.slice(hi+1).map(line=>{const o={};LF.forEach(f=>o[f]=(K[f]||[]).map(i=>f==='d'?date(line[i]||''):line[i]||'').join(' ').trim());
+  o.s=/^[mg]/i.test(o.s)?'M':/^f/i.test(o.s)?'F':'';return o}).filter(o=>o.n&&!/^(TOTAL|EFFECTIF)/.test(nz(o.n)))}
+$('l_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const c=lCur;let L;
+ try{if(/\.xls$/i.test(f.name))throw new Error('Ancien format .xls : dans Excel, faites « Enregistrer sous » au format .xlsx.');L=lFichier(await readRows(f))}
+ catch(e){console.error(e);return say(/\.xls$/i.test(f.name)?e.message:'Impossible de lire ce fichier. Choisissez un fichier Excel (.xlsx) ou CSV.')}
+ if(!L.length)return say('Aucun élève trouvé dans ce fichier.');
+ const deja=new Set(lRows(c).filter(lFull).map(aKey)),neufs=L.filter(r=>{const k=aKey(r);if(deja.has(k))return false;deja.add(k);return true}),n=L.length-neufs.length;
+ if(!neufs.length)return say('Tous ces élèves sont déjà dans la classe '+c+'.');
+ if(!await sure('Ajouter '+neufs.length+' élève(s) dans la classe '+c+' ?'+(n?'\n'+n+' déjà inscrit(s) : ignoré(s).':'')))return;
+ lData.classes[c]=[...lRows(c).filter(lFull),...neufs];lRender();lDraft();say(neufs.length+' élève(s) ajouté(s) en '+c+'. Touchez « Enregistrer le dossier ».')};
 $('l_imp').onclick=()=>{const L=lParse($('l_paste').value);if(!L.length)return say('Collez d\'abord la liste.');
  lData.classes[lCur]=[...lRows(lCur).filter(lFull),...L];$('l_paste').value='';lRender();lDraft();say(L.length+' élève(s) ajouté(s) en '+lCur+'.')};
 function lPdf(list){
