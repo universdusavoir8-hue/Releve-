@@ -94,7 +94,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #home .grid{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:14px 10px;padding:14px 12px}
 #home .tile{flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:2cm;height:auto;min-height:0;padding:0;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}
 #home .tile:active{background:none}
-#home .tile .ic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.5cm;height:2cm;background:#fff;border:1px solid #d5e0c6;border-top:5px solid var(--l);border-radius:10px;box-shadow:0 2px 6px rgba(47,93,58,.12);font-size:26px}
+#home .tile .ic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1cm;height:1cm;background:#fff;border:1px solid #d5e0c6;border-top:3px solid var(--l);border-radius:8px;box-shadow:0 2px 6px rgba(47,93,58,.12);font-size:20px}
 #home .tile b{flex:none;font-size:11px;line-height:1.2;text-align:center}
 #home .tile em{display:none}
 #cg table{min-width:0;width:100%}#cg th,#cg td{padding:3px 2px;text-align:center;font-size:12px}#cg th{background:#e6efdc}#cg td.lv{text-align:left;font-weight:bold}#cg td input{width:100%;min-width:40px;text-align:center;padding:4px 1px}#cg td.r{background:#f4f8ee;font-weight:bold}
@@ -113,10 +113,9 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 /* cartes du dossier école : même présentation que le tableau de bord */
 :is(#el,#prof,#dire) .cartes{display:flex;flex-wrap:wrap;gap:14px 10px;padding:14px 4px}
 :is(#el,#prof,#dire) .cartes button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;width:2cm;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;cursor:pointer;color:#1f3324}
-:is(#el,#prof,#dire) .cartes .ic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1.5cm;height:2cm;background:#fff;border:1px solid #d5e0c6;border-top:5px solid #5a9e4b;border-radius:10px;box-shadow:0 2px 6px rgba(47,93,58,.12);font-size:26px}
+:is(#el,#prof,#dire) .cartes .ic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:1cm;height:1cm;background:#fff;border:1px solid #d5e0c6;border-top:3px solid #5a9e4b;border-radius:8px;box-shadow:0 2px 6px rgba(47,93,58,.12);font-size:20px}
 :is(#el,#prof,#dire) .cartes b{font-size:11px;line-height:1.2;text-align:center}
 :is(#el,#prof,#dire) .cartes button:active .ic{background:#eef4e2}
-#dire .cartes .ic{width:1cm;height:1cm;font-size:20px;border-top-width:3px;border-radius:8px}
 #dire .sk-cles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:520px}
 #dire .sk-cles div{background:#fff;border:1px solid #d5e0c6;border-top:5px solid #5a9e4b;border-radius:10px;padding:10px;text-align:center}
 #dire .sk-cles b{display:block;font-size:20px;color:#1f4a2c}#dire .sk-cles span{font-size:12px;color:#4b5f4f}
@@ -174,7 +173,7 @@ details.cp-carte{max-width:100%}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.32</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.33</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
