@@ -173,7 +173,7 @@ details.cp-carte{max-width:100%}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.33</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.34</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -394,7 +394,7 @@ details.cp-carte{max-width:100%}
 <div class="bar noprint"><button type="button" id="ds_ok">📊 Ouvrir la synthèse de l'école (PDF)</button></div>
 </div>
 <div data-dp="cahier prog visa" hidden>
-<h2 id="dc_titre">📒 Cahiers de préparation et progression</h2>
+<h2 id="dc_titre">📒 Cahiers de préparation</h2>
 <div class="head"><label>Classe <select id="dc_cl"></select></label><label>Mois <input id="dc_mois" type="month"></label></div>
 <p id="dc_etat" style="font-weight:bold;white-space:pre-line"></p>
 </div>
@@ -1480,7 +1480,8 @@ function dRender(){
  M.J.forEach(({d,cl,x})=>{const tr=dRow(J,[aFr(d),x.n+' ('+cl+')'],1),i=document.createElement('input');i.value=x.j||'';i.setAttribute('aria-label','Motif pour '+x.n+' le '+aFr(d));i.oninput=()=>{x.j=i.value;const c=mem.ab[$('d_mois').value].days[d][cl];c.u=Date.now();try{localStorage.setItem(aLocal(),JSON.stringify(mem.ab))}catch(e){}};tr.insertCell().appendChild(i)});
  if(!M.J.length)dVide(J,3,'Aucune absence à justifier.')}
 $('d_date').onchange=dRender;$('d_mois').onchange=dRender;$('d_back').onclick=()=>nav('el');
-function dVue(v){document.querySelectorAll('#dire [data-dp]').forEach(e=>e.hidden=!e.dataset.dp.split(' ').includes(v||'menu'));$('dv_back').hidden=!v;$('d_back').hidden=!!v;window.scrollTo(0,0)}
+function dVue(v){document.querySelectorAll('#dire [data-dp]').forEach(e=>e.hidden=!e.dataset.dp.split(' ').includes(v||'menu'));$('dv_back').hidden=!v;$('d_back').hidden=!!v;
+ $('dc_titre').textContent={prog:'🗓️ Progression',visa:'✅ Visa du directeur'}[v]||'📒 Cahiers de préparation';window.scrollTo(0,0)}
 document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>dVue(b.dataset.dv));$('dv_back').onclick=()=>dVue('');
 $('d_save').onclick=async()=>{const m=$('d_mois').value;if(!mem.ab[m])return say('Rien à enregistrer pour ce mois.');
  try{const ok=await aStore(m);dRender();qAuto();say(enregistre('Justifications enregistrées',ok))}catch(er){denied(er)}};
