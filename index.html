@@ -173,7 +173,7 @@ details.cp-carte{max-width:100%}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.37</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.38</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -213,7 +213,7 @@ details.cp-carte{max-width:100%}
 
 <div id="ts" hidden>
 <div class="bar noprint"><button id="t_back" class="sec">← Tableau de bord</button><button id="t_save">Enregistrer la fiche</button><select id="t_list"></select><button id="t_new" class="sec">Nouvelle fiche</button><button id="t_pdf">Télécharger le PDF</button><button id="t_print" class="sec">Imprimer</button></div>
-<div class="noprint bar"><label>Temps dû (minutes) pour toutes les classes <input id="t_all" type="number" min="0" style="width:80px"></label></div>
+<div class="noprint bar"><label>Temps dû (minutes) pour les classes avec enseignant <input id="t_all" type="number" min="0" style="width:80px"></label></div>
 <h2>Fiche de synthèse mensuelle du suivi du temps scolaire par école</h2>
 <div class="head">
 <label>École de <input id="t_ecole"></label>
@@ -225,7 +225,7 @@ details.cp-carte{max-width:100%}
 <label>Mois de <input id="t_mois" placeholder="Novembre 2026"></label>
 </div>
 <p style="font-size:12px">H/F : Homme ou Femme. T/S : Titulaire ou Suppléant. C/F : Contractuel ou Fonctionnaire. DE : directeur chargé de cours.</p>
-<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Saisissez seulement le temps perdu.</b> Le temps effectué se calcule tout seul (dû − perdu). Les causes sont facultatives : si vous ne saisissez pas le temps perdu, il est égal au total des causes.</p>
+<p class="noprint" style="font-size:13px;color:#1b5e20"><b>Saisissez seulement le temps perdu.</b> Le temps dû se remplit seulement pour les classes ayant un enseignant (H/F, T/S, C/F ou DE). Le temps effectué se calcule tout seul (dû − perdu). Les causes sont facultatives : si vous ne saisissez pas le temps perdu, il est égal au total des causes.</p>
 <div class="wrap"><table><thead><tr><th rowspan="2">N°</th><th rowspan="2">Classe</th><th rowspan="2">H/F</th><th rowspan="2">T/S</th><th rowspan="2">C/F</th><th rowspan="2">DE</th><th colspan="3">Temps scolaire (minutes)</th><th colspan="5">Temps perdu selon les causes (minutes)</th></tr>
 <tr><th>dû</th><th>perdu</th><th>effectué</th><th>Environne&shy;ment / Infrastructures</th><th>Raisons sociales</th><th>Raisons administratives et professionnelles</th><th>Perception salaires / pécules</th><th>Autres</th></tr></thead><tbody id="t_body"></tbody><tfoot><tr id="t_tot"></tr></tfoot></table></div>
 <p id="t_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
@@ -711,7 +711,12 @@ const tsIds=[...TH.map(k=>'t_'+k),...Array.from({length:TN},(_,n)=>[...TI,...TV]
 $('t_body').innerHTML=Array.from({length:TN},(_,n)=>`<tr><th>${n+1}</th>${TI.map(k=>`<td><input class="${k==='cl'?'cl':'mini'}" id="t${n}_${k}" aria-label="${k} ligne ${n+1}"></td>`).join('')}<td><input type="number" min="0" inputmode="numeric" id="t${n}_du"></td><td><input type="number" min="0" inputmode="numeric" class="pe" id="t${n}_pe" aria-label="Temps perdu ligne ${n+1}"></td><td><input class="auto" readonly tabindex="-1" aria-label="Temps effectué ligne ${n+1} (calculé)" id="t${n}_ef"></td>${[1,2,3,4,5].map(i=>`<td><input type="number" min="0" inputmode="numeric" id="t${n}_c${i}"></td>`).join('')}</tr>`).join('');
 function tsRefresh(){
  const tot={du:0,pe:0,ef:0,c1:0,c2:0,c3:0,c4:0,c5:0},err=[];
+ /* le temps dû ne concerne que les classes qui ont un enseignant (H/F, T/S, C/F ou DE rempli) */
+ const aEns=n=>['hf','tsu','fc','de'].some(k=>$(`t${n}_${k}`).value.trim());
+ const commun=$('t_all')?.value||Array.from({length:TN},(_,n)=>aEns(n)?$(`t${n}_du`).value:'').find(x=>x)||'';
  for(let n=0;n<TN;n++){
+  const d=$(`t${n}_du`);
+  if(!aEns(n)){d.value='';d.readOnly=true}else if(d.readOnly){d.readOnly=false;if(!d.value)d.value=commun}
   const raw=k=>$(`t${n}_${k}`).value,v={};TV.forEach(k=>v[k]=num(`t${n}_${k}`));
   /* on saisit seulement le temps perdu (le temps dû reste rempli) : effectué = dû − perdu.
      Si le temps perdu n'est pas saisi mais que des causes le sont, perdu = total des causes. */
@@ -719,10 +724,10 @@ function tsRefresh(){
   const pe=ok?(raw('pe')!==''?v.pe:causes):0,ef=ok?Math.max(0,v.du-pe):0;
   $(`t${n}_pe`).placeholder=ok&&raw('pe')===''&&causes?String(causes):'';
   $(`t${n}_ef`).value=ok?ef:'';
-  const why=!ok&&(raw('pe')!==''||causes)?'saisissez le temps dû':ok&&pe>v.du?'le temps perdu ('+pe+' min) dépasse le temps dû':ok&&causes&&causes!==pe?`temps perdu ${pe} min, mais les causes totalisent ${causes} min`:'';
+  const why=!ok&&(raw('pe')!==''||causes)?(aEns(n)?'saisissez le temps dû':'indiquez d\'abord l\'enseignant (H/F, T/S, C/F)'):ok&&pe>v.du?'le temps perdu ('+pe+' min) dépasse le temps dû':ok&&causes&&causes!==pe?`temps perdu ${pe} min, mais les causes totalisent ${causes} min`:'';
   if(why)err.push('⚠ '+nom+' : '+why);
   $(`t${n}_pe`).className=why?'pe err':'pe';
-  tot.du+=v.du; /* synthèse : temps dû de toutes les classes, même avant la saisie de l'effectué */
+  tot.du+=v.du; /* synthèse : temps dû des classes avec enseignant, même avant la saisie de l'effectué */
   if(ok){tot.ef+=ef;tot.pe+=pe}
   for(let i=1;i<6;i++)tot['c'+i]+=v['c'+i];
  }
