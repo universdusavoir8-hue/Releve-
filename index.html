@@ -173,7 +173,7 @@ details.cp-carte{max-width:100%}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.38</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.39</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -2293,11 +2293,16 @@ function fail(e){console.error(e);const c=(e&&e.code)||'';
  showGate('<b>Impossible de lire votre compte.</b><div>'+why+'</div><button type="button" id="g_rt">Réessayer</button><button type="button" id="g_lo" class="sec">Se déconnecter</button>');$('g_rt').onclick=()=>enter(cur).catch(fail);$('g_lo').onclick=logout}
 
 async function enter(u){
- try{isAdmin=(await lireDoc(D('admins',u.uid))).exists()}catch(e){if(e&&e.code==='permission-denied')throw e;isAdmin=false}
- if(!isAdmin){let t=null;try{t=await lireDoc(D('enseignants',u.uid))}catch(e){console.error(e)}
+ /* toutes les lectures partent en même temps : démarrage plus rapide sur une connexion lente */
+ const tot=p=>{p.catch(()=>{});return p};
+ const col=F.collection(db,'releves',u.uid,'mois');
+ const [A1,E1,P1,U1]=['admins','enseignants','parents','users'].map(c=>tot(lireDoc(D(c,u.uid))));
+ const M=tot(lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col)));
+ try{isAdmin=(await A1).exists()}catch(e){if(e&&e.code==='permission-denied')throw e;isAdmin=false}
+ if(!isAdmin){let t=null;try{t=await E1}catch(e){console.error(e)}
   if(t&&t.exists())return pStart(u,t.data());
-  t=null;try{t=await lireDoc(D('parents',u.uid))}catch(e){console.error(e)}if(t&&t.exists())return rStart(u,t.data())}
- let s=await lireDoc(D('users',u.uid));
+  t=null;try{t=await P1}catch(e){console.error(e)}if(t&&t.exists())return rStart(u,t.data())}
+ let s=await U1;
  if(!s.exists()){
   if(s.metadata.fromCache)throw{code:'unavailable'};
   const base={email:u.email,nom:profile.nom||'',ecole:profile.ecole||'',status:'pending',createdAt:F.serverTimestamp()};
@@ -2312,7 +2317,7 @@ async function enter(u){
  }
  /* tout compte voit l'application ; PDF et impression seulement si l'abonnement est payé */
  paye=isAdmin||(d.status==='approved'&&!expire(d));
- return startApp(u,d);
+ return startApp(u,d,M);
 }
 A.onAuthStateChanged(auth,u=>{cur=u;if(!u){isAdmin=false;authScreen('login');return}enter(u).catch(fail)});
 
@@ -2339,14 +2344,14 @@ document.addEventListener('click',async e=>{
  if(await sure('Le PDF et l\'impression sont réservés aux abonnés : 1000 F pour '+DUREE+' mois.\n\nTouchez OK pour envoyer votre preuve de paiement sur WhatsApp.'))$('pay_wa').click();
 },true);
 
-async function startApp(u,d){
+async function startApp(u,d,M){
  bandeau(u,d);
  gate.hidden=true;homeUser={u,d};nav('home');
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
  mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},sa:{},ab:{},bl:{}};
- try{const col=F.collection(db,'releves',u.uid,'mois');
-  (await lire(()=>F.getDocsFromServer(col),()=>F.getDocsFromCache(col))).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('SA '))mem.sa[m.slice(3)]=v.state;else if(m.startsWith('AB '))mem.ab[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
+ try{
+  (await M).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('SA '))mem.sa[m.slice(3)]=v.state;else if(m.startsWith('AB '))mem.ab[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
