@@ -173,7 +173,7 @@ details.cp-carte{max-width:100%}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.36</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.37</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -596,6 +596,21 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function box(text,two){return new Promise(done=>{$('dtxt').textContent=text;$('dno').style.display=two?'':'none';$('dlg').className='noprint on';
  const end=v=>{$('dlg').className='noprint';done(v)};$('dok').onclick=()=>end(true);$('dno').onclick=()=>end(false)})}
 const say=t=>box(t,false),sure=t=>box(t,true);
+
+/* ---------- bouton retour du téléphone : revient à la page précédente ---------- */
+let saut=false,tempo=0;
+/* on garde quelques pas d'historique d'avance, ajoutés quand l'utilisateur touche l'écran */
+function garnir(){let n=history.state?.n||0;while(n<8)history.pushState({n:++n},'')}
+document.addEventListener('click',e=>{if(e.isTrusted)garnir()},true);
+function reculer(){
+ if($('dlg').classList.contains('on')){($('dno').style.display==='none'?$('dok'):$('dno')).click();return true}
+ if($('odlg').classList.contains('on')){$('o_close').click();return true}
+ const b=[...document.querySelectorAll('button[id$="_back"],#tohome,#back')].find(x=>x.getClientRects().length);
+ if(b){b.click();return true}return false}
+function avis(t){let d=$('avis');if(!d){d=document.createElement('div');d.id='avis';d.className='noprint';d.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;white-space:nowrap;z-index:99';document.body.appendChild(d)}
+ d.textContent=t;d.hidden=false;clearTimeout(tempo);tempo=setTimeout(()=>d.hidden=true,2500)}
+window.addEventListener('popstate',()=>{if(saut){saut=false;return}if(reculer())return;
+ const n=history.state?.n||0;if(n){saut=true;history.go(-n)}avis('Appuyez encore sur retour pour quitter')});
 
 /* ---------- PDF : téléchargement, puis choix « Ouvrir le fichier » ---------- */
 /* comptes non payés : ni téléchargement ni impression */
