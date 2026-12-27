@@ -134,6 +134,10 @@ body{padding-bottom:80px}
 #sa_t{min-width:1000px}#sa_t th{background:#e6efdc;font-size:11px;padding:3px}#sa_t td{text-align:center;padding:3px}#sa_t td input{width:64px}#sa_t td input.nm{width:130px;text-align:left}#sa_t td.r,#sa_t tfoot td{background:#f4f8ee;font-weight:bold}
 .cp-table{min-width:900px;font-size:12px}.cp-table td{white-space:pre-wrap;vertical-align:top;text-align:left}
 details.cp-carte{max-width:100%}
+#onglets{display:flex;gap:8px;max-width:980px;margin:12px auto 0;padding:0 14px}
+#onglets button{flex:1;background:#fff;color:var(--f);border:2px solid var(--f);font-weight:bold}
+#onglets button.on{background:var(--f);color:#fff}
+#bfb table input{width:100%;box-sizing:border-box;border:0;font-size:14px}#bfb table input.mini{width:52px;text-align:center;background:#fdf6d8;min-height:28px}
 </style>
 </head>
 <body>
@@ -147,6 +151,8 @@ details.cp-carte{max-width:100%}
 
 <div id="home" class="noprint" hidden>
 <div class="top"><div class="topbar"><small><b>monecoledigital.com</b> · Tableau de bord</small><button type="button" id="h_out">Se déconnecter</button></div><h1 id="h_ecole">École</h1><div id="h_nom"></div><div class="abo" id="h_abo"></div></div>
+<div id="onglets"><button type="button" id="on_ne">🇳🇪 NIGER</button><button type="button" id="on_bf">🇧🇫 BURKINA FASO</button></div>
+<div id="ne">
 <h3 class="sec3">🏛 DIRECTION</h3>
 <div class="grid">
 <button type="button" class="tile" id="h_el"><span class="ic">🗂️</span><b>Dossier école</b></button>
@@ -173,8 +179,40 @@ details.cp-carte{max-width:100%}
 <div class="grid">
 <button type="button" class="tile" id="h_cg"><span class="ic">📈</span><b>Taux d'exécution CEG</b><em id="h_n9"></em></button>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.39</div>
+</div>
+<div id="bf" hidden>
+<h3 class="sec3">🏫 ÉCOLE PRIMAIRE · BURKINA FASO</h3>
+<div class="grid">
+<button type="button" class="tile" id="h_bf"><span class="ic">📝</span><b>Bulletin des élèves (CP2)</b></button>
+</div>
+</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.40</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
+</div>
+
+<div id="bfb" hidden>
+<div class="bar noprint"><button id="bfb_back" class="sec">← Tableau de bord</button><button id="bfb_save">Enregistrer l'élève</button><select id="bfb_list"></select><button id="bfb_new" class="sec">Nouvel élève</button><button id="bfb_pdf">PDF de cet élève</button><button id="bfb_all">PDF de toute la classe</button><button id="bfb_del" class="sec">Retirer l'élève</button></div>
+<h2>BURKINA FASO · Bulletin de notes CP2</h2>
+<div class="head"><label>Région <input id="bf_region"></label><label>Province <input id="bf_province"></label><label>CEB <input id="bf_ceb"></label><label>École primaire publique de <input id="bf_ecole"></label><label>Trimestre <select id="bf_trim"><option value="1">1er</option><option value="2">2e</option><option value="3">3e</option></select></label><label>Année scolaire <input id="bf_annee"></label></div>
+<h2>Élève</h2>
+<div class="head"><label>Nom et prénom(s) <input id="bf_nom"></label><label>Né(e) le <input id="bf_ne" type="date"></label><label>à <input id="bf_lieu"></label><label>Matricule <input id="bf_matricule"></label><label>Effectif <input id="bf_effectif" type="number" min="0"></label><label>Sexe <select id="bf_sexe"><option value="">—</option><option>M</option><option>F</option></select></label></div>
+<div class="wrap"><table style="min-width:0"><thead><tr><th>Matières</th><th>Note</th><th>Sur</th><th>Appréciation</th></tr></thead><tbody>
+<tr><th style="text-align:left">Lecture</th><td><input class="mini" id="bf_n0" inputmode="decimal" aria-label="Note Lecture"></td><td>10</td><td><input id="bf_a0" aria-label="Appréciation Lecture"></td></tr>
+<tr><th style="text-align:left">Écriture</th><td><input class="mini" id="bf_n1" inputmode="decimal" aria-label="Note Écriture"></td><td>10</td><td><input id="bf_a1" aria-label="Appréciation Écriture"></td></tr>
+<tr><th style="text-align:left">Copie</th><td><input class="mini" id="bf_n2" inputmode="decimal" aria-label="Note Copie"></td><td>10</td><td><input id="bf_a2" aria-label="Appréciation Copie"></td></tr>
+<tr><th style="text-align:left">Dictée</th><td><input class="mini" id="bf_n3" inputmode="decimal" aria-label="Note Dictée"></td><td>10</td><td><input id="bf_a3" aria-label="Appréciation Dictée"></td></tr>
+<tr><th style="text-align:left">Calcul</th><td><input class="mini" id="bf_n4" inputmode="decimal" aria-label="Note Calcul"></td><td>10</td><td><input id="bf_a4" aria-label="Appréciation Calcul"></td></tr>
+<tr><th style="text-align:left">Expression orale</th><td><input class="mini" id="bf_n5" inputmode="decimal" aria-label="Note Expression orale"></td><td>10</td><td><input id="bf_a5" aria-label="Appréciation Expression orale"></td></tr>
+<tr><th style="text-align:left">Exercices d'observation (SVT)</th><td><input class="mini" id="bf_n6" inputmode="decimal" aria-label="Note Exercices d'observation (SVT)"></td><td>10</td><td><input id="bf_a6" aria-label="Appréciation Exercices d'observation (SVT)"></td></tr>
+<tr><th style="text-align:left">Éducation à la Citoyenneté et au Patriotisme (ECP)</th><td><input class="mini" id="bf_n7" inputmode="decimal" aria-label="Note Éducation à la Citoyenneté et au Patriotisme (ECP)"></td><td>10</td><td><input id="bf_a7" aria-label="Appréciation Éducation à la Citoyenneté et au Patriotisme (ECP)"></td></tr>
+<tr><th style="text-align:left">TICE</th><td><input class="mini" id="bf_n8" inputmode="decimal" aria-label="Note TICE"></td><td>10</td><td><input id="bf_a8" aria-label="Appréciation TICE"></td></tr>
+<tr><th style="text-align:left">Récitation / Chant</th><td><input class="mini" id="bf_n9" inputmode="decimal" aria-label="Note Récitation / Chant"></td><td>10</td><td><input id="bf_a9" aria-label="Appréciation Récitation / Chant"></td></tr>
+<tr><th style="text-align:left">Dessin</th><td><input class="mini" id="bf_n10" inputmode="decimal" aria-label="Note Dessin"></td><td>10</td><td><input id="bf_a10" aria-label="Appréciation Dessin"></td></tr>
+</tbody><tfoot><tr><th style="text-align:left">TOTAL</th><th id="bf_total"></th><th>110</th><th></th></tr></tfoot></table></div>
+<p style="font-weight:bold">Moyenne trimestrielle : <span id="bf_moy">—</span> / 10 &nbsp; · &nbsp; Rang : <span id="bf_rang">—</span></p>
+<p id="bf_msg" style="color:#b00020;font-size:13px"></p>
+<div class="head"><label>Appréciation du maître / de la maîtresse <input id="bf_appr"></label><label>Décision <input id="bf_decision"></label></div>
+<div style="height:60px"></div>
 </div>
 
 <div id="app" hidden>
@@ -2194,7 +2232,7 @@ $('p_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!
 const gate=$('gate');
 /* navigation : un seul écran à la fois */
 let homeUser=null;
-function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cg','el','sa','abs','dire','ens','prof','par','parent','bl','admin'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
+function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cg','el','sa','abs','dire','ens','prof','par','parent','bl','admin','bfb'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
 function homeStats(){
  if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
  $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
@@ -2256,7 +2294,7 @@ const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
 const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
 const isInternal=m=>String(m||'').endsWith(DOM);
 const MSG={'auth/invalid-credential':'Numéro ou code secret incorrect.','auth/wrong-password':'Numéro ou code secret incorrect.','auth/user-not-found':'Numéro ou code secret incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Code secret trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre code secret.'};
-let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},sa:{},ab:{},bl:{}};
+let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},sa:{},ab:{},bl:{},bf:{}};
 
 function authScreen(mode,legacy){
  const reg=mode==='register';
@@ -2339,7 +2377,7 @@ function bandeau(u,d){
 }
 /* arrête le clic avant qu'il atteigne le bouton PDF ou Imprimer */
 document.addEventListener('click',async e=>{
- if(paye||!e.target.closest('#dlpdf,#print,#t_pdf,#t_print,#x_pdf,#q_pdf,#e_pdf,#v_pdf,#c_pdf,#b_pdf1,#b_pdfall'))return;
+ if(paye||!e.target.closest('#dlpdf,#print,#t_pdf,#t_print,#x_pdf,#q_pdf,#e_pdf,#v_pdf,#c_pdf,#b_pdf1,#b_pdfall,#bfb_pdf,#bfb_all'))return;
  e.preventDefault();e.stopImmediatePropagation();
  if(await sure('Le PDF et l\'impression sont réservés aux abonnés : 1000 F pour '+DUREE+' mois.\n\nTouchez OK pour envoyer votre preuve de paiement sur WhatsApp.'))$('pay_wa').click();
 },true);
@@ -2349,9 +2387,9 @@ async function startApp(u,d,M){
  gate.hidden=true;homeUser={u,d};nav('home');
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
- mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},sa:{},ab:{},bl:{}};
+ mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},sa:{},ab:{},bl:{},bf:{}};
  try{
-  (await M).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('SA '))mem.sa[m.slice(3)]=v.state;else if(m.startsWith('AB '))mem.ab[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
+  (await M).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BF '))mem.bf[m.slice(3)]=v.state;else if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('SA '))mem.sa[m.slice(3)]=v.state;else if(m.startsWith('AB '))mem.ab[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
@@ -2366,6 +2404,7 @@ async function startApp(u,d,M){
  lStart(d.ecole);
  aStart();
  blStart(d.ecole);
+ bfStart(d.ecole);
  $('h_adm').hidden=!isAdmin;$('h_wa').hidden=isAdmin;
  homeStats();
 }
@@ -2379,12 +2418,108 @@ $('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='
  if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
 $('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
  C.forEach(c=>['j','ag','af'].forEach(k=>$(c+'_'+k).value=''));$('mois').value='';$('date').value='';$('all').value='';refresh();saveDraft()};
-$('exp').onclick=()=>{if(bloque())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cg:mem.cg,el:mem.el,sa:mem.sa,ab:mem.ab,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
+$('exp').onclick=()=>{if(bloque())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cg:mem.cg,el:mem.el,sa:mem.sa,bf:mem.bf,ab:mem.ab,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
 $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  f.text().then(async x=>{const d=JSON.parse(x);if(!d.months||!d.draft)throw 0;
-  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.sa||{}){await cloudSave('SA '+m,d.sa[m]);mem.sa[m]=d.sa[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
-  menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
+  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.bf||{}){await cloudSave('BF '+m,d.bf[m]);mem.bf[m]=d.bf[m]}for(const m in d.sa||{}){await cloudSave('SA '+m,d.sa[m]);mem.sa[m]=d.sa[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
+  menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();bfMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
+/* ---------- BURKINA FASO : bulletin de notes CP2 ---------- */
+const BFM=['Lecture', 'Écriture', 'Copie', 'Dictée', 'Calcul', 'Expression orale', "Exercices d'observation (SVT)", 'Éducation à la Citoyenneté et au Patriotisme (ECP)', 'TICE', 'Récitation / Chant', 'Dessin'];
+const BFH=['region','province','ceb','ecole','annee'],BFE=['nom','ne','lieu','matricule','effectif','sexe','appr','decision'];
+let bfId=null,bfDoc='';
+const pays=()=>{try{return localStorage.getItem('pays')==='bf'?'bf':'ne'}catch(e){return 'ne'}};
+function montrerPays(p){$('ne').hidden=p!=='ne';$('bf').hidden=p!=='bf';['ne','bf'].forEach(k=>$('on_'+k).className=k===p?'on':'')}
+['ne','bf'].forEach(k=>$('on_'+k).onclick=()=>{try{localStorage.setItem('pays',k)}catch(e){}montrerPays(k)});
+const bfCle=()=>'CP2 T'+$('bf_trim').value+' '+($('bf_annee').value.trim()||'2026-2027').replace(/[\/.]/g,'-');
+const bfLoc=()=>{try{return JSON.parse(localStorage.getItem('bf_'+cur.uid))||{}}catch(e){return {}}};
+const bfEcrit=o=>{try{localStorage.setItem('bf_'+cur.uid,JSON.stringify(o))}catch(e){}};
+const bfListe=()=>mem.bf[bfCle()]?.eleves||[];
+const bfNum=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)&&x>=0&&x<=10?x:null};
+const bfFmt=x=>String(Math.round(x*100)/100).replace('.',',');
+const bfTotal=e=>(e.notes||[]).reduce((a,v)=>a+(bfNum(v)??0),0);
+const bfComplet=e=>BFM.every((_,k)=>bfNum(e.notes?.[k])!==null);
+const bfMention=v=>{const x=bfNum(v);return x===null?'':x>=9?'Très bien':x>=7?'Bien':x>=6?'Assez bien':x>=5?'Passable':'Insuffisant'};
+/* rang parmi les élèves dont toutes les notes sont saisies (ex aequo : même rang) */
+function bfRang(e,L){if(!bfComplet(e))return '';const C=L.filter(bfComplet);return (1+C.filter(x=>bfTotal(x)>bfTotal(e)+1e-9).length)+' / '+C.length}
+const bfSaisie=()=>{const e={id:bfId||'e'+Date.now().toString(36)};BFE.forEach(k=>e[k]=$('bf_'+k).value.trim());
+ e.notes=BFM.map((_,k)=>$('bf_n'+k).value.trim());e.apprs=BFM.map((_,k)=>$('bf_a'+k).value.trim());return e};
+const bfTete=()=>Object.fromEntries(BFH.map(k=>[k,$('bf_'+k).value.trim()]));
+const bfAvec=e=>[...bfListe().filter(x=>x.id!==e.id),e];
+function bfMaj(){const e=bfSaisie(),un=e.notes.some(v=>v!==''),ok=bfComplet(e);
+ BFM.forEach((_,k)=>$('bf_a'+k).placeholder=bfMention(e.notes[k]));
+ $('bf_total').textContent=un?bfFmt(bfTotal(e)):'';
+ $('bf_moy').textContent=ok?bfFmt(bfTotal(e)/BFM.length):'—';
+ $('bf_rang').textContent=ok&&e.nom?bfRang(e,bfAvec(e)):'—';
+ $('bf_msg').textContent=e.notes.some(v=>v!==''&&bfNum(v)===null)?'⚠ Chaque note doit être entre 0 et 10.':un&&!ok?'La moyenne et le rang s\'affichent quand les '+BFM.length+' notes sont saisies.':''}
+function bfMenu(){const l=$('bfb_list'),L=bfListe();l.length=0;l.add(new Option('Élèves enregistrés ('+L.length+')…',''));L.forEach(e=>l.add(new Option(e.nom,e.id)));
+ const n=Object.values(mem.bf).reduce((a,d)=>a+(d.eleves?.length||0),0);$('h_bf').title=n+' bulletin(s)'}
+function bfPose(e){bfId=e?.id||null;BFE.forEach(k=>$('bf_'+k).value=e?.[k]||'');BFM.forEach((_,k)=>{$('bf_n'+k).value=e?.notes?.[k]||'';$('bf_a'+k).value=e?.apprs?.[k]||''});bfMaj()}
+const bfGarde=()=>{try{localStorage.setItem('bfd_'+cur.uid,JSON.stringify({tete:bfTete(),trim:$('bf_trim').value,e:{...bfSaisie(),id:bfId}}))}catch(x){}};
+function bfStart(ecole){
+ const loc=bfLoc();Object.assign(mem.bf,loc); /* saisies pas encore envoyées en ligne */
+ let dr=null;try{dr=JSON.parse(localStorage.getItem('bfd_'+cur.uid))}catch(e){}
+ $('bf_trim').value=dr?.trim||'1';BFH.forEach(k=>$('bf_'+k).value=dr?.tete?.[k]??(k==='ecole'?ecole||'':k==='annee'?'2026-2027':''));
+ bfDoc=bfCle();bfPose(dr?.e);bfMenu();montrerPays(pays())}
+$('h_bf').onclick=()=>{nav('bfb');bfMenu();bfMaj()};
+$('bfb_back').onclick=()=>nav('home');
+$('bfb').addEventListener('input',e=>{if(e.target.id==='bfb_list')return;
+ if(e.target.id==='bf_trim'||e.target.id==='bf_annee'){if(bfCle()!==bfDoc){bfDoc=bfCle();bfMenu();
+   /* autre trimestre : même élève avec ses notes de ce trimestre, sinon notes vides */
+   const nom=$('bf_nom').value.trim(),x=bfListe().find(y=>y.nom===nom);
+   if(x)bfPose(x);else{bfId=null;BFM.forEach((_,k)=>{$('bf_n'+k).value='';$('bf_a'+k).value=''});$('bf_appr').value='';$('bf_decision').value=''}}}
+ bfMaj();bfGarde()});
+async function bfEnregistrer(liste,message){
+ const k=bfCle(),doc={tete:bfTete(),eleves:liste};mem.bf[k]=doc;const loc=bfLoc();loc[k]=doc;bfEcrit(loc);bfMenu();
+ try{const ok=await cloudSave('BF '+k,doc);if(ok){const l=bfLoc();delete l[k];bfEcrit(l)}say(enregistre(message,ok))}catch(e){denied(e)}}
+$('bfb_save').onclick=async()=>{const e=bfSaisie();if(!e.nom)return say('Saisissez le nom de l\'élève.');
+ if(e.notes.some(v=>v!==''&&bfNum(v)===null))return say('Chaque note doit être entre 0 et 10.');
+ const L=bfListe(),i=L.findIndex(x=>x.id===e.id||x.nom.toLowerCase()===e.nom.toLowerCase());
+ if(i>=0){if(L[i].id!==bfId&&!await sure('« '+L[i].nom+' » est déjà enregistré. Remplacer ses notes ?'))return;e.id=L[i].id}
+ bfId=e.id;const N=[...L];if(i>=0)N[i]=e;else N.push(e);bfGarde();await bfEnregistrer(N,'Élève enregistré');bfMaj()};
+$('bfb_list').onchange=async ev=>{const x=bfListe().find(y=>y.id===ev.target.value);ev.target.value='';
+ if(x&&await sure('Ouvrir le bulletin de « '+x.nom+' » ? La saisie non enregistrée sera remplacée.')){bfPose(x);bfGarde()}};
+$('bfb_new').onclick=async()=>{if(!await sure('Nouvel élève ? Enregistrez d\'abord le bulletin actuel.'))return;const n=$('bf_effectif').value;bfPose(null);$('bf_effectif').value=n;bfGarde()};
+$('bfb_del').onclick=async()=>{const x=bfListe().find(y=>y.id===bfId);if(!x)return say('Ouvrez d\'abord un élève enregistré.');
+ if(!await sure('Retirer « '+x.nom+' » de ce trimestre ?'))return;const N=bfListe().filter(y=>y.id!==x.id);bfPose(null);bfGarde();await bfEnregistrer(N,'Liste enregistrée')};
+/* une page A4 par élève, selon le modèle */
+function bfPage(e,L){
+ const W=595,H=842,t=bfTete();let c='0.8 w\n';
+ const net=v=>String(v??'').replace(/[’‘]/g,"'").replace(/œ/g,'oe').replace(/[–—]/g,'-');
+ const e2=v=>net(v).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(v,z,b)=>[...net(v)].reduce((a,ch)=>a+(/[0-9]/.test(ch)?.556:/[ .,:;'\/!|ijl]/.test(ch)?.278:/[ft()\-r]/.test(ch)?.34:/[MWm]/.test(ch)?.86:/[A-ZÀ-Ü]/.test(ch)?.69:.54),0)*z*(b?1.05:1);
+ const text=(v,x,y,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(v)}) Tj ET\n`};
+ const centre=(v,y,z,b)=>text(v,(W-tw(v,z,b))/2,y,z,b);
+ const ajuste=(v,x,y,max,z,b)=>{if(!v)return;while(z>6&&tw(v,z,b)>max)z-=.5;text(v,x,y,z,b)};
+ const pt=(v,n)=>v||'.'.repeat(n);
+ const rect=(x,y,w,h,fond)=>{if(fond)c+=`0.91 0.94 0.90 rg ${x} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${w} ${h} re S\n`};
+ centre('BURKINA FASO',30,13,1);centre('La Patrie ou la Mort, nous Vaincrons',45,11);
+ ["Ministère de l'Éducation de Base,","de l'Alphabétisation et de la Promotion",'des Langues Nationales (MEBAPLN)'].forEach((l,i)=>text(l,28,66+i*14,10));
+ [['Région',t.region],['Province',t.province],['CEB',t.ceb]].forEach(([l,v],i)=>ajuste(l+' : '+pt(v,30),390,66+i*14,180,10));
+ const ec='ÉCOLE PRIMAIRE PUBLIQUE DE '+pt((t.ecole||'').toUpperCase(),30);centre(ec,122,tw(ec,12.5,1)>540?10:12.5,1);
+ centre('BULLETIN DE NOTES',150,19,1);
+ centre($('bf_trim').value+($('bf_trim').value==='1'?'er':'e')+' Trimestre  ·  Année scolaire '+pt(t.annee,12),171,12,1);
+ rect(24,182,547,66);
+ ajuste('Nom et prénom(s) : '+pt(e.nom,45),33,200,400,12,1);
+ ajuste('Né(e) le : '+pt(e.ne?e.ne.split('-').reverse().join('/'):'',14)+'  à  '+pt(e.lieu,20),33,221,400,11);
+ ajuste('Matricule : '+pt(e.matricule,25),33,240,400,11);
+ text('Classe : CP2',455,200,12,1);text('Effectif : '+pt(e.effectif,8),455,221,11);text('Sexe : '+pt(e.sexe,8),455,240,11);
+ const X=[24,336,394,442,571],h=23;let y=262;
+ const ligne=(vals,fond,b)=>{vals.forEach((v,i)=>{rect(X[i],y,X[i+1]-X[i],h,fond);ajuste(String(v),X[i]+5,y+15.5,X[i+1]-X[i]-9,11,b)});y+=h};
+ ligne(['MATIÈRES','NOTE','SUR','APPRÉCIATION'],1,1);
+ BFM.forEach((m,k)=>{const n=bfNum(e.notes?.[k]);ligne([m,n===null?'':bfFmt(n),10,e.apprs?.[k]||bfMention(e.notes?.[k])])});
+ ligne(['TOTAL',(e.notes||[]).some(v=>bfNum(v)!==null)?bfFmt(bfTotal(e)):'',110,''],1,1);
+ const ok=bfComplet(e),r=bfRang(e,L);
+ text('Moyenne trimestrielle : '+(ok?bfFmt(bfTotal(e)/BFM.length):'........')+' / 10',28,y+26,12,1);
+ text('Rang : '+(r||'...... / ......'),380,y+26,12,1);
+ text('Appréciation du maître / de la maîtresse :',28,y+50,11.5,1);
+ ajuste(pt(e.appr,150),28,y+70,540,11);ajuste('Décision : '+pt(e.decision,95),28,y+90,540,11);
+ [[36,'Le Maître / La Maîtresse','Signature'],[220,'Le Directeur / La Directrice','Signature et cachet'],[434,'Le Parent','Signature']].forEach(([x,a,b])=>{text(a,x,y+122,11,1);text(b,x,y+162,10)});
+ return c}
+const bfNom=v=>v.replace(/[^\p{L}\d\- ]/gu,'').trim();
+$('bfb_pdf').onclick=()=>{const e=bfSaisie();if(!e.nom)return say('Saisissez le nom de l\'élève.');livrePdf(pdfBlobN([bfPage(e,bfAvec(e))],595,842),'Bulletin CP2 '+bfNom(e.nom)+'.pdf')};
+$('bfb_all').onclick=()=>{const L=bfListe();if(!L.length)return say('Enregistrez d\'abord au moins un élève.');livrePdf(pdfBlobN(L.map(e=>bfPage(e,L)),595,842),'Bulletins '+bfNom(bfCle())+'.pdf')};
+
 /* ---------- synthèse mensuelle des absences ---------- */
 const SAH=["Écoles", "Nbre de demi-jours de classe du mois (1)", "Total des élèves qui ont fréquenté l'école pendant le mois (2)", "Total des présences possibles au maximum (3)", "Total des absences du mois (4)", "Total des présences effectives (5)", "Nbre d'élèves n'ayant jamais manqué la classe ou n'ayant pas manqué plus de 3 classes (6)", "Nombre d'élèves ayant manqué plus de 3 classes (7)", "Total des absences imputables aux élèves de la colonne 7 (8)", "Pourcentage des présences (9)", "Pourcentage des absences (10)"];
 const SAK=['ecole','dj','eleves','abs','reg','abs7'];
