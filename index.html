@@ -190,12 +190,13 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.50</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.51</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
 <div id="bfb" hidden>
 <div class="bar noprint"><button id="bfb_back" class="sec">← Tableau de bord</button><button id="bfb_save">Enregistrer l'élève</button><select id="bfb_list"></select><button id="bfb_new" class="sec">Nouvel élève</button><button id="bfb_pdf">PDF de cet élève</button><button id="bfb_all">PDF de toute la classe</button><button id="bfb_del" class="sec">Retirer l'élève</button></div>
+<div class="bar noprint"><button type="button" id="bfb_mod" class="sec">Télécharger le modèle Excel</button><label class="file">📥 Importer Excel (toute la classe)<input id="bfb_xl" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label></div>
 <h2 id="bfb_titre">BURKINA FASO · Bulletin de notes</h2>
 <div class="head"><label hidden>Classe <select id="bf_classe"><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option></select></label><label>Région <input id="bf_region"></label><label>Province <input id="bf_province"></label><label>CEB <input id="bf_ceb"></label><label>École primaire publique de <input id="bf_ecole"></label><label>Trimestre <select id="bf_trim"><option value="1">1er</option><option value="2">2e</option><option value="3">3e</option></select></label><label>Année scolaire <input id="bf_annee"></label></div>
 <h2>Élève</h2>
@@ -2408,7 +2409,7 @@ function bandeau(u,d){
 }
 /* arrête le clic avant qu'il atteigne le bouton PDF ou Imprimer */
 document.addEventListener('click',async e=>{
- if(paye||!e.target.closest('#dlpdf,#print,#t_pdf,#t_print,#x_pdf,#q_pdf,#e_pdf,#v_pdf,#c_pdf,#b_pdf1,#b_pdfall,#bfb_pdf,#bfb_all'))return;
+ if(paye||!e.target.closest('#dlpdf,#print,#t_pdf,#t_print,#x_pdf,#q_pdf,#e_pdf,#v_pdf,#c_pdf,#b_pdf1,#b_pdfall,#bfb_pdf,#bfb_all,#bfb_mod'))return;
  e.preventDefault();e.stopImmediatePropagation();
  if(await sure('Le PDF et l\'impression sont réservés aux abonnés : 1000 F pour '+DUREE+' mois.\n\nTouchez OK pour envoyer votre preuve de paiement sur WhatsApp.'))$('pay_wa').click();
 },true);
@@ -2534,6 +2535,48 @@ $('bfb_list').onchange=async ev=>{const x=bfListe().find(y=>y.id===ev.target.val
 $('bfb_new').onclick=async()=>{if(!await sure('Nouvel élève ? Enregistrez d\'abord le bulletin actuel.'))return;const n=$('bf_effectif').value;bfPose(null);$('bf_effectif').value=n;bfGarde()};
 $('bfb_del').onclick=async()=>{const x=bfListe().find(y=>y.id===bfId);if(!x)return say('Ouvrez d\'abord un élève enregistré.');
  if(!await sure('Retirer « '+x.nom+' » de ce trimestre ?'))return;const N=bfListe().filter(y=>y.id!==x.id);bfPose(null);bfGarde();await bfEnregistrer(N,'Liste enregistrée')};
+/* ---------- Excel : modèle et importation de toute la classe ---------- */
+const bfCol=['N°','Nom et prénom(s)','Matricule','Sexe','Né(e) le','Lieu de naissance'];
+$('bfb_mod').onclick=()=>{if(bloque())return;
+ const M=bfM(),L=bfListe(),H=[...bfCol,...M.map(([n,m])=>n+' /'+m)],W=[5,32,14,7,13,18,...M.map(()=>16)];
+ const cell=(v,st)=>v===''?`<c${st}/>`:typeof v==='number'?`<c${st}><v>${v}</v></c>`:`<c t="inlineStr"${st}><is><t>${esc(v)}</t></is></c>`;
+ /* les élèves déjà enregistrés sont repris, avec 80 lignes au moins */
+ const rows=[H,...Array.from({length:Math.max(80,L.length)},(_,i)=>{const e=L[i];return [i+1,e?.nom||'',e?.matricule||'',e?.sexe||'',e?.ne?e.ne.split('-').reverse().join('/'):'',e?.lieu||'',...M.map((_,k)=>{const n=bfN(e?.notes?.[k],k);return n===null?'':n})]})];
+ const sheet=`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane xSplit="2" ySplit="1" topLeftCell="C2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r,i)=>`<row>${r.map(v=>cell(v,i?'':' s="1"')).join('')}</row>`).join('')}</sheetData></worksheet>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(classeur(sheet,'Notes '+bfCl()));a.download='Notes '+bfCl()+' trimestre '+$('bf_trim').value+'.xlsx';document.body.appendChild(a);a.click();a.remove()};
+/* date Excel (nombre) ou jj/mm/aaaa vers aaaa-mm-jj */
+const bfDate=v=>{v=String(v??'').trim();if(/^\d{5}(\.\d+)?$/.test(v))return new Date(Math.round((+v-25569)*864e5)).toISOString().slice(0,10);
+ const m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:''};
+/* lit les lignes du fichier : {L: élèves, manque: matières absentes du fichier, faux: notes refusées} */
+function bfLignes(rows){
+ const hi=rows.slice(0,20).findIndex(r=>r.some(c=>/\bNOMS?\b|\bPRENOMS?\b|\bELEVES?\b/.test(nz(c||'')))&&r.filter(c=>c).length>1);
+ if(hi<0)return null;
+ const h=rows[hi].map(c=>nz(c||'')),M=bfM(),cols=M.map(([n])=>h.indexOf(nz(n))),col=re=>h.findIndex((c,i)=>!cols.includes(i)&&re.test(c));
+ const noms=h.map((c,i)=>!cols.includes(i)&&/\bNOMS?\b|\bPRENOMS?\b|\bELEVES?\b/.test(c)?i:-1).filter(i=>i>=0);
+ const K={matricule:col(/MATRICULE|^MLE\b/),sexe:col(/^(SEXE|GENRE)\b/),ne:col(/^NE\b|DATE/),lieu:col(/LIEU/)};
+ let faux=0;const L=[];
+ rows.slice(hi+1).forEach(r=>{const v=i=>i<0?'':String(r[i]??'').trim(),nom=noms.map(v).join(' ').trim();if(!nom||/^(TOTAL|EFFECTIF)/.test(nz(nom)))return;
+  const x=v(K.sexe),e={nom,matricule:v(K.matricule),sexe:/^[mg]/i.test(x)?'M':/^f/i.test(x)?'F':'',ne:bfDate(v(K.ne)),lieu:v(K.lieu),
+   notes:M.map((_,k)=>{const t=v(cols[k]);if(t==='')return '';const n=bfN(t,k);if(n===null){faux++;return ''}return bfFmt(n)})};
+  L.push(e)});
+ return {L,faux,manque:M.filter((_,k)=>cols[k]<0).map(([n])=>n)}}
+$('bfb_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;const cle=bfCle();let x;
+ try{if(/\.xls$/i.test(f.name))throw 0;x=bfLignes(await readRows(f))}
+ catch(e){console.error(e);return say(/\.xls$/i.test(f.name)?'Ancien format .xls : dans Excel, faites « Enregistrer sous » au format .xlsx.':'Impossible de lire ce fichier. Choisissez un fichier Excel (.xlsx) ou CSV.')}
+ if(!x||!x.L.length)return say('Aucun élève trouvé. Utilisez le modèle Excel : une colonne « Nom et prénom(s) » et une colonne par matière.');
+ if(x.manque.length===bfM().length&&x.L.every(e=>!e.matricule&&!e.sexe&&!e.ne)&&!await sure('Aucune colonne de matière du '+bfCl()+' n\'a été reconnue. Importer seulement les noms ?'))return;
+ const N=bfListe().map(e=>({...e,notes:[...(e.notes||[])]}));let neufs=0,maj=0;
+ x.L.forEach((r,i)=>{let e=N.find(y=>y.nom.toLowerCase()===r.nom.toLowerCase());
+  if(e)maj++;else{neufs++;e={id:'e'+Date.now().toString(36)+i,nom:r.nom,ne:'',lieu:'',matricule:'',effectif:'',sexe:'',appr:'',decision:'',notes:bfM().map(()=>''),apprs:bfM().map(()=>'')};N.push(e)}
+  /* une case vide du fichier n'efface rien */
+  ['matricule','sexe','ne','lieu'].forEach(k=>{if(r[k])e[k]=r[k]});r.notes.forEach((v,k)=>{if(v!=='')e.notes[k]=v})});
+ const info=[neufs+' nouveau(x)',maj+' mis à jour'].join(', ')+(x.manque.length&&x.manque.length<bfM().length?'\nColonnes absentes : '+x.manque.join(', '):'')+(x.faux?'\n'+x.faux+' note(s) hors barème : ignorée(s).':'');
+ if(!await sure('Importer '+x.L.length+' élève(s) en '+bfCl()+' ?\n'+info))return;
+ if(cle!==bfCle())return say('La classe ou le trimestre a changé : recommencez l\'importation.');
+ N.forEach(e=>{if(!e.effectif)e.effectif=String(N.length)});
+ bfPose(N.find(e=>e.id===bfId)||N.find(e=>e.nom.toLowerCase()===x.L[0].nom.toLowerCase()));bfGarde();
+ await bfEnregistrer(N,x.L.length+' élève(s) importé(s)');bfMaj()};
+
 /* une page A4 par élève, selon le modèle */
 function bfPage(e,L){
  const W=595,H=842,t=bfTete();let c='0.8 w\n';
