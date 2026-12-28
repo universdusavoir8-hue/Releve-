@@ -187,16 +187,17 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_ce1" data-bf="CE1"><span class="ic">📝</span><b>Bulletin CE1</b></button>
 <button type="button" class="tile" id="h_bf_ce2" data-bf="CE2"><span class="ic">📝</span><b>Bulletin CE2</b></button>
 <button type="button" class="tile" id="h_bf_cm1" data-bf="CM1"><span class="ic">📝</span><b>Bulletin CM1</b></button>
+<button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.49</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.50</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
 <div id="bfb" hidden>
 <div class="bar noprint"><button id="bfb_back" class="sec">← Tableau de bord</button><button id="bfb_save">Enregistrer l'élève</button><select id="bfb_list"></select><button id="bfb_new" class="sec">Nouvel élève</button><button id="bfb_pdf">PDF de cet élève</button><button id="bfb_all">PDF de toute la classe</button><button id="bfb_del" class="sec">Retirer l'élève</button></div>
 <h2 id="bfb_titre">BURKINA FASO · Bulletin de notes</h2>
-<div class="head"><label hidden>Classe <select id="bf_classe"><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option></select></label><label>Région <input id="bf_region"></label><label>Province <input id="bf_province"></label><label>CEB <input id="bf_ceb"></label><label>École primaire publique de <input id="bf_ecole"></label><label>Trimestre <select id="bf_trim"><option value="1">1er</option><option value="2">2e</option><option value="3">3e</option></select></label><label>Année scolaire <input id="bf_annee"></label></div>
+<div class="head"><label hidden>Classe <select id="bf_classe"><option>CP2</option><option>CE1</option><option>CE2</option><option>CM1</option><option>CM2</option></select></label><label>Région <input id="bf_region"></label><label>Province <input id="bf_province"></label><label>CEB <input id="bf_ceb"></label><label>École primaire publique de <input id="bf_ecole"></label><label>Trimestre <select id="bf_trim"><option value="1">1er</option><option value="2">2e</option><option value="3">3e</option></select></label><label>Année scolaire <input id="bf_annee"></label></div>
 <h2>Élève</h2>
 <div class="head"><label>Nom et prénom(s) <input id="bf_nom"></label><label>Né(e) le <input id="bf_ne" type="date"></label><label>à <input id="bf_lieu"></label><label>Matricule <input id="bf_matricule"></label><label>Effectif <input id="bf_effectif" type="number" min="0"></label><label>Sexe <select id="bf_sexe"><option value="">—</option><option>M</option><option>F</option></select></label></div>
 <div class="wrap"><table style="min-width:0"><thead><tr><th>Matières</th><th>Note</th><th>Sur</th><th>Appréciation</th></tr></thead><tbody id="bf_body"></tbody><tfoot><tr><th style="text-align:left">TOTAL</th><th id="bf_total"></th><th id="bf_max"></th><th></th></tr></tfoot></table></div>
@@ -2461,6 +2462,7 @@ const BFC={
  CE1:{min:["Ministère de l'Éducation Nationale,","de l'Alphabétisation et de la Promotion",'des Langues Nationales'],m:[['Lecture',10],['Dictée',10],['Étude de texte',20],['Écriture',10],['Calcul',20],['Histoire - Géographie',20],["Sciences d'observation",20],['Dessin',10],['Éducation civique et morale',10]]},
  CE2:{min:["Ministère de l'Éducation Nationale,","de l'Alphabétisation et de la Promotion",'des Langues Nationales'],m:[['Lecture',10],['Dictée',10],['Étude de texte',20],['Rédaction',10],['Écriture',10],['Calcul',20],['Problème',20],['Histoire - Géographie',20],["Sciences d'observation",20],['Dessin',10],['Éducation civique et morale',10]]},
  CM1:{min:["Ministère de l'Éducation Nationale,","de l'Alphabétisation et de la Promotion",'des Langues Nationales'],m:[['Dictée',10],['Étude de texte',20],['Rédaction',10],['Écriture',10],['Calcul',20],['Problème',20],['Histoire - Géographie',20],["Sciences d'observation",20],['Dessin',10],['Éducation civique et morale',10]]}};
+BFC.CM2=BFC.CM1; /* même modèle au CM2 */
 const bfCl=()=>BFC[$('bf_classe').value]?$('bf_classe').value:'CP2';
 const bfM=()=>BFC[bfCl()].m;
 const bfMax=()=>bfM().reduce((a,[,b])=>a+b,0);
