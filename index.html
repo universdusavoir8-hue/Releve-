@@ -186,7 +186,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf"><span class="ic">📝</span><b>Bulletin des élèves (CP2)</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.40</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.41</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -418,6 +418,9 @@ details.cp-carte{max-width:100%}
 <div data-dp="abs" hidden>
 <h2>⏰ Absences et retards</h2>
 <div class="head" style="margin-top:14px"><label>Bilan du mois <input id="d_mois" type="month"></label></div>
+<div class="wrap"><table style="min-width:0"><thead><tr><th>Bilan</th><th>Absences</th><th>Justifiées</th><th>Retards</th><th>Minutes</th></tr></thead><tbody id="d_gf"></tbody></table></div>
+<p id="d_gfmsg" style="font-size:12px;color:#b00020"></p>
+<h3>Détail par élève</h3>
 <div class="wrap"><table><thead><tr><th>Élève</th><th>Classe</th><th>Absences</th><th>Justifiées</th><th>Retards</th><th>Minutes</th></tr></thead><tbody id="d_sum"></tbody></table></div>
 <h2>Justification des absences</h2>
 <div class="wrap"><table><thead><tr><th>Date</th><th>Élève</th><th>Motif (certificat médical…)</th></tr></thead><tbody id="d_just"></tbody></table></div>
@@ -1181,10 +1184,10 @@ function stTable(box,titres,lignes,vide){box.textContent='';if(!lignes.length){b
  const h=tb.createTHead().insertRow();titres.forEach(x=>{const e=document.createElement('th');e.textContent=x;h.appendChild(e)});
  lignes.forEach(L=>{const tr=tb.insertRow();L.forEach(x=>{const td=tr.insertCell();if(x&&x.pct!==undefined){const j=document.createElement('div');j.className='sk-jauge';const i=document.createElement('i');i.style.width=Math.max(0,Math.min(100,x.pct))+'%';j.appendChild(i);const v=document.createElement('span');v.textContent=String(x.pct).replace('.',',')+' %';td.append(v,j)}else td.textContent=x})})}
 const st1=x=>Math.round(x*10)/10;
-function stAss(){const an=parseInt($('l_annee').value,10)||new Date().getFullYear(),tout=$('sk_per').value==='a',mois=$('d_mois').value,S={};
- Object.entries(mem.ab).forEach(([m,v])=>{if(tout?(m<an+'-09'||m>(an+1)+'-08'):m!==mois)return;Object.values(v.days||{}).forEach(cs=>Object.entries(cs).forEach(([c,day])=>{const o=S[c]||(S[c]={j:0,n:0,a:0,r:0});o.j++;Object.values(day.e||{}).forEach(x=>{o.n++;if(x.s==='A')o.a++;else if(x.s==='R')o.r++})}))});
+function stAss(){const an=parseInt($('l_annee').value,10)||new Date().getFullYear(),tout=$('sk_per').value==='a',mois=$('d_mois').value,S={},sexe=aSexe(),T={aG:0,aF:0,a:0,rG:0,rF:0,r:0};
+ Object.entries(mem.ab).forEach(([m,v])=>{if(tout?(m<an+'-09'||m>(an+1)+'-08'):m!==mois)return;Object.values(v.days||{}).forEach(cs=>Object.entries(cs).forEach(([c,day])=>{const o=S[c]||(S[c]={j:0,n:0,aG:0,aF:0,a:0,rG:0,rF:0,r:0});o.j++;Object.entries(day.e||{}).forEach(([k,x])=>{o.n++;if(x.s!=='A'&&x.s!=='R')return;const t=x.s==='A'?'a':'r',g={M:'G',F:'F'}[sexe(c,k)];o[t]++;T[t]++;if(g){o[t+g]++;T[t+g]++}})}))});
  let n=0,a=0;const L=Object.entries(S).filter(([,o])=>o.n).map(([c,o])=>{n+=o.n;a+=o.a;return {c,...o,p:st1((o.n-o.a)*100/o.n)}}).sort((x,y)=>y.p-x.p||x.r-y.r);
- stTable($('sk_ass'),['Classe','Jours d\'appel','Absences','Retards','Taux de présence'],L.map(o=>[o.c,o.j,o.a,o.r,{pct:o.p}]),tout?'Aucun appel enregistré cette année.':'Aucun appel enregistré pour ce mois.');
+ stTable($('sk_ass'),['Classe','Jours d\'appel','Abs. G','Abs. F','Abs. total','Ret. G','Ret. F','Ret. total','Taux de présence'],L.length?[...L.map(o=>[o.c,o.j,o.aG,o.aF,o.a,o.rG,o.rF,o.r,{pct:o.p}]),['TOTAL','',T.aG,T.aF,T.a,T.rG,T.rF,T.r,{pct:st1((n-a)*100/n)}]]:[],tout?'Aucun appel enregistré cette année.':'Aucun appel enregistré pour ce mois.');
  stCle.pres=n?String(st1((n-a)*100/n)).replace('.',',')+' %':'—';stCle.eff=lNames().reduce((s,c)=>s+lEff(c).t,0);stCles()}
 function stEval(L){
  if(!L){stCle.reu=stCle.moy='—';stCles();$('sk_cla').textContent=$('sk_top').textContent='Chargement…';return}
@@ -1545,9 +1548,14 @@ $('a_save').onclick=async()=>{const cl=$('a_cl').value,d=$('a_date').value;if(!d
  const m=d.slice(0,7),t=mem.ab[m]||(mem.ab[m]={days:{}}),F=aForm(),e={};aRoster(cl).forEach(r=>e[aKey(r)]={...F[aKey(r)]});
  (t.days[d]||(t.days[d]={}))[cl]={u:Date.now(),e};delete aEdit[d+'|'+cl];aRender();
  try{const ok=await aStore(m);qAuto();say(enregistre('Présences enregistrées',ok))}catch(er){denied(er)}};
-function dMonth(){const m=$('d_mois').value,S={},J=[];
+/* sexe de l'élève d'après la liste de sa classe (M = garçon, F = fille) */
+const aSexe=()=>{const M={};return (cl,k)=>{if(!M[cl]){M[cl]={};aRoster(cl).forEach(r=>M[cl][aKey(r)]=r.s)}return M[cl][k]||''}};
+/* lignes Garçons, Filles, Total : absences, justifiées, retards, minutes */
+function dGF(S){const som=L=>['a','j','r','t'].map(k=>L.reduce((t,o)=>t+o[k],0));
+ return [['Garçons',...som(S.filter(o=>o.s==='M'))],['Filles',...som(S.filter(o=>o.s==='F'))],['TOTAL',...som(S)]]}
+function dMonth(){const sexe=aSexe();const m=$('d_mois').value,S={},J=[];
  Object.entries(mem.ab[m]?.days||{}).sort().forEach(([d,cs])=>Object.entries(cs).forEach(([cl,day])=>Object.entries(day.e).forEach(([k,x])=>{if(x.s==='P')return;
-  const o=S[cl+'|'+k]||(S[cl+'|'+k]={n:x.n,cl,a:0,j:0,r:0,t:0});
+  const o=S[cl+'|'+k]||(S[cl+'|'+k]={n:x.n,cl,s:sexe(cl,k),a:0,j:0,r:0,t:0});
   if(x.s==='A'){o.a++;if(String(x.j||'').trim())o.j++;J.push({d,cl,x})}else{o.r++;o.t+=+x.t||0}})));
  return {S:Object.values(S).sort((a,b)=>b.a-a.a||a.n.localeCompare(b.n,'fr')),J}}
 const dRow=(body,vals,g=0)=>{const tr=body.insertRow();vals.forEach((v,i)=>{const td=tr.insertCell();td.textContent=v;if(i===g)td.className='g'});return tr};
@@ -1560,7 +1568,9 @@ function dRender(){
  stAss();
  const D=$('d_day'),S=$('d_sum'),J=$('d_just');D.textContent=S.textContent=J.textContent='';
  const day=dDay();day.forEach(r=>dRow(D,r));if(!day.length)dVide(D,7,'Aucun élève saisi dans le Dossier école.');
- const M=dMonth();M.S.forEach(o=>dRow(S,[o.n,o.cl,o.a,o.j,o.r,o.t]));if(!M.S.length)dVide(S,6,'Aucune absence ni retard ce mois.');
+ const M=dMonth();$('d_gf').textContent='';dGF(M.S).forEach(r=>dRow($('d_gf'),r));
+ $('d_gfmsg').textContent=M.S.some(o=>o.s!=='M'&&o.s!=='F')?'⚠ Certains élèves n\'ont pas le sexe (M ou F) dans le Dossier école : ils comptent seulement dans le total.':'';
+ M.S.forEach(o=>dRow(S,[o.n,o.cl,o.a,o.j,o.r,o.t]));if(!M.S.length)dVide(S,6,'Aucune absence ni retard ce mois.');
  M.J.forEach(({d,cl,x})=>{const tr=dRow(J,[aFr(d),x.n+' ('+cl+')'],1),i=document.createElement('input');i.value=x.j||'';i.setAttribute('aria-label','Motif pour '+x.n+' le '+aFr(d));i.oninput=()=>{x.j=i.value;const c=mem.ab[$('d_mois').value].days[d][cl];c.u=Date.now();try{localStorage.setItem(aLocal(),JSON.stringify(mem.ab))}catch(e){}};tr.insertCell().appendChild(i)});
  if(!M.J.length)dVide(J,3,'Aucune absence à justifier.')}
 $('d_date').onchange=dRender;$('d_mois').onchange=dRender;$('d_back').onclick=()=>nav('el');
@@ -1578,7 +1588,7 @@ function dPdf(){
  const titre=t=>{if(y+60>H-M){pages.push(c);c='0.5 w\n';y=M}y+=22;text(t,M,y,11,1);y+=8};
  text('ÉCOLE PRIMAIRE DE '+$('l_ecole').value,M,y+8,10,1);text('Année scolaire '+$('l_annee').value,M,y+22,10,0);y+=26;
  titre('EFFECTIFS ET PRÉSENCES DU '+aFr($('d_date').value));const w1=[115,60,60,60,80,80,80];line(['Classe','G','F','Total','Présents','Absents','Retards'],w1,1);dDay().forEach(r=>line(r,w1,r[0]==='TOTAL'));
- const m=$('d_mois').value,D=dMonth();titre('BILAN DU MOIS '+m.split('-').reverse().join('/'));const w2=[210,65,65,65,65,65];line(['Élève','Classe','Absences','Justifiées','Retards','Minutes'],w2,1);D.S.forEach(o=>line([o.n,o.cl,o.a,o.j,o.r,o.t],w2));
+ const m=$('d_mois').value,D=dMonth();titre('BILAN DU MOIS '+m.split('-').reverse().join('/'));const w4=[135,100,100,100,100];line(['Bilan','Absences','Justifiées','Retards','Minutes'],w4,1);dGF(D.S).forEach(r=>line(r,w4,r[0]==='TOTAL'));y+=12;const w2=[210,65,65,65,65,65];line(['Élève','Classe','Absences','Justifiées','Retards','Minutes'],w2,1);D.S.forEach(o=>line([o.n,o.cl,o.a,o.j,o.r,o.t],w2));
  titre('JUSTIFICATION DES ABSENCES');const w3=[75,220,240];line(['Date','Élève','Motif'],w3,1);D.J.forEach(({d,cl,x})=>line([aFr(d),x.n+' - '+cl,x.j||''],w3));
  if(y+50>H-M){pages.push(c);c='0.5 w\n';y=M}text('Le / la Directeur / Directrice',M+350,y+30,10,1);pages.push(c);
  return pdfBlobN(pages,W,H)}
