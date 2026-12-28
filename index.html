@@ -181,19 +181,23 @@ details.cp-carte{max-width:100%}
 </div>
 </div>
 <div id="bf" hidden>
-<h3 class="sec3">🏫 ÉCOLE PRIMAIRE · BURKINA FASO</h3>
+<h3 class="sec3">📘 COURS PRÉPARATOIRE (CP) · BURKINA FASO</h3>
 <div class="grid">
-<button type="button" class="tile" id="h_bf"><span class="ic">📝</span><b>Bulletin des élèves (CP2, CE1)</b></button>
+<button type="button" class="tile" id="h_bf" data-bf="CP2"><span class="ic">📝</span><b>Bulletin CP2</b></button>
+</div>
+<h3 class="sec3">📗 COURS ÉLÉMENTAIRE (CE) · BURKINA FASO</h3>
+<div class="grid">
+<button type="button" class="tile" id="h_bf_ce1" data-bf="CE1"><span class="ic">📝</span><b>Bulletin CE1</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.45</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.46</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
 <div id="bfb" hidden>
 <div class="bar noprint"><button id="bfb_back" class="sec">← Tableau de bord</button><button id="bfb_save">Enregistrer l'élève</button><select id="bfb_list"></select><button id="bfb_new" class="sec">Nouvel élève</button><button id="bfb_pdf">PDF de cet élève</button><button id="bfb_all">PDF de toute la classe</button><button id="bfb_del" class="sec">Retirer l'élève</button></div>
-<h2>BURKINA FASO · Bulletin de notes</h2>
-<div class="head"><label>Classe <select id="bf_classe"><option>CP2</option><option>CE1</option></select></label><label>Région <input id="bf_region"></label><label>Province <input id="bf_province"></label><label>CEB <input id="bf_ceb"></label><label>École primaire publique de <input id="bf_ecole"></label><label>Trimestre <select id="bf_trim"><option value="1">1er</option><option value="2">2e</option><option value="3">3e</option></select></label><label>Année scolaire <input id="bf_annee"></label></div>
+<h2 id="bfb_titre">BURKINA FASO · Bulletin de notes</h2>
+<div class="head"><label hidden>Classe <select id="bf_classe"><option>CP2</option><option>CE1</option></select></label><label>Région <input id="bf_region"></label><label>Province <input id="bf_province"></label><label>CEB <input id="bf_ceb"></label><label>École primaire publique de <input id="bf_ecole"></label><label>Trimestre <select id="bf_trim"><option value="1">1er</option><option value="2">2e</option><option value="3">3e</option></select></label><label>Année scolaire <input id="bf_annee"></label></div>
 <h2>Élève</h2>
 <div class="head"><label>Nom et prénom(s) <input id="bf_nom"></label><label>Né(e) le <input id="bf_ne" type="date"></label><label>à <input id="bf_lieu"></label><label>Matricule <input id="bf_matricule"></label><label>Effectif <input id="bf_effectif" type="number" min="0"></label><label>Sexe <select id="bf_sexe"><option value="">—</option><option>M</option><option>F</option></select></label></div>
 <div class="wrap"><table style="min-width:0"><thead><tr><th>Matières</th><th>Note</th><th>Sur</th><th>Appréciation</th></tr></thead><tbody id="bf_body"></tbody><tfoot><tr><th style="text-align:left">TOTAL</th><th id="bf_total"></th><th id="bf_max"></th><th></th></tr></tfoot></table></div>
@@ -2462,7 +2466,7 @@ const bfMax=()=>bfM().reduce((a,[,b])=>a+b,0);
 function bfTable(){const body=$('bf_body');body.textContent='';bfM().forEach(([n,max],k)=>{const tr=body.insertRow(),th=document.createElement('th');th.style.textAlign='left';th.textContent=n;tr.appendChild(th);
   const champ=(id,l)=>{const i=document.createElement('input');i.id=id+k;i.setAttribute('aria-label',l+' '+n);tr.insertCell().appendChild(i);return i};
   const i=champ('bf_n','Note');i.className='mini';i.inputMode='decimal';tr.insertCell().textContent=max;champ('bf_a','Appréciation')});
- $('bf_max').textContent=bfMax()}
+ $('bf_max').textContent=bfMax();$('bfb_titre').textContent='BURKINA FASO · Bulletin de notes '+bfCl()}
 const BFH=['region','province','ceb','ecole','annee'],BFE=['nom','ne','lieu','matricule','effectif','sexe','appr','decision'];
 let bfId=null,bfDoc='';
 const pays=()=>{try{return localStorage.getItem('pays')==='bf'?'bf':'ne'}catch(e){return 'ne'}};
@@ -2496,13 +2500,16 @@ function bfMaj(){const e=bfSaisie(),un=e.notes.some(v=>v!==''),ok=bfComplet(e);
 function bfMenu(){const l=$('bfb_list'),L=bfListe();l.length=0;l.add(new Option('Élèves enregistrés ('+L.length+')…',''));L.forEach(e=>l.add(new Option(e.nom,e.id)));
  const n=Object.values(mem.bf).reduce((a,d)=>a+(d.eleves?.length||0),0);$('h_bf').title=n+' bulletin(s)'}
 function bfPose(e){bfId=e?.id||null;BFE.forEach(k=>$('bf_'+k).value=e?.[k]||'');bfM().forEach((_,k)=>{$('bf_n'+k).value=e?.notes?.[k]||'';$('bf_a'+k).value=e?.apprs?.[k]||''});bfMaj()}
-const bfGarde=()=>{try{localStorage.setItem('bfd_'+cur.uid,JSON.stringify({tete:bfTete(),classe:bfCl(),trim:$('bf_trim').value,e:{...bfSaisie(),id:bfId}}))}catch(x){}};
+const bfGarde=()=>{try{localStorage.setItem('bfd_'+cur.uid,JSON.stringify({tete:bfTete(),classe:bfCl(),trim:$('bf_trim').value,e:{...bfSaisie(),id:bfId}}));localStorage.setItem('bfd_'+cur.uid+'_'+bfCl(),JSON.stringify({...bfSaisie(),id:bfId}))}catch(x){}};
 function bfStart(ecole){
  const loc=bfLoc();Object.assign(mem.bf,loc); /* saisies pas encore envoyées en ligne */
  let dr=null;try{dr=JSON.parse(localStorage.getItem('bfd_'+cur.uid))}catch(e){}
  $('bf_classe').value=BFC[dr?.classe]?dr.classe:'CP2';bfTable();$('bf_trim').value=dr?.trim||'1';BFH.forEach(k=>$('bf_'+k).value=dr?.tete?.[k]??(k==='ecole'?ecole||'':k==='annee'?'2026-2027':''));
  bfDoc=bfCle();bfPose(dr?.e);bfMenu();montrerPays(pays())}
-$('h_bf').onclick=()=>{nav('bfb');bfMenu();bfMaj()};
+/* chaque niveau a sa carte, sa liste d'élèves et sa saisie en cours */
+function bfOuvrir(cl){if(cl!==bfCl()){bfGarde();$('bf_classe').value=cl;bfTable();let e=null;try{e=JSON.parse(localStorage.getItem('bfd_'+cur.uid+'_'+cl))}catch(x){}bfDoc=bfCle();bfPose(e);bfGarde()}
+ nav('bfb');bfMenu();bfMaj()}
+document.querySelectorAll('[data-bf]').forEach(b=>b.onclick=()=>bfOuvrir(b.dataset.bf));
 $('bfb_back').onclick=()=>nav('home');
 $('bfb').addEventListener('input',e=>{if(e.target.id==='bfb_list')return;
  if(e.target.id==='bf_classe'){bfTable();bfDoc=bfCle();bfMenu();bfPose(null)}
