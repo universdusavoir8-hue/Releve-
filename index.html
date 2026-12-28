@@ -186,7 +186,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf"><span class="ic">📝</span><b>Bulletin des élèves (CP2)</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.42</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.43</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -408,7 +408,7 @@ details.cp-carte{max-width:100%}
 <div class="bar noprint"><button id="d_back" class="sec">← Dossier école</button></div>
 <h2>Direction de l'école</h2>
 <div data-dp="menu">
-<div class="cartes noprint"><button type="button" data-dv="stats"><span class="ic">📈</span><b>Statistiques</b></button><button type="button" data-dv="msg"><span class="ic">📣</span><b>Envoyer un message</b></button><button type="button" data-dv="cahier"><span class="ic">📒</span><b>Cahiers de préparation</b></button><button type="button" data-dv="prog"><span class="ic">🗓️</span><b>Progression</b></button><button type="button" data-dv="visa"><span class="ic">✅</span><b>Visa du directeur</b></button><button type="button" data-dv="eff"><span class="ic">👥</span><b>Effectifs et présences</b></button><button type="button" data-dv="syn"><span class="ic">📋</span><b>Synthèse évaluation</b></button><button type="button" data-dv="abs"><span class="ic">⏰</span><b>Absences et retards</b></button><button type="button" data-dv="perf"><span class="ic">🏆</span><b>Classes performantes</b></button></div>
+<div class="cartes noprint"><button type="button" data-dv="stats"><span class="ic">📈</span><b>Statistiques</b></button><button type="button" data-dv="msg"><span class="ic">📣</span><b>Envoyer un message</b></button><button type="button" data-dv="cahier"><span class="ic">📒</span><b>Cahiers de préparation</b></button><button type="button" data-dv="prog"><span class="ic">📊</span><b>Taux d'exécution</b></button><button type="button" data-dv="visa"><span class="ic">✅</span><b>Visa du directeur</b></button><button type="button" data-dv="eff"><span class="ic">👥</span><b>Effectifs et présences</b></button><button type="button" data-dv="syn"><span class="ic">📋</span><b>Synthèse évaluation</b></button><button type="button" data-dv="abs"><span class="ic">⏰</span><b>Absences et retards</b></button><button type="button" data-dv="perf"><span class="ic">🏆</span><b>Classes performantes</b></button></div>
 </div>
 <div data-dp="eff" hidden>
 <h2>👥 Effectifs et présences du jour</h2>
@@ -442,9 +442,7 @@ details.cp-carte{max-width:100%}
 <p id="dc_etat" style="font-weight:bold;white-space:pre-line"></p>
 </div>
 <div data-dp="prog" hidden>
-<h3>Progression du mois</h3>
 <div class="wrap" id="dc_prog"></div>
-<h3>Taux d'exécution du programme</h3>
 <div class="wrap" id="dc_tx"></div>
 </div>
 <div data-dp="cahier" hidden>
@@ -496,7 +494,7 @@ details.cp-carte{max-width:100%}
 <h2>Espace enseignant</h2>
 <p id="p_nom" style="font-weight:bold"></p>
 <div class="head"><label>Ma classe <select id="p_cl"></select></label></div>
-<div id="pv_menu"><div class="cartes noprint"><button type="button" data-vue="appel"><span class="ic">📋</span><b>Appel</b></button><button type="button" data-vue="notes"><span class="ic">📝</span><b>Notes</b></button><button type="button" data-vue="cahier"><span class="ic">📒</span><b>Cahier de préparation</b></button><button type="button" data-vue="prog"><span class="ic">📈</span><b>Progression</b></button><button type="button" data-vue="taux"><span class="ic">📊</span><b>Taux d'exécution</b></button></div>
+<div id="pv_menu"><div class="cartes noprint"><button type="button" data-vue="appel"><span class="ic">📋</span><b>Appel</b></button><button type="button" data-vue="notes"><span class="ic">📝</span><b>Notes</b></button><button type="button" data-vue="cahier"><span class="ic">📒</span><b>Cahier de préparation</b></button><button type="button" data-vue="taux"><span class="ic">📊</span><b>Taux d'exécution</b></button></div>
 <h3>📣 Messages du directeur</h3>
 <div id="p_msgs"></div>
 </div>
@@ -525,17 +523,11 @@ details.cp-carte{max-width:100%}
 <p id="cp_etat" style="font-weight:bold;white-space:pre-line"></p>
 <div id="cp_liste"></div>
 </div>
-<div id="pv_prog" hidden>
-<h2 id="pg_titre">📈 Progression mensuelle</h2>
-<div class="head"><label>Mois <input id="pg_mois" type="month"></label></div>
-<div class="wrap"><table><thead><tr><th>Matière</th><th>Leçons prévues</th><th>Leçons faites</th><th>Taux</th><th>Observations</th></tr></thead><tbody id="pg_body"></tbody></table></div>
-<div class="bar"><button type="button" id="pg_save">Enregistrer la progression</button></div>
-</div>
 <div id="pv_taux" hidden>
 <h2 id="pt_titre">📊 Taux d'exécution du programme</h2>
 <div class="head"><label>Mois <input id="pt_mois" type="month"></label></div>
 <p style="font-size:13px;color:#1b5e20">Saisissez les leçons prévues, exécutées précédemment et exécutées ce mois. Les taux se calculent tout seuls.</p>
-<div class="wrap"><table style="min-width:620px"><thead><tr><th>Discipline</th><th>Prévues</th><th>Exécutées précédemment</th><th>Exécutées actuellement</th><th>Taux précédent</th><th>Taux actuel</th></tr></thead><tbody id="pt_body"></tbody><tfoot id="pt_tot"></tfoot></table></div>
+<div class="wrap"><table style="min-width:780px"><thead><tr><th>Discipline</th><th>Prévues</th><th>Exécutées précédemment</th><th>Exécutées actuellement</th><th>Taux précédent</th><th>Taux actuel</th><th>Observations</th></tr></thead><tbody id="pt_body"></tbody><tfoot id="pt_tot"></tfoot></table></div>
 <p id="pt_msg" style="color:#b00020;font-size:13px"></p>
 <div class="bar"><button type="button" id="pt_save">Enregistrer le taux</button><button type="button" id="pt_pdf">📄 Télécharger (PDF)</button></div>
 </div>
@@ -1098,7 +1090,7 @@ let cpEntier=false;
 function cpZoom(){const t=$('cp_form');t.style.zoom='';if(cpEntier){t.style.zoom=Math.min(1,$('cp_etapes').clientWidth/t.offsetWidth);$('cp_etapes').scrollLeft=0}$('cp_zoom').textContent=cpEntier?'✏️ Agrandir pour écrire':'🔍 Voir la fiche entière'}
 $('cp_zoom').onclick=()=>{cpEntier=!cpEntier;cpZoom()};window.addEventListener('resize',()=>{if(cpEntier)cpZoom();cpAjuste()});
 const cpLignes=()=>CPE.map((e,i)=>{const o={};CPC.forEach(([k])=>o[k]=$('cpl'+i+'_'+k)?.value.trim()||'');return o});
-let cpD={},cpId=null,cpN=0,pgN=0;
+let cpD={},cpId=null,cpN=0;
 const cpBrouillon=()=>'cahier_'+pT.uid+'_'+$('p_cl').value;
 const cpGarde=()=>{const o={id:cpId,lignes:cpLignes()};CPF.forEach(k=>o[k]=$('cp_'+k).value);try{localStorage.setItem(cpBrouillon(),JSON.stringify(o))}catch(e){}};
 const cpMats=c=>(pModele(c)?.mat||[]).map(m=>m[0]).filter(Boolean);
@@ -1106,7 +1098,7 @@ const cpReg=()=>{try{return localStorage.getItem('region_'+pT.uid)||''}catch(e){
 function cpForm(x,id){cpId=id||null;CPF.forEach(k=>{const v=k==='titrel'?x?.titre??x?.titrel:x?.[k];if(k==='date')$('cp_date').value=v||aToday();else if(k==='region')$('cp_region').value=v??cpReg();else if(k!=='mat')$('cp_'+k).value=v||''});
  if(x?.mat)$('cp_mat').value=x.mat;CPE.forEach((e,i)=>{const l={...cpDefaut(e),...x?.lignes?.[i]};CPC.forEach(([k])=>{const c=$('cpl'+i+'_'+k);if(c)c.value=l[k]||''})});cpAjuste()}
 function cpStart(){const c=$('p_cl').value,sel=$('cp_mat');sel.length=0;const M=cpMats(c);(M.length?M:['Activité']).forEach(m=>sel.add(new Option(m,m)));
- let b=null;try{b=JSON.parse(localStorage.getItem(cpBrouillon()))}catch(e){}cpForm(b,b?.id);if(!$('pg_mois').value)$('pg_mois').value=aToday().slice(0,7);cpCharge();pgCharge();if(!$('pt_mois').value)$('pt_mois').value=aToday().slice(0,7);ptCharge()}
+ let b=null;try{b=JSON.parse(localStorage.getItem(cpBrouillon()))}catch(e){}cpForm(b,b?.id);cpCharge();if(!$('pt_mois').value)$('pt_mois').value=aToday().slice(0,7);ptCharge()}
 async function cpCharge(){const c=$('p_cl').value,mois=$('cp_date').value.slice(0,7),tour=++cpN;cpD={};$('cp_liste').textContent='';$('cp_etat').textContent='';if(!c||!mois)return;
  try{const d=await cpLire(pT.dir,c,mois);if(tour!==cpN)return;if(!d){$('cp_etat').textContent='Préparations enregistrées indisponibles : connectez-vous à Internet.';return}cpD=d;cpRender(mois)}
  catch(e){if(tour===cpN)$('cp_etat').textContent='Accès refusé par Firebase.'}}
@@ -1126,23 +1118,15 @@ $('cp_save').onclick=async()=>{const c=$('p_cl').value,x={lignes:cpLignes()};CPF
  const mois=x.date.slice(0,7),id=cpId||'p'+Date.now().toString(36);
  if(await cpEcrit(pT.dir,c,mois,{L:{[id]:x}},'Préparation enregistrée')){cpD.L={...cpD.L,[id]:x};cpForm(null);$('cp_date').value=x.date;cpGarde();cpRender(mois)}};
 const pgTaux=(p,e)=>p>0?String(Math.round(e*1000/p)/10).replace('.',',')+' %':'';
-async function pgCharge(){const c=$('p_cl').value,mois=$('pg_mois').value,tour=++pgN,body=$('pg_body');body.textContent='';$('pg_save').disabled=true;if(!c||!mois)return;
- let d=null;try{d=await cpLire(pT.dir,c,mois)}catch(e){}if(tour!==pgN||!d)return;$('pg_save').disabled=false;
- const M=cpMats(c);(M.length?M:['Activité']).forEach(m=>{const tr=body.insertRow();tr.dataset.m=m;tr.insertCell().textContent=m;const v=d.P?.[m]||{};
-  const champ=(k,num)=>{const i=document.createElement('input');i.dataset.k=k;if(num){i.type='number';i.min=0;i.inputMode='numeric';i.style.width='64px'}i.value=v[k]??'';i.setAttribute('aria-label',m+' '+k);tr.insertCell().appendChild(i);return i};
-  const a=champ('p',1),b=champ('e',1),t=tr.insertCell();champ('o');const maj=()=>t.textContent=pgTaux(+a.value,+b.value);a.oninput=b.oninput=maj;maj()})}
-$('pg_mois').onchange=pgCharge;
-$('pg_save').onclick=async()=>{const P={};[...$('pg_body').rows].forEach(tr=>{const o={};tr.querySelectorAll('input').forEach(i=>o[i.dataset.k]=i.value.trim());P[tr.dataset.m]=o});
- await cpEcrit(pT.dir,$('p_cl').value,$('pg_mois').value,{P},'Progression enregistrée')};
-function pVue(v){['menu','appel','notes','cahier','prog','taux'].forEach(k=>$('pv_'+k).hidden=k!==(v||'menu'));$('pv_back').hidden=!v;if(v==='cahier')cpAjuste();window.scrollTo(0,0)}
+function pVue(v){['menu','appel','notes','cahier','taux'].forEach(k=>$('pv_'+k).hidden=k!==(v||'menu'));$('pv_back').hidden=!v;if(v==='cahier')cpAjuste();window.scrollTo(0,0)}
 document.querySelectorAll('[data-vue]').forEach(b=>b.onclick=()=>pVue(b.dataset.vue));$('pv_back').onclick=()=>pVue('');
 /* ---------- enseignant : taux d'exécution du programme de sa classe ---------- */
 /* mêmes disciplines par niveau que le tableau de l'école */
 const ptMats=c=>{const n=String(c).toUpperCase().replace(/\s/g,'');return EG.find(([g])=>n.startsWith(g))?.[1]||[]};
 /* lignes [discipline, prévues, précédemment, actuellement, taux précédent, taux actuel], puis TOTAL */
 function ptLignes(c,X){const M=ptMats(c),T={c:0,p:0,a:0};if(!M.length)return [];
- const L=M.map(m=>{const v=X[m]||{};['c','p','a'].forEach(k=>T[k]+=+v[k]||0);return [m,v.c??'',v.p??'',v.a??'',pgTaux(+v.c,+v.p),pgTaux(+v.c,+v.a)]});
- L.push(['TOTAL',T.c||'',T.c?T.p:'',T.c?T.a:'',pgTaux(T.c,T.p),pgTaux(T.c,T.a)]);return L}
+ const L=M.map(m=>{const v=X[m]||{};['c','p','a'].forEach(k=>T[k]+=+v[k]||0);return [m,v.c??'',v.p??'',v.a??'',pgTaux(+v.c,+v.p),pgTaux(+v.c,+v.a),v.o??'']});
+ L.push(['TOTAL',T.c||'',T.c?T.p:'',T.c?T.a:'',pgTaux(T.c,T.p),pgTaux(T.c,T.a),'']);return L}
 let ptN=0;
 const ptSaisie=()=>Object.fromEntries([...$('pt_body').rows].map(tr=>[tr.dataset.m,Object.fromEntries([...tr.querySelectorAll('input')].map(i=>[i.dataset.k,i.value.trim()]))]));
 function ptMaj(){const c=$('p_cl').value,L=ptLignes(c,ptSaisie());[...$('pt_body').rows].forEach((tr,i)=>{tr.cells[4].textContent=L[i][4];tr.cells[5].textContent=L[i][5]});
@@ -1155,17 +1139,17 @@ async function ptCharge(){const c=$('p_cl').value,mois=$('pt_mois').value,tour=+
  $('pt_save').disabled=$('pt_pdf').disabled=false;
  M.forEach(m=>{const tr=body.insertRow();tr.dataset.m=m;tr.insertCell().textContent=m;const v=d.X?.[m]||{};
   ['c','p','a'].forEach(k=>{const i=document.createElement('input');i.type='number';i.min=0;i.inputMode='numeric';i.style.width='64px';i.dataset.k=k;i.value=v[k]??'';i.setAttribute('aria-label',m+' '+({c:'prévues',p:'précédemment',a:'actuellement'})[k]);i.oninput=ptMaj;tr.insertCell().appendChild(i)});
-  tr.insertCell();tr.insertCell()});ptMaj()}
+  tr.insertCell();tr.insertCell();const o=document.createElement('input');o.dataset.k='o';o.value=v.o??'';o.setAttribute('aria-label',m+' observations');tr.insertCell().appendChild(o)});ptMaj()}
 $('pt_mois').onchange=ptCharge;
 $('pt_save').onclick=()=>cpEcrit(pT.dir,$('p_cl').value,$('pt_mois').value,{X:ptSaisie()},'Taux enregistré');
 function ptPdf(){
- const W=842,H=595,M=30,c_=$('p_cl').value,larg=[232,80,120,120,115,115],h=26;let c='0.6 w\n',y=M+10;
+ const W=842,H=595,M=30,c_=$('p_cl').value,larg=[180,60,105,105,80,80,172],h=26;let c='0.6 w\n',y=M+10;
  const e2=t=>String(t).replace(/’/g,"'").replace(/—/g,'-').replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
  const text=(t,x,yy,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-yy).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
- const ligne=(vals,b)=>{let x=M;vals.forEach((v,i)=>{if(b)c+=`0.91 g ${x} ${H-y-h} ${larg[i]} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${larg[i]} ${h} re S\n`;if(String(v)!=='')text(String(v),x+5,y+17,10,b);x+=larg[i]});y+=h};
+ const ligne=(vals,b)=>{let x=M;vals.forEach((v,i)=>{if(b)c+=`0.91 g ${x} ${H-y-h} ${larg[i]} ${h} re f 0 g\n`;c+=`${x} ${H-y-h} ${larg[i]} ${h} re S\n`;if(String(v)!=='')text(String(v),x+5,y+17,Math.max(5,Math.min(10,(larg[i]-8)/(String(v).length*.55))),b);x+=larg[i]});y+=h};
  text('ÉCOLE DE '+(pT.ecole||''),M,y,12,1);y+=18;text('Classe : '+c_+'     Enseignant(e) : '+pT.nom,M,y,11);y+=30;
  text("TAUX D'EXÉCUTION DU PROGRAMME - "+moisFr($('pt_mois').value).toUpperCase(),M,y,14,1);y+=16;
- ligne(['Discipline','Prévues','Exéc. précédemment','Exéc. actuellement','Taux précédent','Taux actuel'],1);
+ ligne(['Discipline','Prévues','Exéc. précédemment','Exéc. actuellement','Taux précédent','Taux actuel','Observations'],1);
  const L=ptLignes(c_,ptSaisie());L.forEach((r,i)=>ligne(r,i===L.length-1));
  y+=40;text("L'enseignant(e)",M+40,y,11,1);text('Le Directeur / La Directrice',W-M-220,y,11,1);
  return pdfBlobN([c],W,H)}
@@ -1179,9 +1163,9 @@ async function dcCharge(){const c=$('dc_cl').value,mois=$('dc_mois').value,tour=
  if(tour!==dcN)return;if(!d){$('dc_etat').textContent='Cahiers indisponibles : connectez-vous à Internet.';return}
  $('dc_etat').textContent=`${c}, ${moisFr(mois)} : ${cpListe(d).length} préparation(s).`+(cpVisa(d)?'\n'+cpVisa(d):'\nPas encore visé.');
  const L=Object.entries(d.P||{}).filter(([,x])=>x.p||x.e||x.o),ordre=cpMats(c);L.sort((a,b)=>ordre.indexOf(a[0])-ordre.indexOf(b[0]));
- stTable($('dc_prog'),['Matière','Prévues','Faites','Taux','Observations'],L.map(([m,x])=>[m,x.p,x.e,pgTaux(+x.p,+x.e),x.o]),'Progression non remplie pour ce mois.');
- const X=ptLignes(c,d.X||{});stTable($('dc_tx'),['Discipline','Prévues','Précédemment','Actuellement','Taux précédent','Taux actuel'],X.some(r=>r[1]!=='')?X:[],'Taux non rempli pour ce mois.');
- cpCartes($('dc_liste'),d);$('dc_obs').value=d.V?.o||'';$('dc_visa').disabled=!(cpListe(d).length||L.length)}
+ stTable($('dc_prog'),['Matière','Prévues','Faites','Taux','Observations'],L.map(([m,x])=>[m,x.p,x.e,pgTaux(+x.p,+x.e),x.o]),'');
+ const X=ptLignes(c,d.X||{});stTable($('dc_tx'),['Discipline','Prévues','Précédemment','Actuellement','Taux précédent','Taux actuel','Observations'],X.some(r=>r[1]!=='')?X:[],'Taux non rempli pour ce mois.');
+ cpCartes($('dc_liste'),d);$('dc_obs').value=d.V?.o||'';$('dc_visa').disabled=!(cpListe(d).length||L.length||d.X)}
 $('dc_cl').onchange=$('dc_mois').onchange=dcCharge;
 $('dc_visa').onclick=async()=>{const c=$('dc_cl').value,mois=$('dc_mois').value;if(await cpEcrit(cur.uid,c,mois,{V:{d:aToday(),o:$('dc_obs').value.trim()}},'Visa enregistré'))dcCharge()};
 
@@ -1620,7 +1604,7 @@ function dRender(){
  if(!M.J.length)dVide(J,3,'Aucune absence à justifier.')}
 $('d_date').onchange=dRender;$('d_mois').onchange=dRender;$('d_back').onclick=()=>nav('el');
 function dVue(v){document.querySelectorAll('#dire [data-dp]').forEach(e=>e.hidden=!e.dataset.dp.split(' ').includes(v||'menu'));$('dv_back').hidden=!v;$('d_back').hidden=!!v;
- $('dc_titre').textContent={prog:'🗓️ Progression',visa:'✅ Visa du directeur'}[v]||'📒 Cahiers de préparation';window.scrollTo(0,0)}
+ $('dc_titre').textContent={prog:'📊 Taux d\'exécution du programme',visa:'✅ Visa du directeur'}[v]||'📒 Cahiers de préparation';window.scrollTo(0,0)}
 document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>dVue(b.dataset.dv));$('dv_back').onclick=()=>dVue('');
 $('d_save').onclick=async()=>{const m=$('d_mois').value;if(!mem.ab[m])return say('Rien à enregistrer pour ce mois.');
  try{const ok=await aStore(m);dRender();qAuto();say(enregistre('Justifications enregistrées',ok))}catch(er){denied(er)}};
