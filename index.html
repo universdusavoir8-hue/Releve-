@@ -191,7 +191,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.56</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.57</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -507,7 +507,7 @@ details.cp-carte{max-width:100%}
 <div class="wrap"><table id="p_tab"><thead></thead><tbody id="p_notes"></tbody></table></div>
 <div class="bar"><button type="button" id="p_nsave">Enregistrer les notes</button></div>
 <h2>Bulletins de la classe</h2>
-<div class="head"><label>DREN <input id="p_dren"></label><label>ICEP <input id="p_icep"></label></div>
+<div class="head"><label>DREN <input id="p_dren"></label><label>IDENA <input id="p_iden"></label><label>ICEP <input id="p_icep"></label><label>SP <input id="p_sp"></label></div>
 <div class="bar"><button type="button" id="p_bul">📄 Télécharger les bulletins de toute la classe (PDF)</button></div>
 </div>
 <div id="pv_cahier" hidden>
@@ -587,7 +587,9 @@ details.cp-carte{max-width:100%}
 <h2>Carnet de correspondance (bulletin CM / CE / CP-CI)</h2>
 <div class="head">
 <label>DREN <input id="b_dren"></label>
+<label>IDENA <input id="b_iden"></label>
 <label>ICEP <input id="b_icep"></label>
+<label>SP (secteur pédagogique) <input id="b_sp"></label>
 <label>École <input id="b_ecole"></label>
 <label>Année <input id="b_annee"></label>
 <label>Classe <input id="b_classe"></label>
@@ -1715,14 +1717,15 @@ $('p_nsave').onclick=async()=>{const c=$('p_cl').value,t=$('p_trim').value,M=pMo
 
 /* bulletins de toute la classe, à partir des notes des trois trimestres */
 const pEntete=()=>{try{return JSON.parse(localStorage.getItem('entete_'+pT.uid))||{}}catch(e){return {}}};
-['p_dren','p_icep'].forEach(id=>$(id).oninput=()=>{try{localStorage.setItem('entete_'+pT.uid,JSON.stringify({p_dren:$('p_dren').value,p_icep:$('p_icep').value}))}catch(e){}});
+const P_H=['p_dren','p_iden','p_icep','p_sp'];
+P_H.forEach(id=>$(id).oninput=()=>{try{localStorage.setItem('entete_'+pT.uid,JSON.stringify(Object.fromEntries(P_H.map(k=>[k,$(k).value]))))}catch(e){}});
 $('p_bul').onclick=async()=>{const p=pPret();if(!p)return;const M=pModele(p.c),ctx=pCtx;$('p_bul').disabled=true;
  try{const N=await Promise.all([0,1,2].map(async t=>{const x=await lireDoc(pDocN(p.c,t));return x.exists()?x.data().n||{}:{}}));
   if(ctx!==pCtx)return;
   /* les notes affichées mais pas encore enregistrées comptent aussi */
   Object.entries(pModif).forEach(([k,o])=>N[p.t][k]={...N[p.t][k],...o});
   const avant=bl;let L,incomplets,manque=new Set();
-  try{bl={...blBlank(pT.ecole,Object.keys(BL_MOD).find(k=>BL_MOD[k]===M)),classe:p.c,ens:pT.nom,dren:$('p_dren').value,icep:$('p_icep').value};
+  try{bl={...blBlank(pT.ecole,Object.keys(BL_MOD).find(k=>BL_MOD[k]===M)),classe:p.c,ens:pT.nom,dren:$('p_dren').value,iden:$('p_iden').value,icep:$('p_icep').value,sp:$('p_sp').value};
    bl.el=p.R.map((r,i)=>({id:'x'+i,nom:r.n,mle:r.m||'',app:['','',''],notes:[0,1,2].map(t=>{const o=N[t][aKey(r)]||{},n={};bl.mat.forEach((m,j)=>{if(o[m.n]!==undefined)n[j]=o[m.n]});return n})}));
    incomplets=bl.el.filter(e=>!blRes(e,p.t).full);
    incomplets.forEach(e=>active().forEach(m=>{const v=val(note(e,p.t,m.i));if(v===null||v<0||v>m.c)manque.add(m.n)}));
@@ -1730,7 +1733,7 @@ $('p_bul').onclick=async()=>{const p=pPret();if(!p)return;const M=pModele(p.c),c
   const nomT=['1er','2ème','3ème'][p.t];
   if(incomplets.length&&!await sure(incomplets.length+' élève(s) sur '+L.length+' sans moyenne au '+nomT+' trimestre.\nMatières manquantes ou à corriger : '+[...manque].join(', ')+'.\n\nTélécharger quand même ?'))return;
   const garde=bl;
-  try{bl={...blBlank(pT.ecole,Object.keys(BL_MOD).find(k=>BL_MOD[k]===M)),classe:p.c,ens:pT.nom,dren:$('p_dren').value,icep:$('p_icep').value,el:L};
+  try{bl={...blBlank(pT.ecole,Object.keys(BL_MOD).find(k=>BL_MOD[k]===M)),classe:p.c,ens:pT.nom,dren:$('p_dren').value,iden:$('p_iden').value,icep:$('p_icep').value,sp:$('p_sp').value,el:L};
    blDownload(L,p.c+' trimestre '+(p.t+1))}finally{bl=garde}}
  catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé. Le directeur doit publier les nouvelles règles Firebase.':'Impossible de préparer les bulletins : connectez-vous à Internet.')}
  finally{$('p_bul').disabled=false}};
@@ -1813,7 +1816,7 @@ $('r_out').onclick=()=>logout();$('r_rf').onclick=()=>rLoad();
 /* ---------- espace enseignant ---------- */
 async function pStart(u,t){
  if(!t.actif)return waitScreen('<b>Compte désactivé</b><div>Adressez-vous à votre directeur.</div>');
- pT={uid:u.uid,...t};{const h=pEntete();$('p_dren').value=h.p_dren||'';$('p_icep').value=h.p_icep||''}gate.hidden=true;homeUser=null;nav('prof');$('pay').hidden=true;document.body.classList.remove('nonpaye');
+ pT={uid:u.uid,...t};{const h=pEntete();P_H.forEach(k=>$(k).value=h[k]||'')}gate.hidden=true;homeUser=null;nav('prof');$('pay').hidden=true;document.body.classList.remove('nonpaye');
  $('p_nom').textContent=t.nom+(t.ecole?' — École de '+t.ecole:'');
  const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();pVue('');cpStart();pMsgs();await Promise.all([pLoad(),pNLoad()])}
 async function pLoad(){
@@ -1971,7 +1974,7 @@ const BL_MAT=[['LECTURE',10],['CHANT',10],['RÉDACTION',10],['ÉCRITURE',5],['DI
 const BL_CE=[['LECTURE',10],['COPIE',10],['ÉCRITURE',5],['MATHS',20],['HISTOIRE',10],['GÉOGRAPHIE',10],['SCIENCES',10],['RÉCIT/CHANT',10],['GRAMMAIRE',10],['CONJUGAISON',5],['ORTHOGRAPHE',10],['DESSIN',5],['EPS',10],['',0]];
 const BL_CP=[['LECTURE',10],['LANGAGE',10],['ÉCRITURE',5],['MATHS',10],['DESSIN',5],['COPIE',10],['EPS',10],['',0]];
 const BL_MOD={CM:{mat:BL_MAT,classe:'CM2'},CE:{mat:BL_CE,classe:'CE1'},CP:{mat:BL_CP,classe:'CP'}};
-const BL_H=['dren','icep','ecole','annee','classe','ens','dir'];
+const BL_H=['dren','iden','icep','sp','ecole','annee','classe','ens','dir'];
 const blBlank=(ecole,niv='CM')=>({niv,dren:'',icep:'',ecole:ecole||'',annee:'2026-2027',classe:BL_MOD[niv].classe,ens:'',dir:'',mat:BL_MOD[niv].mat.map(([n,c])=>({n,c:c||''})),el:[],sel:''});
 let bl=blBlank();
 const blEl=()=>bl.el.find(e=>e.id===bl.sel);
@@ -2135,7 +2138,7 @@ $('b_niv').onchange=async ev=>{const n=ev.target.value;
  if(!bl.classe||bl.classe===ancien||/^(CM|CE|CP|CI)\d?$/i.test(bl.classe.trim()))bl.classe=BL_MOD[n].classe;
  blShow();blDraft()};
 $('b_clear').onclick=async()=>{if(!await sure('Nouvelle classe vide ? Enregistrez d\'abord la classe actuelle.'))return;
- const o=bl;bl={...blBlank(o.ecole,o.niv),dren:o.dren,icep:o.icep,dir:o.dir};blShow();blDraft()};
+ const o=bl;bl={...blBlank(o.ecole,o.niv),dren:o.dren,iden:o.iden,icep:o.icep,sp:o.sp,dir:o.dir};blShow();blDraft()};
 
 /* ---------- relevé de notes CM1 / CM2 ---------- */
 /* colonnes du modèle : [titre Excel, matière du bulletin, maximum] */
@@ -2175,7 +2178,7 @@ function rlPdf(t){
   const dans=(v,k,y,z,b,gauche)=>{const w=X[k+1]-X[k]-4;while(z>5&&tw(v,z,b)>w)z-=.3;text(v,gauche?X[k]+2:X[k]+2+(w-tw(v,z,b))/2,y,z,b)};
   const grille=(y,h,fond)=>{for(let k=0;k<X.length-1;k++){const w=X[k+1]-X[k];if(fond)c+=`0.91 0.94 0.90 rg ${X[k]} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${X[k]} ${(H-y-h).toFixed(1)} ${w} ${h} re S\n`}};
   const centre=(v,y,z,b)=>text(v,(W-tw(v,z,b))/2,y,z,b);
-  text('RÉPUBLIQUE DU NIGER',24,30,10,1);text('DREN : '+bl.dren,24,44,10);text('ICEP : '+bl.icep,24,58,10);text('ÉCOLE : '+bl.ecole,24,72,10);
+  text('RÉPUBLIQUE DU NIGER',24,30,10,1);[['DREN',bl.dren],['IDENA',bl.iden],['ICEP',bl.icep],['SP',bl.sp],['ÉCOLE',bl.ecole]].forEach(([l,v],i)=>text(l+' : '+(v||''),24,40+i*9.5,8.5));
   centre('RELEVÉ DE NOTES',48,15,1);centre(['1er','2ème','3ème'][t]+' trimestre - Année scolaire '+bl.annee,66,10);
   text('CLASSE : '+bl.classe,660,44,10,1);text('Effectif : '+bl.el.length,660,58,10);
   grille(82,40,true);titres.forEach((l,k)=>l.forEach((v,j)=>dans(v,k,96+j*10+(3-l.length)*5,7.5,1)));
@@ -2207,7 +2210,7 @@ function blPdf(list){
   const tag=(t,x,v,col,z=10.5)=>{box(x,v-z,tw(t,z)+2,z+3,col,null);text(t,x+1,v,z,3,'ffffff')};
   box(24,20,547,802,null,'000000',3);c+='[2 2] 0 d\n';box(21,17,553,808,null,'000000',1);c+='[] 0 d\n';
   c+=`q 76 0 0 51 480 ${y(83)} cm /Im1 Do Q\n`;
-  [['REPUBLIQUE DU NIGER',''],['DREN :',bl.dren],['ICEP :',bl.icep],['ECOLE :',bl.ecole]].forEach(([l,v],i)=>{const v0=88+i*12;under(l,38,v0,9);text(v,42+tw(l,9),v0,9)});
+  [['REPUBLIQUE DU NIGER',''],['DREN :',bl.dren],['IDENA :',bl.iden],['ICEP :',bl.icep],['SP :',bl.sp],['ECOLE :',bl.ecole]].forEach(([l,v],i)=>{const v0=66+i*12.5;under(l,38,v0,9);text(v||'',42+tw(l,9),v0,9)});
   const ti='CARNET DE CORRESPONDANCE   ANNEE : '+bl.annee;text(ti,(W-tw(ti,13.5))/2,154,fit(ti,13.5,510),4);
   box(30,164,512,84,'dbe9f7','1f5c99',1.2);
   tag('ID',38,181,'000000');text(e.mle||'',62,181,11);
