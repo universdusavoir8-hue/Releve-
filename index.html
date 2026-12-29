@@ -49,7 +49,7 @@ tfoot td{font-weight:bold;background:#eee}
 td.err{background:#ffc9c9}
 input.auto{background:#e8f5e9;font-weight:bold;color:#1b5e20}
 input.pe{background:#fff8dc}
-#tx table{min-width:720px}#cs table{min-width:760px}#cs td input{width:100%;min-width:62px}#cs td input.nm{min-width:90px;text-align:left}#cs th{background:#e6efdc}#cs td.r{background:#f4f8ee;font-weight:bold;text-align:center}#cs td,#cs th{padding:3px 4px}
+#tx table{min-width:720px}#tx #k_tab{min-width:520px}#cs table{min-width:760px}#cs td input{width:100%;min-width:62px}#cs td input.nm{min-width:90px;text-align:left}#cs th{background:#e6efdc}#cs td.r{background:#f4f8ee;font-weight:bold;text-align:center}#cs td,#cs th{padding:3px 4px}
 #ev table{min-width:1500px}#ev th,#ev td{padding:2px 3px;text-align:center;font-size:12px}#ev td input{width:42px;padding:3px 2px}#ev th{background:#e6efdc}#ev td.r{background:#f4f8ee}#ev td.lv,#ev td.dn{font-weight:bold;background:#eef4e6;text-align:left;white-space:nowrap}#ev td.dn{position:sticky;left:0;z-index:1}#ev h3{margin:14px 0 4px;font-size:15px}#tx td input{width:70px}#tx th{background:#e6efdc}#tx td.r{background:#f4f8ee;font-weight:bold}#tx td.lv{font-weight:bold;background:#eef4e6}
 #x_gtab td,#x_gtab th{padding:4px 8px;text-align:center}#x_gtab td:first-child{text-align:left;font-weight:bold}
 #st table{min-width:1100px}#st td input{width:58px}#st td input.nm{width:150px;text-align:left}#st td input.mini{width:34px}#st th{background:#e6efdc}
@@ -191,7 +191,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.59</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.60</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -334,6 +334,11 @@ details.cp-carte{max-width:100%}
 <div class="wrap"><table id="e_tab"><thead><tr><th>Niveau</th><th>Discipline</th><th>Nombre prévu (leçons)</th><th>Leçons exécutées précédemment</th><th>Leçons exécutées actuellement</th><th>Taux d'exécution précédent (%)</th><th>Taux d'exécution actuel (%)</th></tr></thead><tbody id="e_body"></tbody></table></div>
 <p id="e_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div class="head"><label>Fait à <input id="e_lieu"></label><label>Le <input id="e_date" type="date"></label><label>Directeur / Directrice (nom et signature) <input id="e_dir"></label></div>
+<h2>Canevas taux d'exécution des programmes (chapitres)</h2>
+<p class="noprint" style="font-size:13px;color:#1b5e20">Saisissez seulement le nombre de chapitres exécutés. Les totaux et les taux se calculent tout seuls. Le nombre programmé est déjà rempli et reste modifiable.</p>
+<div class="wrap"><table id="k_tab"><thead><tr><th>Niveau</th><th>Discipline</th><th>Nombre de chapitres programmés</th><th>Nombre de chapitres exécutés</th><th>Taux d'exécution (%)</th></tr></thead><tbody id="k_body"></tbody></table></div>
+<p id="k_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
+<div class="bar noprint"><button type="button" id="k_pdf">Télécharger le canevas (PDF)</button></div>
 <div style="height:60px"></div>
 </div>
 <div id="cg" hidden>
@@ -1282,12 +1287,55 @@ $('v_pdf').onclick=()=>livrePdf(vPdf(),'Synthese evaluation '+(($('v_tri').value
 /* ---------- taux d'exécution du programme (école primaire) ---------- */
 const EG=[['CM2',['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU']],['CM1',['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU']],['CE2',['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU']],['CE1',['FRANÇAIS / LANGUE','MATHÉMATIQUES','ÉTUDE DU MILIEU']],['CP',['FRANÇAIS / LANGUE','MATHÉMATIQUES']],['CI',['FRANÇAIS / LANGUE','MATHÉMATIQUES']]];
 const EKIND=['FRANÇAIS','MATHÉMATIQUES','ÉTUDE DU MILIEU'],EH=['dren','dden','iepp','sp','ecole','mois','lieu','date','dir'],EX=['c','p','a'];
-const eIds=[...EH.map(k=>'e_'+k),...EG.flatMap(([,ds],g)=>ds.flatMap((_,k)=>EX.map(x=>`e${g}_${k}_${x}`)))];
+/* canevas : nombre de chapitres programmés, dans l'ordre des niveaux et disciplines de EG */
+const KP=[[78,17,40],[38,18,15],[67,14,22],[72,34,40],[92,8],[81,9]];
+const eIds=[...EH.map(k=>'e_'+k),...EG.flatMap(([,ds],g)=>ds.flatMap((_,k)=>[...EX.map(x=>`e${g}_${k}_${x}`),`kc${g}_${k}`,`kx${g}_${k}`]))];
 (function(){let h='';
  EG.forEach(([niv,ds],g)=>{ds.forEach((dn,k)=>{h+=`<tr>${k?'':`<td class="lv" rowspan="${ds.length+1}">${niv}</td>`}<td>${dn}</td>${EX.map(x=>`<td><input type="number" min="0" inputmode="numeric" id="e${g}_${k}_${x}" aria-label="${niv} ${dn} ${x}"></td>`).join('')}<td class="r" id="e${g}_${k}_fp"></td><td class="r" id="e${g}_${k}_fa"></td></tr>`});
   h+=`<tr><td><b>TOTAL ${niv}</b></td>${[...EX,'fp','fa'].map(x=>`<td class="r" id="e${g}_T_${x}"></td>`).join('')}</tr>`});
  EKIND.forEach((kn,k)=>{h+=`<tr>${k?'':'<td class="lv" rowspan="3">TOTAL</td>'}<td><b>${kn}</b></td>${[...EX,'fp','fa'].map(x=>`<td class="r" id="eG${k}_${x}"></td>`).join('')}</tr>`});
  $('e_body').innerHTML=h})();
+(function(){let h='';const inp=(id,l)=>`<td><input type="number" min="0" inputmode="numeric" id="${id}" aria-label="${l}"></td>`;
+ EG.forEach(([niv,ds],g)=>{ds.forEach((dn,k)=>{h+=`<tr>${k?'':`<td class="lv" rowspan="${ds.length+1}">${niv}</td>`}<td>${dn}</td>${inp(`kc${g}_${k}`,niv+' '+dn+' chapitres programmés')}${inp(`kx${g}_${k}`,niv+' '+dn+' chapitres exécutés')}<td class="r" id="kt${g}_${k}"></td></tr>`});
+  h+=`<tr><td><b>TOTAL ${niv}</b></td>${['c','x','t'].map(x=>`<td class="r" id="k${g}_T${x}"></td>`).join('')}</tr>`});
+ EKIND.forEach((kn,k)=>{h+=`<tr>${k?'':'<td class="lv" rowspan="3">TOTAL ÉCOLE</td>'}<td><b>${kn}</b></td>${['c','x','t'].map(x=>`<td class="r" id="kG${k}${x}"></td>`).join('')}</tr>`});
+ $('k_body').innerHTML=h})();
+function kRefresh(){
+ const G=EKIND.map(()=>({c:0,x:0,u:false})),err=[],pct=(c,x,u)=>u&&c>0?ePct(x*100/c):'';
+ EG.forEach(([niv,ds],g)=>{let sc=0,sx=0,any=false;
+  ds.forEach((dn,k)=>{const c=+$(`kc${g}_${k}`).value||0,x=+$(`kx${g}_${k}`).value||0,u=$(`kx${g}_${k}`).value!=='';
+   $(`kt${g}_${k}`).textContent=pct(c,x,u);if(u&&x>c)err.push(`⚠ ${niv} ${dn} : ${x} chapitres exécutés pour ${c} programmés`);
+   sc+=c;sx+=x;any=any||u;const T=G[k];T.c+=c;T.x+=x;T.u=T.u||u});
+  $(`k${g}_Tc`).textContent=sc;$(`k${g}_Tx`).textContent=any?sx:'';$(`k${g}_Tt`).textContent=pct(sc,sx,any)});
+ G.forEach((t,k)=>{$(`kG${k}c`).textContent=t.c;$(`kG${k}x`).textContent=t.u?t.x:'';$(`kG${k}t`).textContent=pct(t.c,t.x,t.u)});
+ $('k_msg').textContent=err.join('\n');
+}
+function kPdf(){
+ const W=595,H=842,M=32,v=id=>$(id).value;
+ const e2=t=>String(t).replace(/’/g,"'").replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(t,z)=>[...String(t)].reduce((a,ch)=>a+(/\d/.test(ch)?.556:/[ ,.|:\/'%]/.test(ch)?.278:/[A-ZÀ-Ý]/.test(ch)?.68:.5),0)*z;
+ let c='0.8 w\n';
+ const text=(t,x,y,z,b)=>{if(t!=='')c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const cell=(t,x,y,w,h,b,left)=>{c+=`${x} ${(H-y-h).toFixed(1)} ${w} ${h} re S\n`;const L=String(t).split('\n');
+  L.forEach((l,i)=>{const z=Math.min(9.5,(w-5)/tw(l||' ',1));text(l,left?x+3:x+(w-tw(l,z))/2,y+h/2+3+(i-(L.length-1)/2)*11,z,b)})};
+ const cw=[82,137,120,100,92],X=[M];cw.forEach((w,i)=>X.push(X[i]+w));
+ const tete=[['DREN','dren'],['IDENA','dden'],['ICEP','iepp'],['SP','sp'],['ÉCOLE','ecole']].filter(([,k])=>v('e_'+k)).map(([l,k])=>l+' : '+v('e_'+k)).join('    ');
+ if(tete)text(tete,M,34,9,0);
+ const titre="CANEVAS TAUX D'EXÉCUTION DES PROGRAMMES";text(titre,(W-tw(titre,15))/2,62,15,1);
+ let y=78;const rh=18.5;
+ ['Niveau','Discipline','Nombre de chapitres\nprogrammés','Nombre de chapitres\nexécutés',"Taux\nd'exécution"].forEach((t,i)=>cell(t,X[i],y,cw[i],36,1));y+=36;
+ const P=id=>$(id).textContent;
+ EG.forEach(([niv,ds],g)=>{cell(niv,X[0],y,cw[0],rh*(ds.length+1),1);
+  ds.forEach((dn,k)=>{cell(dn,X[1],y,cw[1],rh,0,1);cell(v(`kc${g}_${k}`),X[2],y,cw[2],rh);cell(v(`kx${g}_${k}`),X[3],y,cw[3],rh);cell(P(`kt${g}_${k}`),X[4],y,cw[4],rh);y+=rh});
+  cell('TOTAL '+niv,X[1],y,cw[1],rh,1,1);['c','x','t'].forEach((x,i)=>cell(P(`k${g}_T${x}`),X[2+i],y,cw[2+i],rh,1));y+=rh});
+ cell('TOTAL ÉCOLE',X[0],y,cw[0],rh*3,1);
+ EKIND.forEach((kn,k)=>{cell(kn,X[1],y,cw[1],rh,1,1);['c','x','t'].forEach((x,i)=>cell(P(`kG${k}${x}`),X[2+i],y,cw[2+i],rh,1));y+=rh});
+ y+=30;
+ text('Fait à '+(v('e_lieu')||'.....................')+', le '+(v('e_date')?v('e_date').split('-').reverse().join('/'):'..... / ..... / 20.....'),M,y,10,0);
+ text('LE (LA) DIRECTEUR(TRICE)',M+355,y+20,10,1);text(v('e_dir'),M+355,y+66,10,0);
+ return pdfBlobN([c],W,H);
+}
+$('k_pdf').onclick=()=>livrePdf(kPdf(),'Canevas taux execution programmes '+($('e_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'ecole')+'.pdf');
 const ePct=v=>v===null?'':(Math.round(v*100)/100).toFixed(2).replace('.',',')+' %';
 function eRefresh(){
  const raw=id=>$(id).value,n=id=>+raw(id)||0,rp=(c,p)=>c>0?p*100/c:null;
@@ -1302,11 +1350,12 @@ function eRefresh(){
   [['c',sc],['p',sp],['a',sa]].forEach(([x,v])=>$(`e${g}_T_${x}`).textContent=any?v:'');
   $(`e${g}_T_fp`).textContent=any?ePct(rp(sc,sp)):'';$(`e${g}_T_fa`).textContent=any?ePct(rp(sc,sa)):''});
  G.forEach((t,k)=>{[['c',t.c],['p',t.p],['a',t.a]].forEach(([x,v])=>$(`eG${k}_${x}`).textContent=t.u?v:'');$(`eG${k}_fp`).textContent=t.u?ePct(rp(t.c,t.p)):'';$(`eG${k}_fa`).textContent=t.u?ePct(rp(t.c,t.a)):''});
- $('e_msg').textContent=err.join('\n');
+ $('e_msg').textContent=err.join('\n');kRefresh();
 }
 const eState=()=>{const s={};eIds.forEach(i=>s[i]=$(i).value);return s};
 const eLoad=s=>{eIds.forEach(i=>{let v=s[i];
   if(v===undefined){const m=i.match(/^(e\d+_\d+)_([pa])$/);if(m)v=s[m[1]+(m[2]==='p'?'_e':'_d')]}   /* anciennes fiches : e=déjà réalisées, d=ce mois */
+  const kc=i.match(/^kc(\d+)_(\d+)$/);if(v===undefined&&kc)v=KP[kc[1]][kc[2]];
   $(i).value=v??''});eRefresh()};
 const eKey=()=>'tx_brouillon_'+cur.uid;
 const eDraft=()=>{try{localStorage.setItem(eKey(),JSON.stringify(eState()))}catch(e){}};
