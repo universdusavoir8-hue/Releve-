@@ -88,7 +88,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #ts td input{width:58px}#ts td input.cl{width:64px}#ts td input.mini{width:30px}
 #ts .head label{font-size:12px}
 #app,#ts,#st,#tx,#ev,#cs,#bl,#app input,#ts input,#st input,#tx input,#ev input,#cs input,#bl input,#bl select,#bl textarea{font-weight:bold}
-#bl table{min-width:560px}#bl td input{width:62px}#bl td input.mn{width:128px}
+#bl table{min-width:560px}#bl #b_rtab{min-width:900px}#bl #b_rtab td input{width:52px}#b_rtab th:first-child,#b_rtab td:first-child{position:sticky;left:0;background:#fff;color:#000;min-width:110px;text-align:left}#bl td input{width:62px}#bl td input.mn{width:128px}
 #bl select,#bl textarea{padding:8px;font-size:14px}#bl textarea{width:100%;box-sizing:border-box}
 /* v2.1 : cartes 1,5 cm de large sur 2 cm de haut, titre sous la carte */
 #home .grid{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:14px 10px;padding:14px 12px}
@@ -191,7 +191,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.52</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.53</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -593,6 +593,10 @@ details.cp-carte{max-width:100%}
 </div>
 <h2>Notes depuis un fichier Excel</h2>
 <div class="bar"><label>Trimestre <select id="b_trim"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label><button id="b_model" class="sec">Télécharger le modèle Excel</button><label class="file">📥 Importer le fichier rempli<input id="b_xl" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label></div>
+<div id="b_rel" hidden><h2>Relevé de notes (CM1 / CM2)</h2>
+<p style="font-size:13px">Trimestre choisi ci-dessus. RÉDACTION + ÉCRITURE et MATHS EXO + MATHS PROBLÈME sont additionnés dans le bulletin.</p>
+<div class="wrap"><table id="b_rtab"></table></div>
+<div class="bar"><button type="button" id="b_rpdf">PDF du relevé de notes</button></div></div>
 <h2>Élèves</h2>
 <textarea id="b_new" rows="3" placeholder="Nouveaux élèves : un nom et prénom par ligne"></textarea>
 <div class="bar"><button id="b_add">Ajouter</button><button type="button" id="b_doss" class="sec">Reprendre les élèves du Dossier école</button></div>
@@ -1983,7 +1987,7 @@ function blShow(){
  $('b_nom').value=e?e.nom:'';$('b_mat').value=e?e.mle:'';$('b_nom').disabled=$('b_mat').disabled=$('b_del').disabled=!e;
  $('b_body').innerHTML=bl.mat.map((m,i)=>`<tr><td><input class="mn" data-m="${i}" value="${esc(m.n)}" aria-label="Matière" placeholder="Autre matière"></td><td><input data-c="${i}" value="${esc(m.c)}" inputmode="decimal" aria-label="Coefficient"></td>${[0,1,2].map(t=>`<td><input data-t="${t}" data-i="${i}" value="${e?esc(note(e,t,i)):''}" inputmode="decimal" aria-label="Note ${i+1} trimestre ${t+1}" ${dis}></td>`).join('')}</tr>`).join('');
  $('b_app').innerHTML='<th colspan="2">Appréciation</th>'+[0,1,2].map(t=>`<td><input class="mn" data-a="${t}" value="${e?esc(e.app[t]||''):''}" aria-label="Appréciation trimestre ${t+1}" ${dis}></td>`).join('');
- blCalc();
+ rlShow();blCalc();
 }
 function blCalc(){
  const e=blEl(),M=maxTotal(),err=[];
@@ -1994,7 +1998,7 @@ function blCalc(){
  $('b_rg').innerHTML='<th colspan="2">Rang</th>'+[0,1,2].map(t=>`<td>${e?rang(e,t):''}</td>`).join('');
  document.querySelectorAll('#b_app input').forEach((x,t)=>x.placeholder=R[t]?mention(R[t].moy):'');
  R.forEach((r,t)=>{if(!r||!r.n)return;if(r.bad)err.push('⚠ Trimestre '+(t+1)+' : une note dépasse le coefficient ou n\'est pas un nombre.');else if(r.manque)err.push('Trimestre '+(t+1)+' : il manque '+r.manque+' note(s) pour calculer la moyenne.')});
- $('b_msg').textContent=err.join('\n');
+ $('b_msg').textContent=err.join('\n');rlCalc();
  $('b_class').innerHTML=bl.el.length?'<tr><th>Élève</th><th>1er trim.</th><th>2ème trim.</th><th>3ème trim.</th></tr>'+bl.el.map(x=>`<tr><td>${esc(x.nom)}</td>${[0,1,2].map(t=>{const m=blRes(x,t).moy;return`<td>${m===null?'':fmt(m)+' ('+rang(x,t).split(' /')[0]+')'}</td>`}).join('')}</tr>`).join(''):'';
 }
 function blStart(ecole){blMenu();let dr=null;try{dr=JSON.parse(localStorage.getItem(blKey()))}catch(e){}bl=dr||blBlank(ecole);blShow()}
@@ -2052,7 +2056,9 @@ function rBulletins(k,box){const B=k.bul||{},L=[0,1,2].filter(t=>B['t'+t]);
   try{bl={...x.h,niv:x.niv,mat:x.mat,el:[e],sel:'p'};blDownload([e],x.nom)}finally{bl=avant}}}
 $('bl').addEventListener('input',ev=>{const x=ev.target,d=x.dataset,e=blEl();
  if(['b_list','b_el','b_new','b_trim','b_xl'].includes(x.id))return;
- if(d.m!==undefined)bl.mat[d.m].n=x.value;
+ if(d.r!==undefined){const p=bl.el.find(y=>y.id===d.r),t=+$('b_trim').value;if(p){rlSet(p,t,RL[d.k],x.value);
+   if(p===e)document.querySelectorAll(`#b_body input[data-t="${t}"]`).forEach(z=>z.value=note(p,t,z.dataset.i))}}
+ else if(d.m!==undefined)bl.mat[d.m].n=x.value;
  else if(d.c!==undefined)bl.mat[d.c].c=x.value;
  else if(d.t!==undefined&&e){(e.notes[d.t]=e.notes[d.t]||{})[d.i]=x.value}
  else if(d.a!==undefined&&e)e.app[d.a]=x.value;
@@ -2080,6 +2086,70 @@ $('b_niv').onchange=async ev=>{const n=ev.target.value;
  blShow();blDraft()};
 $('b_clear').onclick=async()=>{if(!await sure('Nouvelle classe vide ? Enregistrez d\'abord la classe actuelle.'))return;
  const o=bl;bl={...blBlank(o.ecole,o.niv),dren:o.dren,icep:o.icep,dir:o.dir};blShow();blDraft()};
+
+/* ---------- relevé de notes CM1 / CM2 ---------- */
+/* colonnes du modèle : [titre Excel, matière du bulletin, maximum, clé si la matière est la somme de deux colonnes] */
+const RL=[['LECTURE/10','LECTURE',10],['CHANT /10','CHANT',10],['RÉDACTION/10','RÉDACTION',10,'RED'],['ÉCRITURE /5','RÉDACTION',5,'ECR'],['DICTÉE/10','DICTÉE',10],['FRANÇAIS/40','FRANÇAIS',40],['MATHS EXO /20','MATHS',20,'EXO'],['MATHS PROBLÈME /20','MATHS',20,'PRB'],['EPS/10','EPS',10],['ETUDE DU MILIEU/30','ETUDE DU MILIEU',30],['DESSIN/5','DESSIN',5]];
+const rlMat=c=>{const m=active().find(m=>canon(m.n)===canon(c[1]));return m?m.i:-1};
+const rlCols=c=>RL.filter(x=>x[3]&&x[1]===c[1]);
+/* somme des deux colonnes, vide tant qu'elles ne sont pas toutes les deux correctes */
+function rlSomme(p,c){const v=rlCols(c).map(x=>[val(p[x[3]]),x[2]]);return v.every(([n,m])=>n!==null&&n>=0&&n<=m)?fmt(v.reduce((a,[n])=>a+n,0)):''}
+/* détail enregistré, ignoré si la note du bulletin a été changée depuis */
+function rlPart(e,t,c){const p=(e.rel&&e.rel[t])||{},i=rlMat(c),s=rlSomme(p,c);return s===''||val(s)===val(note(e,t,i))?p[c[3]]??'':''}
+const rlVal=(e,t,c)=>{const i=rlMat(c);return i<0?'':c[3]?rlPart(e,t,c):note(e,t,i)};
+function rlSet(e,t,c,v){
+ const i=rlMat(c);if(i<0)return;e.notes[t]=e.notes[t]||{};
+ if(!c[3]){e.notes[t][i]=v;return}
+ const p={...((e.rel&&e.rel[t])||{})};rlCols(c).forEach(x=>p[x[3]]=rlPart(e,t,x));
+ const avant=rlSomme(p,c);p[c[3]]=v;const apres=rlSomme(p,c);
+ e.rel=e.rel||[{},{},{}];e.rel[t]=p;
+ if(apres!=='')e.notes[t][i]=apres;else if(avant!=='')e.notes[t][i]='';
+}
+function rlShow(){
+ const cm=(bl.niv||'CM')==='CM';$('b_rel').hidden=!cm;if(!cm)return;
+ const t=+$('b_trim').value;
+ $('b_rtab').innerHTML=bl.el.length?'<tr><th>Noms et prénoms</th>'+RL.map(c=>`<th>${c[0]}</th>`).join('')+'<th>Total</th><th>Moy.</th><th>Rang</th></tr>'+bl.el.map(e=>`<tr data-l="${e.id}"><td>${esc(e.nom)}</td>${RL.map((c,k)=>`<td><input data-r="${e.id}" data-k="${k}" inputmode="decimal" aria-label="${c[0]} ${esc(e.nom)}" ${rlMat(c)<0?'disabled':''}></td>`).join('')}<td></td><td></td><td></td></tr>`).join(''):'<tr><td>Ajoutez des élèves ou importez le fichier Excel rempli.</td></tr>';
+ rlCalc(t);
+}
+function rlCalc(){
+ if($('b_rel').hidden)return;const t=+$('b_trim').value;
+ document.querySelectorAll('#b_rtab tr[data-l]').forEach(tr=>{const e=bl.el.find(x=>x.id===tr.dataset.l);if(!e)return;
+  tr.querySelectorAll('input').forEach(x=>{const c=RL[x.dataset.k],v=rlVal(e,t,c),n=val(v);if(x!==document.activeElement)x.value=v;x.parentNode.className=String(v).trim()&&(n===null||n<0||n>c[2])?'err':''});
+  const r=blRes(e,t),d=tr.cells,L=d.length;d[0].textContent=e.nom;d[L-3].textContent=r.n?fmt(r.total):'';d[L-2].textContent=r.moy===null?'':fmt(r.moy);d[L-1].textContent=rang(e,t).split(' /')[0]});
+}
+function rlXlsx(t){
+ const rows=[['ID','NOMS ET PRENOMS',...RL.map(c=>c[0])],...(bl.el.length?bl.el:Array.from({length:40},()=>null)).map(e=>e?[e.mle,e.nom,...RL.map(c=>{const v=val(rlVal(e,t,c));return v===null?'':v})]:[])];
+ const cell=(v,s)=>v===''?`<c${s}/>`:typeof v==='number'?`<c${s}><v>${v}</v></c>`:`<c t="inlineStr"${s}><is><t>${esc(v)}</t></is></c>`;
+ return classeur(`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="8" customWidth="1"/><col min="2" max="2" width="34" customWidth="1"/><col min="3" max="${RL.length+2}" width="19" customWidth="1"/></cols><sheetData>${rows.map((r,i)=>`<row>${r.map(v=>cell(v,i?'':' s="1"')).join('')}</row>`).join('')}</sheetData></worksheet>`,'Notes');
+}
+/* PDF paysage : une ligne par élève */
+function rlPdf(t){
+ const W=842,H=595,par=20,pages=[];
+ const net=v=>String(v??'').replace(/[’‘]/g,"'").replace(/œ/g,'oe').replace(/Œ/g,'OE').replace(/[–—]/g,'-');
+ const e2=v=>net(v).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(v,z,b)=>[...net(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'')].reduce((a,ch)=>a+(/[0-9]/.test(ch)?.556:/[ .,:;'\/!|Iijl]/.test(ch)?.278:/[ft()\-r]/.test(ch)?.34:/[MWm]/.test(ch)?.86:/[A-Z]/.test(ch)?.69:.54),0)*z*(b?1.06:1);
+ const X=[24,42,80,220];[40,36,50,46,40,48,36,50,30,46,40].slice(0,RL.length).forEach(w=>X.push(X[X.length-1]+w));
+ const reste=W-24-X[X.length-1];[.4,.3,.3].forEach(q=>X.push(X[X.length-1]+reste*q));
+ const titres=[['N°'],['ID'],['NOMS ET PRENOMS'],...RL.map(c=>{const [n,m]=c[0].split('/'),k=n.trim().split(' '),h=k.length>1?[k[0],k.slice(1).join(' ')]:k;return[...h,'/'+m]}),['TOTAL','/'+fmt(maxTotal())],['MOY.','/10'],['RANG']];
+ for(let p=0;p*par<Math.max(1,bl.el.length);p++){
+  let c='0.6 w\n';
+  const text=(v,x,y,z,b)=>{if(v!=='')c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(v)}) Tj ET\n`};
+  const dans=(v,k,y,z,b,gauche)=>{const w=X[k+1]-X[k]-4;while(z>5&&tw(v,z,b)>w)z-=.3;text(v,gauche?X[k]+2:X[k]+2+(w-tw(v,z,b))/2,y,z,b)};
+  const grille=(y,h,fond)=>{for(let k=0;k<X.length-1;k++){const w=X[k+1]-X[k];if(fond)c+=`0.91 0.94 0.90 rg ${X[k]} ${H-y-h} ${w} ${h} re f 0 g\n`;c+=`${X[k]} ${(H-y-h).toFixed(1)} ${w} ${h} re S\n`}};
+  const centre=(v,y,z,b)=>text(v,(W-tw(v,z,b))/2,y,z,b);
+  text('RÉPUBLIQUE DU NIGER',24,30,10,1);text('DREN : '+bl.dren,24,44,10);text('ICEP : '+bl.icep,24,58,10);text('ÉCOLE : '+bl.ecole,24,72,10);
+  centre('RELEVÉ DE NOTES',48,15,1);centre(['1er','2ème','3ème'][t]+' trimestre - Année scolaire '+bl.annee,66,10);
+  text('CLASSE : '+bl.classe,660,44,10,1);text('Effectif : '+bl.el.length,660,58,10);
+  grille(82,40,true);titres.forEach((l,k)=>l.forEach((v,j)=>dans(v,k,96+j*10+(3-l.length)*5,7.5,1)));
+  bl.el.slice(p*par,(p+1)*par).forEach((e,j)=>{const y=122+j*19,r=blRes(e,t);grille(y,19);
+   [p*par+j+1,e.mle||'',e.nom,...RL.map(x=>{const v=val(rlVal(e,t,x));return v===null?'':fmt(v)}),r.n?fmt(r.total):'',r.moy===null?'':fmt(r.moy),rang(e,t).split(' /')[0]].forEach((v,k)=>dans(String(v),k,y+13,8.5,false,k===2))});
+  text('L\'enseignant : '+bl.ens,24,540,10,1);text('Le Directeur : '+bl.dir,600,540,10,1);
+  pages.push(c);
+ }
+ return pdfBlobN(pages,W,H);
+}
+$('b_rpdf').onclick=()=>{if(!bl.el.length)return say('Ajoutez d\'abord des élèves.');const t=+$('b_trim').value;livrePdf(rlPdf(t),'Releve de notes '+(bl.classe||'CM').replace(/[^\p{L}\d\- ]/gu,'')+' trimestre '+(t+1)+'.pdf')};
+$('b_trim').addEventListener('change',rlShow);
 
 /* PDF : une page A4 par élève, selon le modèle */
 function blPdf(list){
@@ -2175,13 +2245,20 @@ function analyse(rows){
  const h=rows[hi].map(nz),cols={},inconnus=[];
  const noms=h.map((c,i)=>/\bNOMS?\b|\bPRENOMS?\b|\bELEVE\b/.test(c)?i:-1).filter(i=>i>=0);
  const idc=h.findIndex(c=>c==='ID'||c==='MATRICULE');
- rows[hi].forEach((c,i)=>{if(!c||noms.includes(i)||i===idc)return;const m=active().find(m=>canon(m.n)===canon(c));
+ /* relevé CM1 / CM2 : deux colonnes additionnées pour RÉDACTION et pour MATHS */
+ const a1=active().map(m=>canon(m.n)),releve=h.some(c=>/^(ECRITURE|MATHS EXO|MATHS PROBLEME)$/.test(c))&&!a1.includes('ECRITURE')&&a1.includes('REDACTION')&&a1.includes('MATHS'),parts={},pris=[];
+ if(releve)RL.forEach(c=>{if(!c[3])return;const i=h.indexOf(nz(c[0]));if(i>=0){parts[c[3]]=i;pris.push(i)}});
+ rows[hi].forEach((c,i)=>{if(!c||noms.includes(i)||i===idc||pris.includes(i))return;const m=active().find(m=>canon(m.n)===canon(c));
   if(m)cols[m.i]=i;else if(!/^(N|NO|NUMERO|TOTAL|MOYENNE|RANG|APPRECIATION|SEXE)$/.test(nz(c)))inconnus.push(c)});
- if(!Object.keys(cols).length)throw new Error('Aucune colonne de matière reconnue (RÉDACTION, DICTÉE, MATHS…).');
+ if(!Object.keys(cols).length&&!pris.length)throw new Error('Aucune colonne de matière reconnue (RÉDACTION, DICTÉE, MATHS…).');
  const list=rows.slice(hi+1).map(r=>({nom:noms.map(i=>r[i]||'').join(' ').trim(),mle:idc<0?'':r[idc]||'',notes:Object.fromEntries(Object.entries(cols).map(([m,i])=>[m,String(r[i]??'').trim().replace('.',',')]).filter(x=>x[1]!==''))}))
   .filter(x=>x.nom&&!/^(TOTAL|MOYENNE)/.test(nz(x.nom)));
+ if(releve){const data=rows.slice(hi+1).filter(r=>{const n=noms.map(i=>r[i]||'').join(' ').trim();return n&&!/^(TOTAL|MOYENNE)/.test(nz(n))});
+  list.forEach((x,j)=>{x.rel={};Object.entries(parts).forEach(([k,i])=>{const v=String(data[j][i]??'').trim().replace('.',',');if(v!=='')x.rel[k]=v});
+   RL.filter(c=>c[3]&&(c[3]==='RED'||c[3]==='EXO')).forEach(c=>{const s=rlSomme(x.rel,c);if(s!=='')x.notes[rlMat(c)]=s})})}
  if(!list.length)throw new Error('Aucun élève trouvé sous la ligne des titres.');
- return{list,inconnus,absentes:active().filter(m=>cols[m.i]===undefined).map(m=>m.n)};
+ const vues=new Set(Object.keys(cols).map(Number));RL.forEach(c=>{if(c[3]&&parts[c[3]]!==undefined)vues.add(rlMat(c))});
+ return{list,inconnus,absentes:active().filter(m=>!vues.has(m.i)).map(m=>m.n)};
 }
 const trouve=x=>bl.el.find(e=>x.mle&&e.mle===x.mle&&nz(e.nom)===nz(x.nom))||bl.el.find(e=>nz(e.nom)===nz(x.nom)&&(!x.mle||!e.mle||e.mle===x.mle));
 $('b_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
@@ -2191,9 +2268,11 @@ $('b_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!
  const neufs=a.list.filter(x=>!trouve(x)).length;
  if(!await sure(`Importer ${a.list.length} élève(s) (${neufs} nouveau(x)) pour le ${['1er','2ème','3ème'][t]} trimestre ?`+(a.absentes.length?'\n\nMatières absentes du fichier : '+a.absentes.join(', '):'')+(a.inconnus.length?'\n\nColonnes ignorées : '+a.inconnus.join(', '):'')))return;
  a.list.forEach((x,k)=>{let e=trouve(x);if(!e){e={id:Date.now().toString(36)+k+Math.random().toString(36).slice(2,6),nom:x.nom,mle:x.mle,notes:[{},{},{}],app:['','','']};bl.el.push(e)}
-  if(x.mle)e.mle=x.mle;e.notes[t]={...e.notes[t],...x.notes}});
+  if(x.mle)e.mle=x.mle;
+  if(x.rel)RL.forEach(c=>{if(c[3]&&x.rel[c[3]]!==undefined)rlSet(e,t,c,x.rel[c[3]])});
+  e.notes[t]={...e.notes[t],...x.notes}});
  if(!blEl()&&bl.el[0])bl.sel=bl.el[0].id;blShow();blDraft();
- const bad=bl.el.filter(e=>blRes(e,t).bad).map(e=>e.nom);
+ const bad=bl.el.filter(e=>blRes(e,t).bad||((bl.niv||'CM')==='CM'&&RL.some(c=>c[3]&&val(rlVal(e,t,c))>c[2]))).map(e=>e.nom);
  say('Notes importées.'+(bad.length?'\n\n⚠ Notes à corriger (supérieures au coefficient) pour : '+bad.slice(0,10).join(', ')+(bad.length>10?'…':''):'')+'\n\nTouchez « Enregistrer la classe » pour les garder.')};
 /* écriture d'un .xlsx simple (zip sans compression) */
 function zip(files){
@@ -2221,7 +2300,7 @@ function classeur(sheet,nom){
   ['xl/styles.xml','<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>'],
   ['xl/worksheets/sheet1.xml',sheet]]);
 }
-$('b_model').onclick=()=>{if(bloque())return;const t=+$('b_trim').value,a=document.createElement('a');a.href=URL.createObjectURL(blXlsx(t));a.download='Notes '+(bl.classe||'CM').replace(/[^\p{L}\d\- ]/gu,'')+' trimestre '+(t+1)+'.xlsx';document.body.appendChild(a);a.click();a.remove()};
+$('b_model').onclick=()=>{if(bloque())return;const t=+$('b_trim').value,a=document.createElement('a');a.href=URL.createObjectURL((bl.niv||'CM')==='CM'?rlXlsx(t):blXlsx(t));a.download='Notes '+(bl.classe||'CM').replace(/[^\p{L}\d\- ]/gu,'')+' trimestre '+(t+1)+'.xlsx';document.body.appendChild(a);a.click();a.remove()};
 
 /* ---------- direction : notes d'une classe depuis un fichier Excel ---------- */
 function nxMenu(){const s=$('nx_cl'),was=s.value;s.length=0;lNames().filter(c=>pModele(c)&&lEff(c).R.some(r=>r.n)).forEach(c=>s.add(new Option(c+' ('+lEff(c).t+')',c)));if([...s.options].some(o=>o.value===was))s.value=was;if(!s.length)s.add(new Option('Aucune classe avec des élèves',''))}
