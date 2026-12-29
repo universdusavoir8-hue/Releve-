@@ -88,7 +88,7 @@ button.wa2{background:#25d366;color:#fff;border-color:#25d366}
 #ts td input{width:58px}#ts td input.cl{width:64px}#ts td input.mini{width:30px}
 #ts .head label{font-size:12px}
 #app,#ts,#st,#tx,#ev,#cs,#bl,#app input,#ts input,#st input,#tx input,#ev input,#cs input,#bl input,#bl select,#bl textarea{font-weight:bold}
-#bl table{min-width:560px}#bl #b_rtab{min-width:900px}#bl #b_rtab td input{width:52px}#b_rtab th:first-child,#b_rtab td:first-child{position:sticky;left:0;background:#fff;color:#000;min-width:110px;text-align:left}#bl td input{width:62px}#bl td input.mn{width:128px}
+.wrap.haut{max-height:70vh;overflow:auto}#p_tab.tout thead th{position:sticky;top:0;z-index:1;background:#e8efdc;color:#000}#p_tab.tout thead th:first-child{z-index:2}#p_tab.tout td input{width:56px}#p_tab.tout th:first-child,#p_tab.tout td:first-child{position:sticky;left:0;background:#fff;color:#000;max-width:130px;text-align:left}#bl table{min-width:560px}#bl #b_rtab{min-width:900px}#bl #b_rtab td input{width:52px}#b_rtab th:first-child,#b_rtab td:first-child{position:sticky;left:0;background:#fff;color:#000;min-width:110px;text-align:left}#bl td input{width:62px}#bl td input.mn{width:128px}
 #bl select,#bl textarea{padding:8px;font-size:14px}#bl textarea{width:100%;box-sizing:border-box}
 /* v2.1 : cartes 1,5 cm de large sur 2 cm de haut, titre sous la carte */
 #home .grid{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:14px 10px;padding:14px 12px}
@@ -191,7 +191,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.54</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.56</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -504,8 +504,11 @@ details.cp-carte{max-width:100%}
 <div class="head"><label>Trimestre <select id="p_trim"><option value="0">1er trimestre</option><option value="1">2ème trimestre</option><option value="2">3ème trimestre</option></select></label><label>Matière <select id="p_mat"></select></label></div>
 <div class="bar"><button type="button" id="p_mod" class="sec">Télécharger le modèle Excel</button><label class="file">📥 Ajouter le fichier Excel des notes<input id="p_xl" type="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label></div>
 <p id="p_etat" style="font-weight:bold"></p>
-<table><thead><tr><th>Élève</th><th id="p_sur">Note</th></tr></thead><tbody id="p_notes"></tbody></table>
+<div class="wrap"><table id="p_tab"><thead></thead><tbody id="p_notes"></tbody></table></div>
 <div class="bar"><button type="button" id="p_nsave">Enregistrer les notes</button></div>
+<h2>Bulletins de la classe</h2>
+<div class="head"><label>DREN <input id="p_dren"></label><label>ICEP <input id="p_icep"></label></div>
+<div class="bar"><button type="button" id="p_bul">📄 Télécharger les bulletins de toute la classe (PDF)</button></div>
 </div>
 <div id="pv_cahier" hidden>
 <h2 id="cp_titre">📒 Cahier de préparation</h2>
@@ -1681,7 +1684,7 @@ const pDocN=(c,t)=>D('classes',pT.dir,'liste',cid(c),'notes','t'+t);
 const pCle=()=>'notes_'+pT.uid+'_'+pCtx;
 const pVal=(k,m)=>pModif[k]?.[m]??pN[k]?.[m]??'';
 async function pNLoad(){const c=$('p_cl').value,t=$('p_trim').value,M=c&&pModele(c),sel=$('p_mat'),was=sel.value,ctx=c+'_'+t;
- sel.length=0;(M?M.mat:[]).filter(([n,co])=>n&&co).forEach(([n])=>sel.add(new Option(n,n)));if([...sel.options].some(o=>o.value===was))sel.value=was;
+ sel.length=0;(M?M.mat:[]).filter(([n,co])=>n&&co).forEach(([n])=>sel.add(new Option(n,n)));if(M)sel.add(new Option('📋 Toutes les matières','*'));if([...sel.options].some(o=>o.value===was))sel.value=was;
  pCtx=ctx;pR=[];pN={};pModif={};$('p_notes').textContent='';$('p_nsave').disabled=true;
  if(!M){$('p_etat').textContent=c?'Pas de modèle de bulletin pour cette classe.':'';return}
  $('p_etat').textContent='Chargement…';
@@ -1691,13 +1694,17 @@ async function pNLoad(){const c=$('p_cl').value,t=$('p_trim').value,M=c&&pModele
   try{pModif=JSON.parse(localStorage.getItem(pCle()))||{}}catch(e){}
   $('p_nsave').disabled=false;pNRender()}
  catch(e){console.error(e);if(ctx===pCtx)$('p_etat').textContent=e&&e.code==='permission-denied'?'Accès refusé. Le directeur doit publier les nouvelles règles Firebase.':'Notes indisponibles : connectez-vous à Internet.'}}
-function pNRender(){const m=$('p_mat').value,co=pModele($('p_cl').value).mat.find(x=>x[0]===m)?.[1],body=$('p_notes');body.textContent='';$('p_sur').textContent='Note sur '+co;
- pR.forEach(r=>{const k=aKey(r),tr=body.insertRow();tr.insertCell().textContent=r.n;const i=document.createElement('input');i.inputMode='decimal';i.value=pVal(k,m);i.setAttribute('aria-label','Note de '+r.n);
-  const marque=()=>{const v=val(i.value);i.parentNode.className=i.value.trim()&&(v===null||v<0||v>co)?'err':''};
-  i.oninput=()=>{(pModif[k]=pModif[k]||{})[m]=i.value.trim();marque();pCompte();try{localStorage.setItem(pCle(),JSON.stringify(pModif))}catch(e){}};
-  tr.insertCell().appendChild(i);marque()});pCompte()}
-function pCompte(){const m=$('p_mat').value,n=pR.filter(r=>String(pVal(aKey(r),m)).trim()!=='').length,att=Object.keys(pModif).length;
- $('p_etat').textContent=pR.length?`${m} : ${n} note(s) sur ${pR.length}`+(att?' — à enregistrer':''):'Aucun élève. Demandez au directeur d\'envoyer les listes.'}
+function pNRender(){const m=$('p_mat').value,M=pModele($('p_cl').value),tout=m==='*',body=$('p_notes'),tete=$('p_tab').tHead;body.textContent='';tete.textContent='';
+ const mats=M.mat.filter(([n,co])=>n&&co&&(tout||n===m)),h=tete.insertRow();$('p_tab').classList.toggle('tout',tout);$('p_tab').parentNode.classList.toggle('haut',tout);
+ ['Élève',...mats.map(([n,co])=>tout?n+' /'+co:'Note sur '+co)].forEach(x=>h.appendChild(document.createElement('th')).textContent=x);
+ pR.forEach(r=>{const k=aKey(r),tr=body.insertRow();tr.insertCell().textContent=r.n;
+  mats.forEach(([n,co])=>{const i=document.createElement('input');i.inputMode='decimal';i.value=pVal(k,n);i.setAttribute('aria-label',(tout?n+', note':'Note')+' de '+r.n);
+   const marque=()=>{const v=val(i.value);i.parentNode.className=i.value.trim()&&(v===null||v<0||v>co)?'err':''};
+   i.oninput=()=>{(pModif[k]=pModif[k]||{})[n]=i.value.trim();marque();pCompte();try{localStorage.setItem(pCle(),JSON.stringify(pModif))}catch(e){}};
+   tr.insertCell().appendChild(i);marque()})});pCompte()}
+function pCompte(){const m=$('p_mat').value,att=Object.keys(pModif).length,plein=(r,n)=>String(pVal(aKey(r),n)).trim()!=='';
+ const noms=m==='*'?pModele($('p_cl').value).mat.filter(([n,co])=>n&&co).map(x=>x[0]):[m],nb=pR.filter(r=>noms.every(n=>plein(r,n))).length;
+ $('p_etat').textContent=pR.length?(m==='*'?`Toutes les matières : ${nb} élève(s) complet(s) sur ${pR.length}`:`${m} : ${nb} note(s) sur ${pR.length}`)+(att?' — à enregistrer':''):'Aucun élève. Demandez au directeur d\'envoyer les listes.'}
 $('p_trim').onchange=pNLoad;$('p_mat').onchange=pNRender;
 $('p_nsave').onclick=async()=>{const c=$('p_cl').value,t=$('p_trim').value,M=pModele(c);if(!Object.keys(pModif).length)return say('Aucune nouvelle note à enregistrer.');
  const faux=[];Object.entries(pModif).forEach(([k,o])=>Object.entries(o).forEach(([m,v])=>{const co=M.mat.find(x=>x[0]===m)?.[1],x=val(v);if(v!==''&&(x===null||x<0||x>co))faux.push(k.split('|')[0]+' ('+m+')')}));
@@ -1705,6 +1712,28 @@ $('p_nsave').onclick=async()=>{const c=$('p_cl').value,t=$('p_trim').value,M=pMo
  try{const envoi=JSON.parse(JSON.stringify(pModif)),ok=await envoyer(F.setDoc(pDocN(c,t),{n:envoi,u:Date.now()},{merge:true}));
   Object.entries(envoi).forEach(([k,o])=>pN[k]={...pN[k],...o});pModif={};localStorage.removeItem(pCle());pCompte();say(enregistre('Notes enregistrées',ok))}
  catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé. Le directeur doit publier les nouvelles règles Firebase.':'Enregistrement impossible : vérifiez votre connexion Internet.')}};
+
+/* bulletins de toute la classe, à partir des notes des trois trimestres */
+const pEntete=()=>{try{return JSON.parse(localStorage.getItem('entete_'+pT.uid))||{}}catch(e){return {}}};
+['p_dren','p_icep'].forEach(id=>$(id).oninput=()=>{try{localStorage.setItem('entete_'+pT.uid,JSON.stringify({p_dren:$('p_dren').value,p_icep:$('p_icep').value}))}catch(e){}});
+$('p_bul').onclick=async()=>{const p=pPret();if(!p)return;const M=pModele(p.c),ctx=pCtx;$('p_bul').disabled=true;
+ try{const N=await Promise.all([0,1,2].map(async t=>{const x=await lireDoc(pDocN(p.c,t));return x.exists()?x.data().n||{}:{}}));
+  if(ctx!==pCtx)return;
+  /* les notes affichées mais pas encore enregistrées comptent aussi */
+  Object.entries(pModif).forEach(([k,o])=>N[p.t][k]={...N[p.t][k],...o});
+  const avant=bl;let L,incomplets,manque=new Set();
+  try{bl={...blBlank(pT.ecole,Object.keys(BL_MOD).find(k=>BL_MOD[k]===M)),classe:p.c,ens:pT.nom,dren:$('p_dren').value,icep:$('p_icep').value};
+   bl.el=p.R.map((r,i)=>({id:'x'+i,nom:r.n,mle:r.m||'',app:['','',''],notes:[0,1,2].map(t=>{const o=N[t][aKey(r)]||{},n={};bl.mat.forEach((m,j)=>{if(o[m.n]!==undefined)n[j]=o[m.n]});return n})}));
+   incomplets=bl.el.filter(e=>!blRes(e,p.t).full);
+   incomplets.forEach(e=>active().forEach(m=>{const v=val(note(e,p.t,m.i));if(v===null||v<0||v>m.c)manque.add(m.n)}));
+   L=bl.el}finally{bl=avant}
+  const nomT=['1er','2ème','3ème'][p.t];
+  if(incomplets.length&&!await sure(incomplets.length+' élève(s) sur '+L.length+' sans moyenne au '+nomT+' trimestre.\nMatières manquantes ou à corriger : '+[...manque].join(', ')+'.\n\nTélécharger quand même ?'))return;
+  const garde=bl;
+  try{bl={...blBlank(pT.ecole,Object.keys(BL_MOD).find(k=>BL_MOD[k]===M)),classe:p.c,ens:pT.nom,dren:$('p_dren').value,icep:$('p_icep').value,el:L};
+   blDownload(L,p.c+' trimestre '+(p.t+1))}finally{bl=garde}}
+ catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé. Le directeur doit publier les nouvelles règles Firebase.':'Impossible de préparer les bulletins : connectez-vous à Internet.')}
+ finally{$('p_bul').disabled=false}};
 
 /* ---------- parents : comptes créés par le directeur ---------- */
 let pars=[],qEdit=null,qSel=new Map(),rMe=null;
@@ -1784,7 +1813,7 @@ $('r_out').onclick=()=>logout();$('r_rf').onclick=()=>rLoad();
 /* ---------- espace enseignant ---------- */
 async function pStart(u,t){
  if(!t.actif)return waitScreen('<b>Compte désactivé</b><div>Adressez-vous à votre directeur.</div>');
- pT={uid:u.uid,...t};gate.hidden=true;homeUser=null;nav('prof');$('pay').hidden=true;document.body.classList.remove('nonpaye');
+ pT={uid:u.uid,...t};{const h=pEntete();$('p_dren').value=h.p_dren||'';$('p_icep').value=h.p_icep||''}gate.hidden=true;homeUser=null;nav('prof');$('pay').hidden=true;document.body.classList.remove('nonpaye');
  $('p_nom').textContent=t.nom+(t.ecole?' — École de '+t.ecole:'');
  const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();pVue('');cpStart();pMsgs();await Promise.all([pLoad(),pNLoad()])}
 async function pLoad(){
