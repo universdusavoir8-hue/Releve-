@@ -191,7 +191,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.62</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.63</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -522,12 +522,23 @@ details.cp-carte{max-width:100%}
 </div>
 <div id="pv_cahier" hidden>
 <h2 id="cp_titre">📒 Cahier de préparation</h2>
+<div class="head"><label>Date de la leçon <input id="cp_date" type="date"></label></div>
+<div id="cp_edt" class="noprint" hidden>
+<h3 id="cp_jt">🗓️ Leçons du jour</h3>
+<div id="cp_jour"></div>
+<div class="bar"><button type="button" id="cp_jpdf">📄 Préparation de la journée (PDF)</button></div>
+<details id="cp_sem"><summary style="font-weight:bold;cursor:pointer;padding:8px 0">📅 Voir l'emploi du temps de la semaine</summary><div class="wrap" id="cp_semaine"></div></details>
+</div>
+<h3>En-tête</h3>
 <div id="cp_prets" class="noprint" hidden><h3>📚 Fiches prêtes — Mathématiques CM2</h3><div class="bar"><select id="cp_fp" aria-label="Fiche prête" style="width:100%;max-width:560px"></select><button type="button" id="cp_fpb">Utiliser cette fiche</button></div><p style="font-size:12px">Source : « Recueil des leçons structurées, Mathématiques CM2 », DREN de Niamey.</p></div>
-<div class="head"><label>Région (DREN de) <input id="cp_region"></label><label>Date de la leçon <input id="cp_date" type="date"></label><label>Fiche N° <input id="cp_fiche"></label><label>Discipline <select id="cp_mat"></select></label><label>Matière <input id="cp_matiere"></label><label>Chapitre <input id="cp_chap"></label><label>Titre <input id="cp_titrel"></label><label>Séance <input id="cp_seance"></label><label>Durée <input id="cp_duree"></label><label>Référence <input id="cp_ref"></label></div>
+<div class="head"><label>Région (DREN de) <input id="cp_region"></label><label>Fiche N° <input id="cp_fiche"></label><label>Discipline <select id="cp_mat"></select></label><label>Matière <input id="cp_matiere"></label><label>Chapitre <input id="cp_chap"></label><label>Titre <input id="cp_titrel"></label><label>Séance <input id="cp_seance"></label><label>Durée <input id="cp_duree"></label><label>Référence <input id="cp_ref"></label></div>
+<p id="cp_attente" style="font-weight:bold">👆 Choisissez la discipline et écrivez le titre : le tableau de la stratégie s'affichera.</p>
+<div id="cp_strat" hidden>
 <h3>Stratégie</h3>
 <div class="bar noprint"><button type="button" id="cp_zoom" class="sec">🔍 Voir la fiche entière</button></div>
 <div class="wrap" id="cp_etapes"><table id="cp_form"><thead><tr><th>Objectif</th><th>Étapes</th><th>Durée</th><th>Activités</th><th>Situations</th><th>Techniques</th><th>Supports</th><th>Observations</th></tr></thead><tbody></tbody></table></div>
 <div class="bar"><button type="button" id="cp_save">Enregistrer la préparation</button><button type="button" id="cp_new" class="sec">Nouvelle préparation</button><button type="button" id="cp_pdf">📄 Télécharger la fiche (PDF)</button></div>
+</div>
 <p id="cp_etat" style="font-weight:bold;white-space:pre-line"></p>
 <div id="cp_liste"></div>
 </div>
@@ -1056,8 +1067,8 @@ function cpFiche(c,x){const p=(l,v)=>{const q=document.createElement('p'),b=docu
  const w=document.createElement('div');w.className='wrap';const t=document.createElement('table');t.className='cp-table';w.appendChild(t);c.appendChild(w);
  const h=t.createTHead().insertRow();CPT.forEach(v=>h.appendChild(document.createElement('th')).textContent=v);const R=cpRangs(x),corps=t.createTBody();
  R.forEach((r,i)=>{const tr=corps.insertRow();r.forEach((v,j)=>{if(!j&&i)return;const td=tr.insertCell();td.textContent=v;if(!j)td.rowSpan=R.length})})}
-function cpPdf(x){
- if(!x.lignes){const l=CPE.map(cpDefaut);l[2].sit=x.der||'';l[2].sup=x.mater||'';l[6].sit=x.eval||'';x={...x,lignes:l}}
+function cpPdf(arg,jour){
+ const X=[].concat(arg).map(x=>{if(x.lignes)return x;const l=CPE.map(cpDefaut);l[2].sit=x.der||'';l[2].sup=x.mater||'';l[6].sit=x.eval||'';return {...x,lignes:l}});let x=X[0];
  const W=842,H=595,M=24,larg=[80,68,38,98,272,80,90,68];
  const net=t=>String(t??'').replace(/π/g,'pi').replace(/→/g,'->').replace(/∞/g,'°').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/œ/g,'oe').replace(/[–—]/g,'-');
  const e2=t=>net(t).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
@@ -1070,8 +1081,11 @@ function cpPdf(x){
   y=M+8;coupe(t,W-2*M,9).forEach(l=>{text(l,M,y,9,0);y+=11});c+=`${M} ${H-y+5} m ${W-M} ${H-y+5} l S\n`;y+=8};
  const titres=()=>{let px=M;CPT.forEach((t,i)=>{rect(px,y,larg[i],16,1);text(t,px+3,y+11,8.5,1);px+=larg[i]});y+=16};
  const trait=(a,b,d,e)=>{c+=`${a} ${H-b} m ${d} ${H-e} l S\n`};const cote=h=>{trait(M,y,M,y+h);trait(M+larg[0],y,M+larg[0],y+h)};
- const fin=()=>{trait(M,y,M+larg[0],y);pages.push(c)};
- tete();if(x.fiche)text('Fiche : N° '+x.fiche,W-M-110,y+4,10,1);
+ const ferme=()=>trait(M,y,M+larg[0],y),fin=()=>{ferme();pages.push(c)};
+ tete();if(jour){text('PRÉPARATION DE LA JOURNÉE DU '+(JOURS[cpJS(jour.date)]||'').toUpperCase()+' '+jourFr(jour.date),M,y+6,12,1);y+=20;text('École de '+jour.ecole+'     Classe : '+jour.classe+'     Enseignant(e) : '+jour.nom,M,y+4,10,0);y+=16}
+ X.forEach((lecon,no)=>{x=lecon;
+ if(no){if(y>H-190){pages.push(c);tete()}else y+=18}
+ if(x.fiche)text('Fiche : N° '+x.fiche,W-M-110,y+4,10,1);
  cpEntete(x).forEach(([l,v])=>coupe(l+' : '+v,600,10).forEach(q=>{text(q,M,y+4,10,0);y+=13}));
  y+=8;text('STRATÉGIE',W/2-30,y,10,1);y+=8;titres();
  const Z=8.5,pas=11,bas=H-M;let reste=coupe(x.obj||'',larg[0]-6,Z);
@@ -1081,7 +1095,9 @@ function cpPdf(x){
    const k=Math.min(n,place),h=k*pas+6;let px=M;col.forEach((a,i)=>{if(i)rect(px,y,larg[i],h);else cote(h);a.slice(0,k).forEach((q,j)=>text(q,px+3,y+11+j*pas,Z,0));px+=larg[i]});y+=h;col=col.map(a=>a.slice(k));n-=k;if(n<=0)break}
   reste=col[0]});
  while(reste.length){let place=Math.floor((bas-y-6)/pas);if(place<1){fin();tete();titres();place=Math.floor((bas-y-6)/pas)}const k=Math.min(reste.length,place),h=k*pas+6;cote(h);reste.slice(0,k).forEach((q,j)=>text(q,M+3,y+11+j*pas,Z,0));reste=reste.slice(k);y+=h}
- fin();return pdfBlobN(pages,W,H)}
+ ferme()});
+ if(jour){if(y>H-90){pages.push(c);tete()}y+=30;text("L'enseignant(e)",M+40,y,11,1);text('Le Directeur / La Directrice',W-M-220,y,11,1)}
+ pages.push(c);return pdfBlobN(pages,W,H)}
 const cpNomPdf=x=>'Preparation '+(x.titre||'lecon').replace(/[^\p{L}\d\- ]/gu,' ').replace(/\s+/g,' ').trim().slice(0,50)+'.pdf';
 function cpCartes(box,d,actions){box.textContent='';const L=cpListe(d);if(!L.length){box.textContent='Aucune préparation pour ce mois.';return}
  L.forEach(([id,x])=>{const c=document.createElement('div');c.className='cp-carte';const det=document.createElement('details'),t=document.createElement('summary');t.textContent=`${jourFr(x.date)} · ${x.mat} · ${x.titre}`;det.appendChild(t);cpFiche(det,x);c.appendChild(det);
@@ -1107,15 +1123,43 @@ let cpEntier=false;
 function cpZoom(){const t=$('cp_form');t.style.zoom='';if(cpEntier){t.style.zoom=Math.min(1,$('cp_etapes').clientWidth/t.offsetWidth);$('cp_etapes').scrollLeft=0}$('cp_zoom').textContent=cpEntier?'✏️ Agrandir pour écrire':'🔍 Voir la fiche entière'}
 $('cp_zoom').onclick=()=>{cpEntier=!cpEntier;cpZoom()};window.addEventListener('resize',()=>{if(cpEntier)cpZoom();cpAjuste()});
 const cpLignes=()=>CPE.map((e,i)=>{const o={};CPC.forEach(([k])=>o[k]=$('cpl'+i+'_'+k)?.value.trim()||'');return o});
-let cpD={},cpId=null,cpN=0;
+let cpD={},cpId=null,cpN=0,cpCr=null,cpSale=false;
+const EDT={"CP":[["Morale|15","Langage|30","Remédiation Mathématiques|45","Lecture|30","R1","Langage|30","Lecture|30","EPS|30","R2","Remédiation Lecture/écriture|30","Écriture|30","Lecture|30"],["Morale|15","Langage|30","Mathématiques|45","Lecture|30","R1","Langage|30","Lecture|30","Dessin|30","R2","Langage|30","Correction des exercices de consolidation Maths|30","Lecture|30"],["Dictée motivée|15","Langage|30","Mathématiques|45","Lecture|30","R1","Langage|30","Lecture|30","Remédiation Lecture/écriture|30","R2","Langage|30","Mathématiques|30","Langage|30"],["Éducation civique|20","Langage|30","Mathématiques|40","Lecture|30","R1","Langage|30","Lecture|30","APP/EF/EPS|30","R2","Langage|30","Lecture|30","Récitation|30"],["Langage|30","Évaluation diagnostique lecture/écriture|30","Évaluation diagnostique Maths|40","APP/AASP|20","R1","Langage|30","Lecture|30","Chant|30","Expression écrite|20","Écriture|10"]],"CE":[["Morale|15","Langage|30","Mathématiques|45","Lecture|30","R1","Grammaire|30","Sciences naturelles|45","Écriture|15","R2","Orthographe d'usage|30","Remédiation Mathématiques|30","Remédiation Lecture/écriture|30"],["Morale|15","Langage|30","Mathématiques|45","Lecture|30","R1","Conjugaison|30","Géographie|30","Écriture exécution|15","Récitation|15","R2","Orthographe grammaticale|30","Copie|15","Dessin|15","Remédiation Conjugaison|30"],["Éducation civique|15","Langage|30","Mathématiques|45","Lecture|30","R1","Dictée préparée|30","Histoire|30","APP/EF/EPS|30","R2","Langage|30","Mathématiques|30","Lecture|30"],["Dictée (exécution)|15","Langage|30","Mathématiques|45","Lecture|30","R1","Géographie|30","Remédiation Grammaire|30","APP/EF/EPS|30","R2","Sciences physiques|45","APP/Technologie|45"],["Évaluation diagnostique Maths|15","Évaluation diagnostique lecture/écriture|30","EPS|45","Dessin|15","ASC|15","R1","Expression écrite|30","Histoire|30","ASC/Chant|30","Langage|30"]],"CM":[["Morale|30","Remédiation Mathématiques|60","Remédiation Lecture/écriture|30","R1","Vocabulaire usuel|45","Écriture|15","Dictée préparée|30","R2","Sciences naturelles|60","Élocution|30"],["Conjugaison|30","Mathématiques|60","Lecture|30","R1","Dictée (exécution)|45","Écriture application|15","ASC/EPS|45","R2","Géographie|60","Conjugaison application|30"],["Orthographe d'usage|30","Mathématiques|60","Lecture|30","R1","Grammaire|45","Rédaction|45","R2","Vocabulaire théorique|60","Sciences physiques/Agriculture|45"],["Instruction civique|30","Mathématiques|60","Lecture|30","R1","Grammaire (exercice)|30","Dessin|30","EPS|30","R2","Histoire|60","Orthographe grammaticale|30"],["Évaluation diagnostique lecture/écriture|60","Évaluation diagnostique Maths|60","R1","Étude de texte|45","Récitation/Chant|30","Écriture|15","APP/EF|30"]]};
+const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+const cpNiv=()=>EDT[($('p_cl').value.toUpperCase().replace(/\s/g,'').match(/^(CP|CE|CM)/)||[])[1]];
+const cpJS=d=>(new Date(d+'T12:00:00').getDay()+6)%7;
+/* leçons d'un jour, numérotées dans l'ordre de l'emploi du temps (récréations : n = -1) */
+const cpCreneaux=j=>{let n=0;return (cpNiv()?.[j]||[]).map(t=>{if(t==='R1'||t==='R2')return {n:-1,nom:t==='R1'?'Récréation 10h - 10h30':'Récréation 12h - 12h30'};const [nom,min]=t.split('|');return {n:n++,nom,min}})};
+const cpDuJour=date=>cpListe(cpD).filter(([,x])=>x.date===date).sort((a,b)=>(a[1].cr??99)-(b[1].cr??99)||a[0].localeCompare(b[0]));
+const cpVoir=()=>{const ok=!!($('cp_mat').value&&$('cp_titrel').value.trim()),avant=$('cp_strat').hidden;$('cp_strat').hidden=!ok;$('cp_attente').hidden=ok;if(ok&&avant){cpAjuste();if(cpEntier)cpZoom()}};
+function cpJour(){const box=$('cp_jour'),date=$('cp_date').value;$('cp_edt').hidden=!cpNiv();if(!cpNiv())return;box.textContent='';
+ const j=cpJS(date),L=date?cpCreneaux(j):[],P=cpDuJour(date);
+ $('cp_jt').textContent='🗓️ Leçons du '+(date?JOURS[j]?.toLowerCase()||'week-end':'jour')+(date?' '+jourFr(date):'');
+ $('cp_jpdf').disabled=!P.length;$('cp_jpdf').textContent='📄 Préparation de la journée (PDF)'+(P.length?' — '+P.length+' leçon'+(P.length>1?'s':''):'');
+ if(!L.length){box.textContent='Pas de classe ce jour.';return}
+ L.forEach(l=>{if(l.n<0){const p=document.createElement('p');p.textContent='☕ '+l.nom;p.style.cssText='text-align:center;font-size:13px;margin:4px 0';box.appendChild(p);return}
+  const fait=P.find(([,x])=>x.cr===l.n),b=document.createElement('button');b.type='button';b.className='sec';b.style.cssText='display:block;width:100%;text-align:left;margin:4px 0';
+  b.textContent=(fait?'✅ ':'⬜ ')+l.nom+' ('+l.min+' mn)'+(fait?' : '+fait[1].titre:'');if(cpCr===l.n)b.style.borderWidth='3px';
+  b.onclick=()=>cpChoisir(l,fait);box.appendChild(b)})}
+async function cpChoisir(l,fait){if(($('cp_titrel').value||cpLignes().some(x=>x.sit))&&(cpSale||!cpId)&&!await sure('Commencer « '+l.nom+' » ? La préparation non enregistrée sera effacée.'))return;
+ const date=$('cp_date').value;if(fait)cpForm(fait[1],fait[0]);else cpForm({date,region:$('cp_region').value,mat:l.nom,duree:l.min+' mn',cr:l.n},null);
+ cpGarde();cpJour();$('cp_attente').hidden||$('cp_titrel').focus({preventScroll:true});$('cp_fiche').scrollIntoView({behavior:'smooth',block:'center'})}
+function cpSemaine(){const box=$('cp_semaine');box.textContent='';if(!cpNiv())return;const t=document.createElement('table'),h=t.createTHead().insertRow();JOURS.forEach(j=>h.appendChild(document.createElement('th')).textContent=j);
+ const J=JOURS.map((_,j)=>cpCreneaux(j)),bloc=(L,k)=>{const r=[[]];L.forEach(l=>l.n<0?r.push([]):r[r.length-1].push(l));return r[k]||[]},B=t.createTBody();
+ [0,1,2].forEach(k=>{if(k){const c=B.insertRow().insertCell();c.colSpan=5;c.textContent='Récréation '+(k===1?'10h - 10h30':'12h - 12h30');c.style.cssText='text-align:center;font-weight:bold'}
+  const tr=B.insertRow();J.forEach(L=>{const c=tr.insertCell();c.style.cssText='vertical-align:top;min-width:120px;white-space:pre-line';c.textContent=bloc(L,k).map(l=>l.nom+' ('+l.min+"')").join('\n\n')})});
+ box.appendChild(t)}
+$('cp_jpdf').onclick=()=>{const date=$('cp_date').value,P=cpDuJour(date);if(!P.length)return say('Aucune préparation enregistrée pour ce jour.');
+ livrePdf(cpPdf(P.map(p=>p[1]),{date,classe:$('p_cl').value,ecole:pT.ecole||'',nom:pT.nom}),'Preparation du '+date+' '+$('p_cl').value.replace(/[^\p{L}\d\- ]/gu,'')+'.pdf')};
 const cpBrouillon=()=>'cahier_'+pT.uid+'_'+$('p_cl').value;
-const cpGarde=()=>{const o={id:cpId,lignes:cpLignes()};CPF.forEach(k=>o[k]=$('cp_'+k).value);try{localStorage.setItem(cpBrouillon(),JSON.stringify(o))}catch(e){}};
+const cpGarde=()=>{const o={id:cpId,cr:cpCr,lignes:cpLignes()};CPF.forEach(k=>o[k]=$('cp_'+k).value);try{localStorage.setItem(cpBrouillon(),JSON.stringify(o))}catch(e){}};
 const cpMats=c=>(pModele(c)?.mat||[]).map(m=>m[0]).filter(Boolean);
 const cpReg=()=>{try{return localStorage.getItem('region_'+pT.uid)||''}catch(e){return ''}};
-function cpForm(x,id){cpId=id||null;CPF.forEach(k=>{const v=k==='titrel'?x?.titre??x?.titrel:x?.[k];if(k==='date')$('cp_date').value=v||aToday();else if(k==='region')$('cp_region').value=v??cpReg();else if(k!=='mat')$('cp_'+k).value=v||''});
- if(x?.mat)$('cp_mat').value=x.mat;CPE.forEach((e,i)=>{const l={...cpDefaut(e),...x?.lignes?.[i]};CPC.forEach(([k])=>{const c=$('cpl'+i+'_'+k);if(c)c.value=l[k]||''})});cpAjuste()}
-function cpStart(){const c=$('p_cl').value,sel=$('cp_mat');sel.length=0;const M=cpMats(c);(M.length?M:['Activité']).forEach(m=>sel.add(new Option(m,m)));
- const cm2=/^CM2/.test(c.toUpperCase().replace(/\s/g,''));$('cp_prets').hidden=!cm2;if(cm2){sel.add(new Option('Mathématiques','Mathématiques'));cpListeFiches()}
+function cpForm(x,id){cpSale=false;cpId=id||null;cpCr=x?.cr??null;CPF.forEach(k=>{const v=k==='titrel'?x?.titre??x?.titrel:x?.[k];if(k==='date')$('cp_date').value=v||aToday();else if(k==='region')$('cp_region').value=v??cpReg();else if(k!=='mat')$('cp_'+k).value=v||''});
+ const sm=$('cp_mat');if(x?.mat&&![...sm.options].some(o=>o.value===x.mat))sm.add(new Option(x.mat,x.mat));sm.value=x?.mat||'';CPE.forEach((e,i)=>{const l={...cpDefaut(e),...x?.lignes?.[i]};CPC.forEach(([k])=>{const c=$('cpl'+i+'_'+k);if(c)c.value=l[k]||''})});cpVoir();cpAjuste()}
+function cpStart(){const c=$('p_cl').value,sel=$('cp_mat');sel.length=0;const M=cpMats(c);sel.add(new Option('— Choisir —',''));const E=cpNiv()?[...new Set(JOURS.flatMap((_,j)=>cpCreneaux(j).filter(l=>l.n>=0).map(l=>l.nom)))].sort((a,b)=>a.localeCompare(b,'fr')):M;
+ (E.length?E:['Activité']).forEach(m=>sel.add(new Option(m,m)));cpSemaine();
+ const cm2=/^CM2/.test(c.toUpperCase().replace(/\s/g,''));$('cp_prets').hidden=!cm2;if(cm2){cpListeFiches()}
  let b=null;try{b=JSON.parse(localStorage.getItem(cpBrouillon()))}catch(e){}cpForm(b,b?.id);cpCharge();if(!$('pt_mois').value)$('pt_mois').value=aToday().slice(0,7);ptCharge()}
 /* fiches prêtes : remplissent le formulaire, l'enseignant modifie puis enregistre */
 let cpFP=null;
@@ -1123,22 +1167,24 @@ function cpListeFiches(){if(cpFP)return;cpFP=JSON.parse($('fiches_cm2').textCont
  cpFP.forEach(f=>{const nom=f.chap.toLowerCase();if(g?.dataset.c!==nom){g=document.createElement('optgroup');g.label=f.chap;g.dataset.c=nom;s.appendChild(g)}g.appendChild(new Option(f.n+'. '+f.titre,f.n))})}
 $('cp_fpb').onclick=async()=>{const f=cpFP?.find(x=>String(x.n)===$('cp_fp').value);if(!f)return say('Choisissez d\'abord une leçon dans la liste.');
  if(($('cp_titrel').value||cpLignes().some(l=>l.sit))&&!await sure('Remplacer le formulaire par la fiche n° '+f.n+' ? Ce qui n\'est pas enregistré sera perdu.'))return;
- cpForm({...f,fiche:String(f.n),mat:'Mathématiques',date:$('cp_date').value,region:$('cp_region').value},null);cpGarde();say('Fiche n° '+f.n+' insérée : vérifiez-la, puis enregistrez.')};
-async function cpCharge(){const c=$('p_cl').value,mois=$('cp_date').value.slice(0,7),tour=++cpN;cpD={};$('cp_liste').textContent='';$('cp_etat').textContent='';if(!c||!mois)return;
+ cpForm({...f,fiche:String(f.n),mat:'Mathématiques',date:$('cp_date').value,region:$('cp_region').value,cr:cpCr},null);cpGarde();say('Fiche n° '+f.n+' insérée : vérifiez-la, puis enregistrez.')};
+async function cpCharge(){const c=$('p_cl').value,mois=$('cp_date').value.slice(0,7),tour=++cpN;cpD={};$('cp_liste').textContent='';$('cp_etat').textContent='';cpJour();if(!c||!mois)return;
  try{const d=await cpLire(pT.dir,c,mois);if(tour!==cpN)return;if(!d){$('cp_etat').textContent='Préparations enregistrées indisponibles : connectez-vous à Internet.';return}cpD=d;cpRender(mois)}
  catch(e){if(tour===cpN)$('cp_etat').textContent='Accès refusé par Firebase.'}}
-function cpRender(mois){$('cp_etat').textContent=`${cpListe(cpD).length} préparation(s) en ${moisFr(mois)}`+(cpVisa(cpD)?'\n'+cpVisa(cpD):'');
+function cpRender(mois){cpJour();$('cp_etat').textContent=`${cpListe(cpD).length} préparation(s) en ${moisFr(mois)}`+(cpVisa(cpD)?'\n'+cpVisa(cpD):'');
  cpCartes($('cp_liste'),cpD,[['Modifier',(id,x)=>{cpForm(x,id);cpGarde();$('cp_titre').scrollIntoView({behavior:'smooth'})}],['Supprimer',async(id,x)=>{if(!await sure('Supprimer la préparation « '+x.titre+' » ?'))return;
   if(await cpEcrit(pT.dir,$('p_cl').value,x.date.slice(0,7),{L:{[id]:null}},'Préparation supprimée')){cpD.L[id]=null;if(cpId===id){cpForm(null);cpGarde()}cpRender(mois)}}]])}
 async function cpEcrit(dir,c,mois,donnees,fait){try{const ok=await envoyer(F.setDoc(cpDoc(dir,c,mois),donnees,{merge:true}));say(enregistre(fait,ok));return true}
  catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé par Firebase.':'Enregistrement impossible : vérifiez votre connexion Internet.');return false}}
+['mat','titrel'].forEach(k=>$('cp_'+k).addEventListener('input',cpVoir));
 CPF.forEach(k=>$('cp_'+k).addEventListener('input',cpGarde));$('cp_etapes').addEventListener('input',cpGarde);
 $('cp_date').onchange=()=>{cpGarde();cpCharge()};
+['input'].forEach(e=>{CPF.forEach(k=>{if(k!=='date')$('cp_'+k).addEventListener(e,()=>cpSale=true)});$('cp_etapes').addEventListener(e,()=>cpSale=true)});
 $('cp_new').onclick=async()=>{if(($('cp_titrel').value||cpLignes().some(l=>l.sit))&&!await sure('Effacer le formulaire pour une nouvelle préparation ? Ce qui n\'est pas enregistré sera perdu.'))return;cpForm(null);cpGarde()};
-$('cp_pdf').onclick=()=>{const x={lignes:cpLignes()};CPF.forEach(k=>x[k==='titrel'?'titre':k]=$('cp_'+k).value.trim());
+$('cp_pdf').onclick=()=>{const x={cr:cpCr,lignes:cpLignes()};CPF.forEach(k=>x[k==='titrel'?'titre':k]=$('cp_'+k).value.trim());
  if(!x.titre)return say('Indiquez le titre de la leçon.');livrePdf(cpPdf(x),cpNomPdf(x))};
-$('cp_save').onclick=async()=>{const c=$('p_cl').value,x={lignes:cpLignes()};CPF.forEach(k=>x[k==='titrel'?'titre':k]=$('cp_'+k).value.trim());
- if(!c)return say('Aucune classe.');if(!x.date||!x.titre)return say('Indiquez la date et le titre de la leçon.');
+$('cp_save').onclick=async()=>{const c=$('p_cl').value,x={cr:cpCr,lignes:cpLignes()};CPF.forEach(k=>x[k==='titrel'?'titre':k]=$('cp_'+k).value.trim());
+ if(!c)return say('Aucune classe.');if(!x.date||!x.titre||!x.mat)return say('Indiquez la date, la discipline et le titre de la leçon.');
  try{localStorage.setItem('region_'+pT.uid,x.region)}catch(e){}
  const mois=x.date.slice(0,7),id=cpId||'p'+Date.now().toString(36);
  if(await cpEcrit(pT.dir,c,mois,{L:{[id]:x}},'Préparation enregistrée')){cpD.L={...cpD.L,[id]:x};cpForm(null);$('cp_date').value=x.date;cpGarde();cpRender(mois)}};
