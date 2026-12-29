@@ -191,7 +191,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.57</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.59</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -498,6 +498,11 @@ details.cp-carte{max-width:100%}
 <p id="p_eff" style="font-weight:bold"></p>
 <table><thead><tr><th>Élève</th><th>Statut</th><th>Retard (min)</th></tr></thead><tbody id="p_body"></tbody></table>
 <div class="bar"><button type="button" id="p_save">Enregistrer l'appel</button></div>
+<h2>Liste d'appel</h2>
+<p style="font-size:13px">Ces changements concernent seulement l'appel, pas les notes ni les bulletins.</p>
+<div class="bar"><input id="al_nom" placeholder="Nom et prénom" aria-label="Nom et prénom à ajouter à l'appel" style="padding:8px;flex:1;min-width:180px"><button type="button" id="al_add">Ajouter à l'appel</button></div>
+<div class="bar"><select id="al_el" aria-label="Élève à retirer de l'appel"></select><button type="button" id="al_del" class="red">Retirer de l'appel</button></div>
+<div class="bar"><button type="button" id="al_ref" class="sec">Reprendre la liste de la classe</button></div>
 </div>
 <div id="pv_notes" hidden>
 <h2 id="pn_titre">Notes pour les bulletins</h2>
@@ -1675,7 +1680,7 @@ $('n_pub').onclick=async()=>{try{await nPublier();say('Listes envoyées.')}catch
 async function nRecevoir(){
  if(!navigator.onLine)return;
  try{for(const c of lNames()){const q=await F.getDocs(col('classes',cur.uid,'liste',cid(c),'appels'));
-   q.forEach(x=>{const v=x.data(),d=x.id,m=d.slice(0,7),t=mem.ab[m]||(mem.ab[m]={days:{}}),day=t.days[d]||(t.days[d]={}),old=day[c];
+   q.forEach(x=>{if(!/^\d{4}-/.test(x.id))return;const v=x.data(),d=x.id,m=d.slice(0,7),t=mem.ab[m]||(mem.ab[m]={days:{}}),day=t.days[d]||(t.days[d]={}),old=day[c];
     if(old&&old.u>=v.u)return;const e={};Object.entries(v.e||{}).forEach(([k,y])=>e[k]={...y,j:old?.e?.[k]?.j||y.j||''});day[c]={u:v.u,e}})}
   try{localStorage.setItem(aLocal(),JSON.stringify(mem.ab))}catch(e){}}catch(e){console.error(e)}}
 
@@ -1685,8 +1690,8 @@ const pModele=c=>{const n=nz(c);return /^CM/.test(n)?BL_MOD.CM:/^CE/.test(n)?BL_
 const pDocN=(c,t)=>D('classes',pT.dir,'liste',cid(c),'notes','t'+t);
 const pCle=()=>'notes_'+pT.uid+'_'+pCtx;
 const pVal=(k,m)=>pModif[k]?.[m]??pN[k]?.[m]??'';
-async function pNLoad(){const c=$('p_cl').value,t=$('p_trim').value,M=c&&pModele(c),sel=$('p_mat'),was=sel.value,ctx=c+'_'+t;
- sel.length=0;(M?M.mat:[]).filter(([n,co])=>n&&co).forEach(([n])=>sel.add(new Option(n,n)));if(M)sel.add(new Option('📋 Toutes les matières','*'));if([...sel.options].some(o=>o.value===was))sel.value=was;
+async function pNLoad(){const c=$('p_cl').value,t=$('p_trim').value,M=c&&pModele(c),sel=$('p_mat'),ctx=c+'_'+t;
+ sel.length=0;(M?M.mat:[]).filter(([n,co])=>n&&co).forEach(([n])=>sel.add(new Option(n,n)));if(M){sel.add(new Option('📋 Toutes les matières','*'),0);sel.value='*'}
  pCtx=ctx;pR=[];pN={};pModif={};$('p_notes').textContent='';$('p_nsave').disabled=true;
  if(!M){$('p_etat').textContent=c?'Pas de modèle de bulletin pour cette classe.':'';return}
  $('p_etat').textContent='Chargement…';
@@ -1734,7 +1739,7 @@ $('p_bul').onclick=async()=>{const p=pPret();if(!p)return;const M=pModele(p.c),c
   if(incomplets.length&&!await sure(incomplets.length+' élève(s) sur '+L.length+' sans moyenne au '+nomT+' trimestre.\nMatières manquantes ou à corriger : '+[...manque].join(', ')+'.\n\nTélécharger quand même ?'))return;
   const garde=bl;
   try{bl={...blBlank(pT.ecole,Object.keys(BL_MOD).find(k=>BL_MOD[k]===M)),classe:p.c,ens:pT.nom,dren:$('p_dren').value,iden:$('p_iden').value,icep:$('p_icep').value,sp:$('p_sp').value,el:L};
-   blDownload(L,p.c+' trimestre '+(p.t+1))}finally{bl=garde}}
+   blDownload(blClasse1er(L,p.t),p.c+' trimestre '+(p.t+1))}finally{bl=garde}}
  catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé. Le directeur doit publier les nouvelles règles Firebase.':'Impossible de préparer les bulletins : connectez-vous à Internet.')}
  finally{$('p_bul').disabled=false}};
 
@@ -1819,13 +1824,32 @@ async function pStart(u,t){
  pT={uid:u.uid,...t};{const h=pEntete();P_H.forEach(k=>$(k).value=h[k]||'')}gate.hidden=true;homeUser=null;nav('prof');$('pay').hidden=true;document.body.classList.remove('nonpaye');
  $('p_nom').textContent=t.nom+(t.ecole?' — École de '+t.ecole:'');
  const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();pVue('');cpStart();pMsgs();await Promise.all([pLoad(),pNLoad()])}
+/* liste d'appel : la liste de la classe, avec les ajouts et les retraits propres à l'appel */
+let alL={ajout:[],retire:[]},alR=[],alGarde=null,alCtx='';
+const alDoc=c=>D('classes',pT.dir,'liste',cid(c),'appels','liste');
+const alListe=R=>[...R.filter(r=>!alL.retire.includes(aKey(r))),...alL.ajout];
+async function alSauve(liste,message){const c=$('p_cl').value;
+ try{const ok=await envoyer(F.setDoc(alDoc(c),{ajout:liste.ajout,retire:liste.retire,u:Date.now()}));alGarde={...pDay};alL=liste;say(enregistre(message,ok));pLoad()}
+ catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé. Adressez-vous à votre directeur.':'Opération impossible : vérifiez votre connexion Internet.')}}
+const alPret=()=>{if(alCtx===$('p_cl').value&&alCtx)return true;say('La liste n\'est pas encore chargée. Connectez-vous à Internet et patientez.');return false};
+$('al_add').onclick=()=>{const n=$('al_nom').value.trim().toUpperCase();if(!n)return say('Écrivez le nom et le prénom.');if(!alPret())return;
+ if(alR.some(r=>nz(r.n)===nz(n)))return say(n+' est déjà dans la liste d\'appel.');
+ const revenu=alL.retire.find(k=>nz(k.split('|')[0])===nz(n));$('al_nom').value='';
+ alSauve(revenu?{ajout:alL.ajout,retire:alL.retire.filter(k=>k!==revenu)}:{ajout:[...alL.ajout,{n,m:'',s:''}],retire:alL.retire},n+' ajouté(e) à l\'appel')};
+$('al_del').onclick=async()=>{const r=alR[$('al_el').value];if(!r||!alPret()||!await sure('Retirer « '+r.n+' » de la liste d\'appel ? Ses notes et son bulletin restent.'))return;
+ const k=aKey(r),ajoute=alL.ajout.some(x=>aKey(x)===k);
+ alSauve(ajoute?{ajout:alL.ajout.filter(x=>aKey(x)!==k),retire:alL.retire}:{ajout:alL.ajout,retire:[...alL.retire,k]},r.n+' retiré(e) de l\'appel')};
+$('al_ref').onclick=async()=>{if(!alPret()||!await sure('Reprendre la liste de la classe ? Vos ajouts et retraits pour l\'appel seront annulés.'))return;alSauve({ajout:[],retire:[]},'Liste de la classe reprise')};
 async function pLoad(){
  const c=$('p_cl').value,d=$('p_date').value,body=$('p_body');body.textContent='';$('p_eff').textContent='Chargement…';pDay={};if(!c||!d)return;
- let R=[],old={};
+ let R=[],old={},liste={ajout:[],retire:[]};alCtx='';
  try{const x=await lireDoc(D('classes',pT.dir,'liste',cid(c)));R=x.exists()?x.data().eleves:[];
+  try{const z=await lireDoc(alDoc(c));if(z.exists())liste={ajout:z.data().ajout||[],retire:z.data().retire||[]}}catch(e){if(e&&e.code==='permission-denied')throw e}
   try{const y=await lireDoc(D('classes',pT.dir,'liste',cid(c),'appels',d));if(y.exists())old=y.data().e||{}}catch(e){if(e&&e.code==='permission-denied')throw e}}
  catch(e){console.error(e);$('p_eff').textContent=e&&e.code==='permission-denied'?'Accès refusé à cette classe.':'Liste indisponible : connectez-vous à Internet.';return}
  if(c!==$('p_cl').value||d!==$('p_date').value)return;
+ alL=liste;alCtx=c;R=alR=alListe(R);if(alGarde){old={...old,...alGarde};alGarde=null}
+ {const s=$('al_el');s.length=0;R.forEach((r,i)=>s.add(new Option(r.n,i)))}
  body.textContent='';$('p_eff').textContent=R.length?R.length+' élève(s)'+(Object.keys(old).length?' — appel déjà enregistré':''):'Aucun élève. Demandez au directeur d\'envoyer les listes.';
  R.forEach(r=>{const k=aKey(r),x=pDay[k]=old[k]?{...old[k]}:{n:r.n,s:'P',t:'',j:''},tr=body.insertRow();tr.insertCell().textContent=r.n;
   const st=document.createElement('select');Object.entries(aLib).forEach(([v,l])=>st.add(new Option(l,v)));st.value=x.s;st.setAttribute('aria-label','Statut de '+r.n);tr.insertCell().appendChild(st);
@@ -2240,9 +2264,11 @@ function blPdf(list){
  const xr=out.length;out+=`xref\n0 ${o.length+1}\n0000000000 65535 f \n`+off.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${o.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
  return new Blob([Uint8Array.from(out,ch=>ch.charCodeAt(0))],{type:'application/pdf'});
 }
+const blClasse1er=(list,t)=>{const m=e=>blRes(e,t).moy??-1;return [...list].sort((a,b)=>m(b)-m(a))};
+const blDernier=list=>{for(let t=2;t>0;t--)if(list.some(e=>blRes(e,t).moy!==null))return t;return 0};
 function blDownload(list,nom){livrePdf(blPdf(list),'Bulletin '+(nom.replace(/[^\p{L}\d\- ]/gu,'').trim()||'CM')+'.pdf')}
 $('b_pdf1').onclick=()=>{const e=blEl();if(!e)return say('Ajoutez d\'abord un élève.');blDownload([e],e.nom)};
-$('b_pdfall').onclick=()=>{if(!bl.el.length)return say('Ajoutez d\'abord des élèves.');blDownload(bl.el,blName(bl))};
+$('b_pdfall').onclick=()=>{if(!bl.el.length)return say('Ajoutez d\'abord des élèves.');blDownload(blClasse1er(bl.el,blDernier(bl.el)),blName(bl))};
 
 /* ---------- import / modèle Excel des notes (sans bibliothèque externe) ---------- */
 const nz=t=>String(t??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\(.*?\)|\/\s*\d+/g,'').replace(/[^A-Z0-9]+/g,' ').trim();
