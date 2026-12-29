@@ -191,7 +191,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.60</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.61</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -1020,11 +1020,13 @@ async function vClasses(t){const out=[];
   const o={};VF.forEach(f=>o[f]=0);const k={c,niv,o,notes:0,sans:0,incomplets:[],sexe:[],moy:[]};
   R.forEach(r=>{const g=r.s==='M'?'m':r.s==='F'?'f':'';if(!g){k.sexe.push(r.n);return}o['i'+g]++;
    const v=mat.map(([n])=>val(N[aKey(r)]?.[n])),nb=v.filter(y=>y!==null).length;
-   if(!nb){o['a'+g]++;k.sans++;return}k.notes++;if(nb<mat.length){k.incomplets.push(r.n);return}
+   if(!nb){o['a'+g]++;k.sans++;return}k.notes++;
+   /* 0 dans toutes les matières saisies : l'élève n'a pas composé, il est compté absent */
+   if(v.every(y=>y===null||y===0)){o['a'+g]++;k.sans++;return}if(nb<mat.length){k.incomplets.push(r.n);return}
    const moy=Math.round(v.reduce((a,y)=>a+y,0)*1000/max)/100;k.moy.push({n:r.n,m:moy});o[(moy<4?'w':moy<4.5?'x':moy<5?'y':'z')+g]++});
   k.pret=k.notes>0&&!k.incomplets.length&&!k.sexe.length;out.push(k)}
  return out}
-const vAvis=L=>L.map(k=>!k.notes?k.c+' : notes pas encore reçues.':k.incomplets.length?`${k.c} : non comptée, notes incomplètes pour ${k.incomplets.slice(0,5).join(', ')}${k.incomplets.length>5?'…':''} (${k.incomplets.length} élève(s)). Mettez 0 pour une matière non composée.`:k.sexe.length?`${k.c} : non comptée, sexe (M ou F) manquant pour ${k.sexe.slice(0,5).join(', ')}.`:k.sans?`⚠ ${k.c} : ${k.sans} élève(s) sans aucune note sont comptés absents. Vérifiez que la saisie est terminée.`:'').filter(Boolean).join('\n');
+const vAvis=L=>L.map(k=>!k.notes?k.c+' : notes pas encore reçues.':k.incomplets.length?`${k.c} : non comptée, notes incomplètes pour ${k.incomplets.slice(0,5).join(', ')}${k.incomplets.length>5?'…':''} (${k.incomplets.length} élève(s)). Mettez 0 pour une matière non composée.`:k.sexe.length?`${k.c} : non comptée, sexe (M ou F) manquant pour ${k.sexe.slice(0,5).join(', ')}.`:k.sans?`⚠ ${k.c} : ${k.sans} élève(s) sans note ou avec 0 partout sont comptés absents. Vérifiez que la saisie est terminée.`:'').filter(Boolean).join('\n');
 let dsN=0;
 async function dsRender(){const t=+$('ds_tri').value,tour=++dsN,msg=$('ds_msg'),box=$('ds_tab');box.textContent='';$('sk_tri').value=t;stEval(null);msg.textContent='Chargement…';$('ds_ok').disabled=true;
  try{const L=await vClasses(t);if(tour!==dsN)return;stEval(L);const P=L.filter(k=>k.pret);
