@@ -192,7 +192,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.69</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.70</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -1083,8 +1083,7 @@ function cpPdf(arg,jour){
  const pages=[];let c='',y=0;
  const text=(t,px,py,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${px.toFixed(1)} ${(H-py).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
  const rect=(px,py,w,h,fond)=>{if(fond)c+=`0.91 g ${px} ${H-py-h} ${w} ${h} re f 0 g\n`;c+=`${px} ${H-py-h} ${w} ${h} re S\n`};
- const tete=()=>{c='0.5 w\n';const t="Direction Régionale de l'Éducation Nationale, de l'Alphabétisation, de l'Enseignement Professionnel et de la promotion des Langues Nationales";
-  y=M+8;coupe(t,W-2*M,9).forEach(l=>{text(l,M,y,9,0);y+=11});c+=`${M} ${H-y+5} m ${W-M} ${H-y+5} l S\n`;y+=8};
+ const tete=()=>{c='0.5 w\n';y=M+8};
  const titres=()=>{let px=M;CPT.forEach((t,i)=>{rect(px,y,larg[i],16,1);text(t,px+3,y+11,8.5,1);px+=larg[i]});y+=16};
  const trait=(a,b,d,e)=>{c+=`${a} ${H-b} m ${d} ${H-e} l S\n`};const cote=h=>{trait(M,y,M,y+h);trait(M+larg[0],y,M+larg[0],y+h)};
  const ferme=()=>trait(M,y,M+larg[0],y),fin=()=>{ferme();pages.push(c)};
@@ -1280,7 +1279,7 @@ let sgT=[],sgFin=null;
  $('sg_eff').onclick=()=>{sgT=[];g.clearRect(0,0,600,300)};
  const ferme=v=>{$('sg').hidden=true;const f=sgFin;sgFin=null;f?.(v)};$('sg_non').onclick=()=>ferme(null);
  $('sg_ok').onclick=()=>{const nom=$('sg_nom').value.trim();if(!nom)return say('Écrivez votre nom.');if(sgT.flat().length<5)return say('Signez dans le cadre avec le doigt.');ferme({nom,le:aToday(),sig:sgT.map(u=>u.map(p=>p.join(',')).join(' ')).join(';')})}})();
-function sgDemande(){$('sg_eff').onclick();try{$('sg_nom').value=localStorage.getItem('signataire_'+cur.uid)||profile.nom||''}catch(e){$('sg_nom').value=profile.nom||''}$('sg').hidden=false;return new Promise(f=>sgFin=f)}
+function sgDemande(){$('sg_eff').onclick();try{$('sg_nom').value=localStorage.getItem('signataire_'+cur.uid)||homeUser?.d?.nom||''}catch(e){$('sg_nom').value=homeUser?.d?.nom||''}$('sg').hidden=false;return new Promise(f=>sgFin=f)}
 /* journées terminées de la classe choisie */
 function dcJours(c,mois,d){const box=$('dc_jours');box.textContent='';const J=Object.entries(d.J||{}).filter(([,j])=>j?.fin).sort((a,b)=>(!!a[1].sd-!!b[1].sd)||b[0].localeCompare(a[0]));
  if(!J.length){box.textContent='Aucune journée terminée pour cette classe ce mois.';return}
@@ -1291,7 +1290,7 @@ function dcJours(c,mois,d){const box=$('dc_jours');box.textContent='';const J=Ob
   if(!j.sd)bouton('✍️ Signer','',async()=>{const sd=await sgDemande();if(!sd)return;try{localStorage.setItem('signataire_'+cur.uid,sd.nom)}catch(e){}
    const frais=await cpLire(cur.uid,c,mois);if(frais&&!frais.J?.[date]?.fin){await say('L\'enseignant a repris cette journée : elle n\'est pas encore à signer.');return dcCharge()}
    if(await cpEcrit(cur.uid,c,mois,{J:{[date]:{sd}}},'Signature enregistrée')){dcCharge();dcAttente()}});
-  if(P.length)bouton('📄 Voir la préparation (PDF)','sec',()=>livrePdf(cpPdf(P.map(p=>p[1]),{date,classe:c,ecole:profile.ecole||'',nom:j.ens||'',sd:j.sd}),'Preparation du '+date+' '+c.replace(/[^\p{L}\d\- ]/gu,'')+'.pdf'));
+  if(P.length)bouton('📄 Voir la préparation (PDF)','sec',()=>livrePdf(cpPdf(P.map(p=>p[1]),{date,classe:c,ecole:homeUser?.d?.ecole||$('ecole').value||'',nom:j.ens||'',sd:j.sd}),'Preparation du '+date+' '+c.replace(/[^\p{L}\d\- ]/gu,'')+'.pdf'));
   box.appendChild(carte)})}
 /* toutes les classes : journées qui attendent la signature */
 let dcA=0;
