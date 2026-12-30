@@ -192,7 +192,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.68</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.69</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -534,9 +534,9 @@ details.cp-carte{max-width:100%}
 <details id="cp_sem"><summary style="font-weight:bold;cursor:pointer;padding:8px 0">📅 Voir l'emploi du temps de la semaine</summary><div class="wrap" id="cp_semaine"></div></details>
 </div>
 <div id="cp_fin" class="noprint"></div>
+<div id="cp_prets" class="noprint" hidden><h3>📚 Fiches prêtes — Mathématiques CM2</h3><div class="bar"><select id="cp_fp" aria-label="Fiche prête" style="width:100%;max-width:560px"></select><button type="button" id="cp_fpb">Utiliser cette fiche</button></div></div>
 <h3 id="cp_haut">En-tête</h3>
-<div id="cp_prets" class="noprint" hidden><h3>📚 Fiches prêtes — Mathématiques CM2</h3><div class="bar"><select id="cp_fp" aria-label="Fiche prête" style="width:100%;max-width:560px"></select><button type="button" id="cp_fpb">Utiliser cette fiche</button></div><p style="font-size:12px">Source : « Recueil des leçons structurées, Mathématiques CM2 », DREN de Niamey.</p></div>
-<div class="head"><label>Région (DREN de) <input id="cp_region"></label><label>Fiche N° <input id="cp_fiche"></label><label>Matière <select id="cp_mat"></select></label><label>Discipline <input id="cp_matiere" list="cp_lm"><datalist id="cp_lm"></datalist></label><label>Chapitre <input id="cp_chap"></label><label>Titre <input id="cp_titrel"></label><label>Séance <input id="cp_seance"></label><label>Durée <input id="cp_duree"></label><label>Référence <input id="cp_ref"></label></div>
+<div class="head"><label>Fiche N° <input id="cp_fiche"></label><label>Matière <select id="cp_mat"></select></label><label>Discipline <input id="cp_matiere" list="cp_lm"><datalist id="cp_lm"></datalist></label><label>Chapitre <input id="cp_chap"></label><label>Titre <input id="cp_titrel"></label><label>Séance <input id="cp_seance"></label><label>Durée <input id="cp_duree"></label><label>Référence <input id="cp_ref"></label></div>
 <p id="cp_attente" style="font-weight:bold">👆 Choisissez la matière et écrivez le titre : le tableau de la stratégie s'affichera.</p>
 <div id="cp_strat" hidden>
 <h3>Stratégie</h3>
@@ -1083,7 +1083,7 @@ function cpPdf(arg,jour){
  const pages=[];let c='',y=0;
  const text=(t,px,py,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${px.toFixed(1)} ${(H-py).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
  const rect=(px,py,w,h,fond)=>{if(fond)c+=`0.91 g ${px} ${H-py-h} ${w} ${h} re f 0 g\n`;c+=`${px} ${H-py-h} ${w} ${h} re S\n`};
- const tete=()=>{c='0.5 w\n';const t="Direction Régionale de l'Éducation Nationale, de l'Alphabétisation, de l'Enseignement Professionnel et de la promotion des Langues Nationales"+(x.region?' de '+x.region:'');
+ const tete=()=>{c='0.5 w\n';const t="Direction Régionale de l'Éducation Nationale, de l'Alphabétisation, de l'Enseignement Professionnel et de la promotion des Langues Nationales";
   y=M+8;coupe(t,W-2*M,9).forEach(l=>{text(l,M,y,9,0);y+=11});c+=`${M} ${H-y+5} m ${W-M} ${H-y+5} l S\n`;y+=8};
  const titres=()=>{let px=M;CPT.forEach((t,i)=>{rect(px,y,larg[i],16,1);text(t,px+3,y+11,8.5,1);px+=larg[i]});y+=16};
  const trait=(a,b,d,e)=>{c+=`${a} ${H-b} m ${d} ${H-e} l S\n`};const cote=h=>{trait(M,y,M,y+h);trait(M+larg[0],y,M+larg[0],y+h)};
@@ -1111,7 +1111,7 @@ function cpCartes(box,d,actions){box.textContent='';const L=cpListe(d);if(!L.len
   const bar=document.createElement('div');bar.className='bar';[['📄 Télécharger (PDF)',()=>livrePdf(cpPdf(x),cpNomPdf(x))],...(actions||[])].forEach(([l,f])=>{const b=document.createElement('button');b.type='button';b.className='sec';b.textContent=l;b.onclick=()=>f(id,x);bar.appendChild(b)});c.appendChild(bar);
   box.appendChild(c)})}
 const cpVisa=d=>d&&d.V?`✅ Cahier visé par le directeur le ${jourFr(d.V.d)}${d.V.o?' : '+d.V.o:''}`:'';
-const CPF=['region','date','fiche','mat','matiere','chap','titrel','seance','duree','ref','obj'];
+const CPF=['date','fiche','mat','matiere','chap','titrel','seance','duree','ref','obj'];
 /* étapes du modèle : [étape, durée, activité, technique, supports] */
 const CPE=[['Calcul mental','5 MN','Résolution mentale','PLM','Ardoises, craies'],['Prérequis','10 MN','Contrôle des acquis','PLM',''],['Savoirs nouveaux','35 MN','Exploitation de la situation et découverte de la nouvelle acquisition','Brainstorming',''],['','','Schématisation','',''],['','','Récapitulation','','Ardoises, craies'],['','','Renforcement','Travail individuel','Ardoises, craies'],['Évaluation','10 MN','Exercice de contrôle','Travail individuel','']];
 const CPC=[['dur','Durée'],['act','Activités'],['sit','Situations'],['tech','Techniques'],['sup','Supports'],['obs','Observations']];
@@ -1173,7 +1173,7 @@ async function cpSuite(date,cr,ok){const P=cpDuJour(date),L=cpNiv()?cpCreneaux(c
  const l=L.find(x=>x.n>(cr??-1))||L[0];
  const suite=await box(enregistre('Leçon enregistrée',ok)+'\n\n'+(l?'Leçon suivante : '+l.nom+' ('+l.min+' mn).':'Il ne reste plus de leçon à l\'emploi du temps de ce jour.'),true,'➡️ Continuer la préparation','✅ Journée terminée');
  if(!suite)return cpTerminer(date);
- if(l){cpForm({date,region:$('cp_region').value,mat:cpDisc(l.nom),matiere:l.nom,duree:l.min+' mn',cr:l.n},null);cpGarde();cpJour()}
+ if(l){cpForm({date,mat:cpDisc(l.nom),matiere:l.nom,duree:l.min+' mn',cr:l.n},null);cpGarde();cpJour()}
  $('cp_haut').scrollIntoView({behavior:'smooth'})}
 function cpJour(){cpFin();const box=$('cp_jour'),date=$('cp_date').value;$('cp_edt').hidden=!cpNiv();if(!cpNiv())return;box.textContent='';
  const j=cpJS(date),L=date?cpCreneaux(j):[],P=cpDuJour(date);
@@ -1185,7 +1185,7 @@ function cpJour(){cpFin();const box=$('cp_jour'),date=$('cp_date').value;$('cp_e
   b.textContent=(fait?'✅ ':'⬜ ')+l.nom+' ('+l.min+' mn)'+(fait?' : '+fait[1].titre:'');if(cpCr===l.n)b.style.borderWidth='3px';
   b.onclick=()=>cpChoisir(l,fait);box.appendChild(b)})}
 async function cpChoisir(l,fait){if(($('cp_titrel').value||cpLignes().some(x=>x.sit))&&(cpSale||!cpId)&&!await sure('Commencer « '+l.nom+' » ? La préparation non enregistrée sera effacée.'))return;
- const date=$('cp_date').value;if(fait)cpForm(fait[1],fait[0]);else cpForm({date,region:$('cp_region').value,mat:cpDisc(l.nom),matiere:l.nom,duree:l.min+' mn',cr:l.n},null);
+ const date=$('cp_date').value;if(fait)cpForm(fait[1],fait[0]);else cpForm({date,mat:cpDisc(l.nom),matiere:l.nom,duree:l.min+' mn',cr:l.n},null);
  cpGarde();cpJour();$('cp_attente').hidden||$('cp_titrel').focus({preventScroll:true});$('cp_fiche').scrollIntoView({behavior:'smooth',block:'center'})}
 function cpSemaine(){const box=$('cp_semaine');box.textContent='';if(!cpNiv())return;const t=document.createElement('table'),h=t.createTHead().insertRow();JOURS.forEach(j=>h.appendChild(document.createElement('th')).textContent=j);
  const J=JOURS.map((_,j)=>cpCreneaux(j)),bloc=(L,k)=>{const r=[[]];L.forEach(l=>l.n<0?r.push([]):r[r.length-1].push(l));return r[k]||[]},B=t.createTBody();
@@ -1197,8 +1197,7 @@ $('cp_jpdf').onclick=()=>{const date=$('cp_date').value,P=cpDuJour(date);if(!P.l
 const cpBrouillon=()=>'cahier_'+pT.uid+'_'+$('p_cl').value;
 const cpGarde=()=>{const o={id:cpId,cr:cpCr,lignes:cpLignes()};CPF.forEach(k=>o[k]=$('cp_'+k).value);try{localStorage.setItem(cpBrouillon(),JSON.stringify(o))}catch(e){}};
 const cpMats=c=>(pModele(c)?.mat||[]).map(m=>m[0]).filter(Boolean);
-const cpReg=()=>{try{return localStorage.getItem('region_'+pT.uid)||''}catch(e){return ''}};
-function cpForm(x,id){cpSale=false;cpId=id||null;cpCr=x?.cr??null;CPF.forEach(k=>{const v=k==='titrel'?x?.titre??x?.titrel:x?.[k];if(k==='date')$('cp_date').value=v||aToday();else if(k==='region')$('cp_region').value=v??cpReg();else if(k!=='mat')$('cp_'+k).value=v||''});
+function cpForm(x,id){cpSale=false;cpId=id||null;cpCr=x?.cr??null;CPF.forEach(k=>{const v=k==='titrel'?x?.titre??x?.titrel:x?.[k];if(k==='date')$('cp_date').value=v||aToday();else if(k!=='mat')$('cp_'+k).value=v||''});
  const sm=$('cp_mat');sm.value=cpDisc(x?.mat);
  if(x?.mat&&!DISC.includes(x.mat)&&(!x.matiere||/^fran[cç]ais$|^[ée]tude du milieu$|^math[ée]matiques?$/i.test(x.matiere.trim())))$('cp_matiere').value=x.mat;cpMatieres();CPE.forEach((e,i)=>{const l={...cpDefaut(e),...x?.lignes?.[i]};CPC.forEach(([k])=>{const c=$('cpl'+i+'_'+k);if(c)c.value=l[k]||''})});cpVoir();cpAjuste()}
 function cpStart(){const c=$('p_cl').value,sel=$('cp_mat');sel.length=0;sel.add(new Option('— Choisir —',''));DISC.forEach(m=>sel.add(new Option(m,m)));
@@ -1211,7 +1210,7 @@ function cpListeFiches(){if(cpFP)return;cpFP=JSON.parse($('fiches_cm2').textCont
  cpFP.forEach(f=>{const nom=f.chap.toLowerCase();if(g?.dataset.c!==nom){g=document.createElement('optgroup');g.label=f.chap;g.dataset.c=nom;s.appendChild(g)}g.appendChild(new Option(f.n+'. '+f.titre,f.n))})}
 $('cp_fpb').onclick=async()=>{const f=cpFP?.find(x=>String(x.n)===$('cp_fp').value);if(!f)return say('Choisissez d\'abord une leçon dans la liste.');
  if(($('cp_titrel').value||cpLignes().some(l=>l.sit))&&!await sure('Remplacer le formulaire par la fiche n° '+f.n+' ? Ce qui n\'est pas enregistré sera perdu.'))return;
- cpForm({...f,fiche:String(f.n),mat:'MATHÉMATIQUES',date:$('cp_date').value,region:$('cp_region').value,cr:cpCr},null);cpGarde();say('Fiche n° '+f.n+' insérée : vérifiez-la, puis enregistrez.')};
+ cpForm({...f,fiche:String(f.n),mat:'MATHÉMATIQUES',date:$('cp_date').value,cr:cpCr},null);cpGarde();say('Fiche n° '+f.n+' insérée : vérifiez-la, puis enregistrez.')};
 async function cpCharge(){const c=$('p_cl').value,mois=$('cp_date').value.slice(0,7),tour=++cpN;cpD={};$('cp_liste').textContent='';$('cp_etat').textContent='';cpJour();if(!c||!mois)return;
  try{const d=await cpLire(pT.dir,c,mois);if(tour!==cpN)return;if(!d){$('cp_etat').textContent='Préparations enregistrées indisponibles : connectez-vous à Internet.';return}cpD=d;cpRender(mois)}
  catch(e){if(tour===cpN)$('cp_etat').textContent='Accès refusé par Firebase.'}}
@@ -1229,7 +1228,6 @@ $('cp_pdf').onclick=()=>{const x={cr:cpCr,lignes:cpLignes()};CPF.forEach(k=>x[k=
  if(!x.titre)return say('Indiquez le titre de la leçon.');livrePdf(cpPdf(x),cpNomPdf(x))};
 $('cp_save').onclick=async()=>{const c=$('p_cl').value,x={cr:cpCr,lignes:cpLignes()};CPF.forEach(k=>x[k==='titrel'?'titre':k]=$('cp_'+k).value.trim());
  if(!c)return say('Aucune classe.');if(!x.date||!x.titre||!x.mat)return say('Indiquez la date, la matière et le titre de la leçon.');
- try{localStorage.setItem('region_'+pT.uid,x.region)}catch(e){}
  const mois=x.date.slice(0,7),id=cpId||'p'+Date.now().toString(36);
  if(cpD.J?.[x.date]?.fin&&!await cpRouvrir(x.date,'Enregistrer'))return;
  let ok;try{ok=await envoyer(F.setDoc(cpDoc(pT.dir,c,mois),{L:{[id]:x}},{merge:true}))}catch(e){console.error(e);return say(e&&e.code==='permission-denied'?'Accès refusé par Firebase.':'Enregistrement impossible : vérifiez votre connexion Internet.')}
