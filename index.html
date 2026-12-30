@@ -192,7 +192,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.70</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.71</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -1065,13 +1065,13 @@ const jourFr=d=>d.split('-').reverse().join('/');
 async function cpLire(dir,c,mois){try{const x=await lireDoc(cpDoc(dir,c,mois));return x.exists()?x.data():{}}catch(e){if(e&&e.code==='permission-denied')throw e;return null}}
 const cpListe=d=>Object.entries(d.L||{}).filter(([,x])=>x).sort((a,b)=>b[1].date.localeCompare(a[1].date));
 const CPT=['Objectif','Étapes','Durée','Activités','Situations','Techniques','Supports','Observations'];
-const cpEntete=x=>[['Matière',x.mat],['Discipline',x.matiere],['Chapitre',x.chap],['Titre',x.titre],['Séance',x.seance],['Durée',x.duree],['Référence',x.ref]].filter(([,v])=>v);
-const cpRangs=x=>CPE.map((e,i)=>{const l={...cpDefaut(e),...x.lignes?.[i]};return [i?'':x.obj||'',e[0],l.dur,l.act,l.sit,l.tech,l.sup,l.obs]});
+const cpEntete=x=>[['Matière',x.mat],['Discipline',x.matiere],[x.mod==='fr'?'Thème':'Chapitre',x.chap],['Titre',x.titre],['Séance',x.seance],['Durée',x.duree],['Référence',x.ref]].filter(([,v])=>v);
+const cpRangs=x=>cpE(x).map((e,i)=>{const l={...cpDefaut(e),...x.lignes?.[i]};return [i?'':x.obj||'',e[0],l.dur,l.act,l.sit,l.tech,l.sup,l.obs]});
 function cpFiche(c,x){const p=(l,v)=>{const q=document.createElement('p'),b=document.createElement('b');b.textContent=l+' : ';q.append(b,v);c.appendChild(q)};
  if(!x.lignes){[['Objectif',x.obj],['Matériel',x.mater],['Déroulement',x.der],['Évaluation',x.eval]].forEach(([l,v])=>v&&p(l,v));return}
  if(x.fiche)p('Fiche N°',x.fiche);cpEntete(x).forEach(([l,v])=>p(l,v));
  const w=document.createElement('div');w.className='wrap';const t=document.createElement('table');t.className='cp-table';w.appendChild(t);c.appendChild(w);
- const h=t.createTHead().insertRow();CPT.forEach(v=>h.appendChild(document.createElement('th')).textContent=v);const R=cpRangs(x),corps=t.createTBody();
+ const h=t.createTHead().insertRow();cpT(x).forEach(v=>h.appendChild(document.createElement('th')).textContent=v);const R=cpRangs(x),corps=t.createTBody();
  R.forEach((r,i)=>{const tr=corps.insertRow();r.forEach((v,j)=>{if(!j&&i)return;const td=tr.insertCell();td.textContent=v;if(!j)td.rowSpan=R.length})})}
 function cpPdf(arg,jour){
  const X=[].concat(arg).map(x=>{if(x.lignes)return x;const l=CPE.map(cpDefaut);l[2].sit=x.der||'';l[2].sup=x.mater||'';l[6].sit=x.eval||'';return {...x,lignes:l}});let x=X[0];
@@ -1084,7 +1084,7 @@ function cpPdf(arg,jour){
  const text=(t,px,py,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${px.toFixed(1)} ${(H-py).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
  const rect=(px,py,w,h,fond)=>{if(fond)c+=`0.91 g ${px} ${H-py-h} ${w} ${h} re f 0 g\n`;c+=`${px} ${H-py-h} ${w} ${h} re S\n`};
  const tete=()=>{c='0.5 w\n';y=M+8};
- const titres=()=>{let px=M;CPT.forEach((t,i)=>{rect(px,y,larg[i],16,1);text(t,px+3,y+11,8.5,1);px+=larg[i]});y+=16};
+ const titres=()=>{let px=M;cpT(x).forEach((t,i)=>{rect(px,y,larg[i],16,1);text(t,px+3,y+11,8.5,1);px+=larg[i]});y+=16};
  const trait=(a,b,d,e)=>{c+=`${a} ${H-b} m ${d} ${H-e} l S\n`};const cote=h=>{trait(M,y,M,y+h);trait(M+larg[0],y,M+larg[0],y+h)};
  const ferme=()=>trait(M,y,M+larg[0],y),fin=()=>{ferme();pages.push(c)};
  tete();if(jour){text('PRÉPARATION DE LA JOURNÉE DU '+(JOURS[cpJS(jour.date)]||'').toUpperCase()+' '+jourFr(jour.date),M,y+6,12,1);y+=20;text('École de '+jour.ecole+'     Classe : '+jour.classe+'     Enseignant(e) : '+jour.nom,M,y+4,10,0);y+=16}
@@ -1113,22 +1113,31 @@ const cpVisa=d=>d&&d.V?`✅ Cahier visé par le directeur le ${jourFr(d.V.d)}${d
 const CPF=['date','fiche','mat','matiere','chap','titrel','seance','duree','ref','obj'];
 /* étapes du modèle : [étape, durée, activité, technique, supports] */
 const CPE=[['Calcul mental','5 MN','Résolution mentale','PLM','Ardoises, craies'],['Prérequis','10 MN','Contrôle des acquis','PLM',''],['Savoirs nouveaux','35 MN','Exploitation de la situation et découverte de la nouvelle acquisition','Brainstorming',''],['','','Schématisation','',''],['','','Récapitulation','','Ardoises, craies'],['','','Renforcement','Travail individuel','Ardoises, craies'],['Évaluation','10 MN','Exercice de contrôle','Travail individuel','']];
+const CPE_FR=[['Révision / Prérequis','5 mn','Rappel de la leçon précédente','PLM','Phrases'],['Nouveau','30 mn','Observation','Travail collectif','Phrases'],['','','Recherche','Travail collectif','Phrases'],['','','Découverte','Travail collectif','Phrase du support'],['','','Application','Travail individuel','Phrases'],['Évaluation','10 mn','Exercice / Bilan','PLM','Phrases']];
+const CPT_FR=['Objectif','Étapes','Durée','Activités','Situations','Tech./procédé','Supports','Obs'];
+/* modèle d'une leçon : « fr » est enregistré avec elle ; les anciennes gardent leur tableau */
+const cpE=x=>x.mod==='fr'?CPE_FR:CPE,cpT=x=>x.mod==='fr'?CPT_FR:CPT;
+let cpM=CPE;
 const CPC=[['dur','Durée'],['act','Activités'],['sit','Situations'],['tech','Techniques'],['sup','Supports'],['obs','Observations']];
 const cpDefaut=([,dur,act,tech,sup])=>({dur,act,sit:'',tech,sup,obs:''});
 const cpHaut=c=>{c.style.height='auto';if(c.scrollHeight)c.style.height=c.scrollHeight+2+'px'};
 const cpAjuste=()=>document.querySelectorAll('#cp_form textarea').forEach(cpHaut);
-CPE.forEach((e,i)=>{const tr=$('cp_form').tBodies[0].insertRow();
- const zone=(id,nom,span)=>{const td=tr.insertCell(),c=document.createElement('textarea');c.id=id;c.rows=2;c.setAttribute('aria-label',nom);td.rowSpan=span||1;td.appendChild(c)};
- const texte=(v,span)=>{const td=tr.insertCell();td.textContent=v;td.rowSpan=span||1};
- if(!i)zone('cp_obj','Objectif',CPE.length);
- /* comme sur la fiche : étape et durée couvrent les activités suivantes */
- if(e[0]){let n=1;while(CPE[i+n]&&!CPE[i+n][0])n++;texte(e[0],n);zone('cpl'+i+'_dur','Durée '+e[0],n)}
- CPC.slice(1).forEach(([k,l])=>zone('cpl'+i+'_'+k,l+' — '+e[2]))});
+function cpBatir(M){cpM=M;const corps=$('cp_form').tBodies[0];corps.textContent='';
+ [...$('cp_form').tHead.rows[0].cells].forEach((c,i)=>c.textContent=(M===CPE_FR?CPT_FR:CPT)[i]);
+ M.forEach((e,i)=>{const tr=corps.insertRow();
+  const zone=(id,nom,span)=>{const td=tr.insertCell(),c=document.createElement('textarea');c.id=id;c.rows=2;c.setAttribute('aria-label',nom);td.rowSpan=span||1;td.appendChild(c)};
+  const texte=(v,span)=>{const td=tr.insertCell();td.textContent=v;td.rowSpan=span||1};
+  if(!i)zone('cp_obj','Objectif',M.length);
+  /* comme sur la fiche : étape et durée couvrent les activités suivantes */
+  if(e[0]){let n=1;while(M[i+n]&&!M[i+n][0])n++;texte(e[0],n);zone('cpl'+i+'_dur','Durée '+e[0],n)}
+  CPC.slice(1).forEach(([k,l])=>zone('cpl'+i+'_'+k,l+' — '+e[2]))})}
+const cpTheme=()=>{$('cp_chap').parentNode.firstChild.textContent=cpM===CPE_FR?'Thème ':'Chapitre '};
+cpBatir(CPE);
 $('cp_form').addEventListener('input',ev=>cpHaut(ev.target));
 let cpEntier=false;
 function cpZoom(){const t=$('cp_form');t.style.zoom='';if(cpEntier){t.style.zoom=Math.min(1,$('cp_etapes').clientWidth/t.offsetWidth);$('cp_etapes').scrollLeft=0}$('cp_zoom').textContent=cpEntier?'✏️ Agrandir pour écrire':'🔍 Voir la fiche entière'}
 $('cp_zoom').onclick=()=>{cpEntier=!cpEntier;cpZoom()};window.addEventListener('resize',()=>{if(cpEntier)cpZoom();cpAjuste()});
-const cpLignes=()=>CPE.map((e,i)=>{const o={};CPC.forEach(([k])=>o[k]=$('cpl'+i+'_'+k)?.value.trim()||'');return o});
+const cpLignes=()=>cpM.map((e,i)=>{const o={};CPC.forEach(([k])=>o[k]=$('cpl'+i+'_'+k)?.value.trim()||'');return o});
 let cpD={},cpId=null,cpN=0,cpCr=null,cpSale=false;
 const EDT={"CI":[["Morale|15","Langage|30","Remédiation Mathématiques|45","Lecture|30","R1","Remédiation Lecture/écriture|30","Lecture|30","APP/AA/EPS|30","R2","Langage|30","Lecture|30","Écriture|10","APP/AASP|20"],["Morale|15","Langage|30","Mathématiques|45","Lecture|30","R1","Langage|30","Lecture|30","Dessin|30","R2","Langage|30","Correction des exercices de consolidation Maths|30","Lecture|30"],["Langage|15","Mathématiques|30","Lecture|30","Écriture|15","EF|15","R1","Remédiation Lecture/écriture|30","Lecture|30","APP/Technologie|30","R2","Langage|30","Mathématiques|30","Lecture|30"],["Éducation civique|20","Langage|30","Mathématiques|40","Lecture|30","R1","Langage|30","Lecture|30","Récitation|30","R2","Langage|30","Écriture/Copie|15","EF|15","Lecture|30"],["EPS|15","Évaluation diagnostique Maths|30","Évaluation diagnostique lecture/écriture|45","APP/AASP|20","R1","Langage|30","Lecture|30","Chant|30","R2","Langage|30"]],"CP":[["Morale|15","Langage|30","Remédiation Mathématiques|45","Lecture|30","R1","Langage|30","Lecture|30","EPS|30","R2","Remédiation Lecture/écriture|30","Écriture|30","Lecture|30"],["Morale|15","Langage|30","Mathématiques|45","Lecture|30","R1","Langage|30","Lecture|30","Dessin|30","R2","Langage|30","Correction des exercices de consolidation Maths|30","Lecture|30"],["Dictée motivée|15","Langage|30","Mathématiques|45","Lecture|30","R1","Langage|30","Lecture|30","Remédiation Lecture/écriture|30","R2","Langage|30","Mathématiques|30","Langage|30"],["Éducation civique|20","Langage|30","Mathématiques|40","Lecture|30","R1","Langage|30","Lecture|30","APP/EF/EPS|30","R2","Langage|30","Lecture|30","Récitation|30"],["Langage|30","Évaluation diagnostique lecture/écriture|30","Évaluation diagnostique Maths|40","APP/AASP|20","R1","Langage|30","Lecture|30","Chant|30","Expression écrite|20","Écriture|10"]],"CE":[["Morale|15","Langage|30","Mathématiques|45","Lecture|30","R1","Grammaire|30","Sciences naturelles|45","Écriture|15","R2","Orthographe d'usage|30","Remédiation Mathématiques|30","Remédiation Lecture/écriture|30"],["Morale|15","Langage|30","Mathématiques|45","Lecture|30","R1","Conjugaison|30","Géographie|30","Écriture exécution|15","Récitation|15","R2","Orthographe grammaticale|30","Copie|15","Dessin|15","Remédiation Conjugaison|30"],["Éducation civique|15","Langage|30","Mathématiques|45","Lecture|30","R1","Dictée préparée|30","Histoire|30","APP/EF/EPS|30","R2","Langage|30","Mathématiques|30","Lecture|30"],["Dictée (exécution)|15","Langage|30","Mathématiques|45","Lecture|30","R1","Géographie|30","Remédiation Grammaire|30","APP/EF/EPS|30","R2","Sciences physiques|45","APP/Technologie|45"],["Évaluation diagnostique Maths|15","Évaluation diagnostique lecture/écriture|30","EPS|45","Dessin|15","ASC|15","R1","Expression écrite|30","Histoire|30","ASC/Chant|30","Langage|30"]],"CM":[["Morale|30","Remédiation Mathématiques|60","Remédiation Lecture/écriture|30","R1","Vocabulaire usuel|45","Écriture|15","Dictée préparée|30","R2","Sciences naturelles|60","Élocution|30"],["Conjugaison|30","Mathématiques|60","Lecture|30","R1","Dictée (exécution)|45","Écriture application|15","ASC/EPS|45","R2","Géographie|60","Conjugaison application|30"],["Orthographe d'usage|30","Mathématiques|60","Lecture|30","R1","Grammaire|45","Rédaction|45","R2","Vocabulaire théorique|60","Sciences physiques/Agriculture|45"],["Instruction civique|30","Mathématiques|60","Lecture|30","R1","Grammaire (exercice)|30","Dessin|30","EPS|30","R2","Histoire|60","Orthographe grammaticale|30"],["Évaluation diagnostique lecture/écriture|60","Évaluation diagnostique Maths|60","R1","Étude de texte|45","Récitation/Chant|30","Écriture|15","APP/EF|30"]]};
 const JOURS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
@@ -1194,11 +1203,14 @@ function cpSemaine(){const box=$('cp_semaine');box.textContent='';if(!cpNiv())re
 $('cp_jpdf').onclick=()=>{const date=$('cp_date').value,P=cpDuJour(date);if(!P.length)return say('Aucune préparation enregistrée pour ce jour.');
  livrePdf(cpPdf(P.map(p=>p[1]),{date,classe:$('p_cl').value,ecole:pT.ecole||'',nom:pT.nom,sd:cpFinie(date)?.sd}),'Preparation du '+date+' '+$('p_cl').value.replace(/[^\p{L}\d\- ]/gu,'')+'.pdf')};
 const cpBrouillon=()=>'cahier_'+pT.uid+'_'+$('p_cl').value;
-const cpGarde=()=>{const o={id:cpId,cr:cpCr,lignes:cpLignes()};CPF.forEach(k=>o[k]=$('cp_'+k).value);try{localStorage.setItem(cpBrouillon(),JSON.stringify(o))}catch(e){}};
+const cpGarde=()=>{const o={id:cpId,cr:cpCr,mod:cpM===CPE_FR?'fr':'',lignes:cpLignes()};CPF.forEach(k=>o[k]=$('cp_'+k).value);try{localStorage.setItem(cpBrouillon(),JSON.stringify(o))}catch(e){}};
 const cpMats=c=>(pModele(c)?.mat||[]).map(m=>m[0]).filter(Boolean);
-function cpForm(x,id){cpSale=false;cpId=id||null;cpCr=x?.cr??null;CPF.forEach(k=>{const v=k==='titrel'?x?.titre??x?.titrel:x?.[k];if(k==='date')$('cp_date').value=v||aToday();else if(k!=='mat')$('cp_'+k).value=v||''});
+function cpForm(x,id){cpSale=false;cpId=id||null;cpCr=x?.cr??null;
+ const fr=x?.mod==='fr'||(cpDisc(x?.mat)===DISC[0]&&(!x.lignes||(x.mod===undefined&&!id&&!x.lignes.some(l=>l.sit))));
+ if(fr&&x.mod!=='fr'){x={...x,lignes:undefined,seance:x.seance||'Unique'}}
+ cpBatir(fr?CPE_FR:CPE);cpTheme();CPF.forEach(k=>{const v=k==='titrel'?x?.titre??x?.titrel:x?.[k];if(k==='date')$('cp_date').value=v||aToday();else if(k!=='mat')$('cp_'+k).value=v||''});
  const sm=$('cp_mat');sm.value=cpDisc(x?.mat);
- if(x?.mat&&!DISC.includes(x.mat)&&(!x.matiere||/^fran[cç]ais$|^[ée]tude du milieu$|^math[ée]matiques?$/i.test(x.matiere.trim())))$('cp_matiere').value=x.mat;cpMatieres();CPE.forEach((e,i)=>{const l={...cpDefaut(e),...x?.lignes?.[i]};CPC.forEach(([k])=>{const c=$('cpl'+i+'_'+k);if(c)c.value=l[k]||''})});cpVoir();cpAjuste()}
+ if(x?.mat&&!DISC.includes(x.mat)&&(!x.matiere||/^fran[cç]ais$|^[ée]tude du milieu$|^math[ée]matiques?$/i.test(x.matiere.trim())))$('cp_matiere').value=x.mat;cpMatieres();cpM.forEach((e,i)=>{const l={...cpDefaut(e),...x?.lignes?.[i]};CPC.forEach(([k])=>{const c=$('cpl'+i+'_'+k);if(c)c.value=l[k]||''})});cpVoir();cpAjuste()}
 function cpStart(){const c=$('p_cl').value,sel=$('cp_mat');sel.length=0;sel.add(new Option('— Choisir —',''));DISC.forEach(m=>sel.add(new Option(m,m)));
  cpSemaine();
  const cm2=/^CM2/.test(c.toUpperCase().replace(/\s/g,''));$('cp_prets').hidden=!cm2;if(cm2){cpListeFiches()}
@@ -1218,14 +1230,19 @@ function cpRender(mois){cpJour();$('cp_etat').textContent=`${cpListe(cpD).length
   if(await cpEcrit(pT.dir,$('p_cl').value,x.date.slice(0,7),{L:{[id]:null}},'Préparation supprimée')){cpD.L[id]=null;if(cpId===id){cpForm(null);cpGarde()}cpRender(mois)}}]])}
 async function cpEcrit(dir,c,mois,donnees,fait){try{const ok=await envoyer(F.setDoc(cpDoc(dir,c,mois),donnees,{merge:true}));if(fait)say(enregistre(fait,ok));return true}
  catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé par Firebase.':'Enregistrement impossible : vérifiez votre connexion Internet.');return false}}
-['mat','titrel'].forEach(k=>$('cp_'+k).addEventListener('input',cpVoir));$('cp_mat').addEventListener('input',cpMatieres);
+['mat','titrel'].forEach(k=>$('cp_'+k).addEventListener('input',cpVoir));$('cp_mat').addEventListener('input',()=>{cpMatieres();const M=$('cp_mat').value===DISC[0]?CPE_FR:CPE;if(M===cpM)return;
+ /* on garde l'objectif et les situations déjà écrites */
+ const obj=$('cp_obj').value,sit=cpLignes().map(l=>l.sit),vers=M===CPE_FR?[0,0,1,2,3,4,5]:[1,2,3,4,5,6];cpBatir(M);cpTheme();
+ M.forEach((e,i)=>{const l=cpDefaut(e);CPC.forEach(([k])=>{const c=$('cpl'+i+'_'+k);if(c)c.value=l[k]||''})});
+ sit.forEach((t,i)=>{const c=$('cpl'+vers[i]+'_sit');if(t&&c)c.value=c.value?c.value+'\n'+t:t});$('cp_obj').value=obj;
+ if(M===CPE_FR&&!$('cp_seance').value)$('cp_seance').value='Unique';cpAjuste();cpGarde()});
 CPF.forEach(k=>$('cp_'+k).addEventListener('input',cpGarde));$('cp_etapes').addEventListener('input',cpGarde);
 $('cp_date').onchange=()=>{cpGarde();cpCharge()};
 ['input'].forEach(e=>{CPF.forEach(k=>{if(k!=='date')$('cp_'+k).addEventListener(e,()=>cpSale=true)});$('cp_etapes').addEventListener(e,()=>cpSale=true)});
 $('cp_new').onclick=async()=>{if(($('cp_titrel').value||cpLignes().some(l=>l.sit))&&!await sure('Effacer le formulaire pour une nouvelle préparation ? Ce qui n\'est pas enregistré sera perdu.'))return;cpForm(null);cpGarde()};
-$('cp_pdf').onclick=()=>{const x={cr:cpCr,lignes:cpLignes()};CPF.forEach(k=>x[k==='titrel'?'titre':k]=$('cp_'+k).value.trim());
+$('cp_pdf').onclick=()=>{const x={cr:cpCr,mod:cpM===CPE_FR?'fr':'',lignes:cpLignes()};CPF.forEach(k=>x[k==='titrel'?'titre':k]=$('cp_'+k).value.trim());
  if(!x.titre)return say('Indiquez le titre de la leçon.');livrePdf(cpPdf(x),cpNomPdf(x))};
-$('cp_save').onclick=async()=>{const c=$('p_cl').value,x={cr:cpCr,lignes:cpLignes()};CPF.forEach(k=>x[k==='titrel'?'titre':k]=$('cp_'+k).value.trim());
+$('cp_save').onclick=async()=>{const c=$('p_cl').value,x={cr:cpCr,mod:cpM===CPE_FR?'fr':'',lignes:cpLignes()};CPF.forEach(k=>x[k==='titrel'?'titre':k]=$('cp_'+k).value.trim());
  if(!c)return say('Aucune classe.');if(!x.date||!x.titre||!x.mat)return say('Indiquez la date, la matière et le titre de la leçon.');
  const mois=x.date.slice(0,7),id=cpId||'p'+Date.now().toString(36);
  if(cpD.J?.[x.date]?.fin&&!await cpRouvrir(x.date,'Enregistrer'))return;
