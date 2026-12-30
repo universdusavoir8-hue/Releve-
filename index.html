@@ -192,7 +192,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.72</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.73</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -1845,9 +1845,13 @@ function nRender(){const box=$('n_list');box.textContent=profs.length?'':'Aucun 
   const m=document.createElement('button');m.type='button';m.textContent='Modifier';m.onclick=()=>{nForm(t);$('n_titre').scrollIntoView()};
   const a=document.createElement('button');a.type='button';a.className='sec';a.textContent=t.actif?'Désactiver':'Réactiver';
   a.onclick=async()=>{try{await F.updateDoc(D('enseignants',t.id),{actif:!t.actif});t.actif=!t.actif;nRender()}catch(e){nErr(e)}};
-  d.append(p,m,' ',a);box.appendChild(d)})}
+  /* la fiche est vidée et fermée (et non effacée) : l'ancien numéro ne peut pas devenir un compte d'école */
+  const x=document.createElement('button');x.type='button';x.className='sec';x.style.cssText='color:#b00020;border-color:#b00020';x.textContent='🗑 Supprimer';
+  x.onclick=async()=>{if(!await sure('Supprimer le compte de '+t.nom+' ('+t.tel+') ?\n\nCette personne n\'aura plus accès à l\'école. Les appels, notes et préparations de ses classes sont conservés.'))return;
+   try{const ok=await envoyer(F.updateDoc(D('enseignants',t.id),{supprime:true,actif:false,nom:'',tel:'',classes:[]}));profs=profs.filter(y=>y!==t);if(nEdit===t)nForm(null);nRender();say(enregistre('Compte supprimé',ok))}catch(e){nErr(e)}};
+  d.append(p,m,' ',a,' ',x);box.appendChild(d)})}
 async function nOpen(){nav('ens');$('n_msg').textContent='';nForm(null);nxMenu();$('n_list').textContent='Chargement…';
- try{profs=(await lireListe(F.query(col('enseignants'),F.where('dir','==',cur.uid)))).docs.map(d=>({id:d.id,...d.data()}));nRender()}catch(e){$('n_list').textContent='';nErr(e)}}
+ try{profs=(await lireListe(F.query(col('enseignants'),F.where('dir','==',cur.uid)))).docs.map(d=>({id:d.id,...d.data()})).filter(t=>!t.supprime);nRender()}catch(e){$('n_list').textContent='';nErr(e)}}
 async function nCompte(mail,code,role='enseignants'){
  /* application secondaire : le directeur reste connecté */
  if(!fbSec){const a=initializeApp(CFG,'sec');fbSec={auth:A.getAuth(a),db:F.getFirestore(a)};await A.setPersistence(fbSec.auth,A.inMemoryPersistence)}
@@ -2017,6 +2021,7 @@ $('r_out').onclick=()=>logout();$('r_rf').onclick=()=>rLoad();
 
 /* ---------- espace enseignant ---------- */
 async function pStart(u,t){
+ if(t.supprime)return waitScreen('<b>Compte supprimé</b><div>Ce compte enseignant a été supprimé par le directeur.</div>');
  if(!t.actif)return waitScreen('<b>Compte désactivé</b><div>Adressez-vous à votre directeur.</div>');
  pT={uid:u.uid,...t};{const h=pEntete();P_H.forEach(k=>$(k).value=h[k]||'')}gate.hidden=true;homeUser=null;nav('prof');$('pay').hidden=true;document.body.classList.remove('nonpaye');
  $('p_nom').textContent=t.nom+(t.ecole?' — École de '+t.ecole:'');
