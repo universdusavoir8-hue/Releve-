@@ -192,7 +192,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.71</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.72</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -408,7 +408,7 @@ details.cp-carte{max-width:100%}
 <div class="bar noprint"><button id="d_back" class="sec">← Dossier école</button></div>
 <h2>Direction de l'école</h2>
 <div data-dp="menu">
-<div class="cartes noprint"><button type="button" data-dv="stats"><span class="ic">📈</span><b>Statistiques</b></button><button type="button" data-dv="msg"><span class="ic">📣</span><b>Envoyer un message</b></button><button type="button" data-dv="cahier"><span class="ic">📒</span><b>Cahiers de préparation</b></button><button type="button" data-dv="prog"><span class="ic">📊</span><b>Taux d'exécution</b></button><button type="button" data-dv="visa"><span class="ic">✅</span><b>Visa du directeur</b></button><button type="button" data-dv="eff"><span class="ic">👥</span><b>Effectifs et présences</b></button><button type="button" data-dv="syn"><span class="ic">📋</span><b>Synthèse évaluation</b></button><button type="button" data-dv="abs"><span class="ic">⏰</span><b>Absences et retards</b></button><button type="button" data-dv="perf"><span class="ic">🏆</span><b>Classes performantes</b></button></div>
+<div class="cartes noprint"><button type="button" id="d_moi"><span class="ic">🧑‍🏫</span><b>Ma classe : mon cahier de préparation</b></button><button type="button" data-dv="stats"><span class="ic">📈</span><b>Statistiques</b></button><button type="button" data-dv="msg"><span class="ic">📣</span><b>Envoyer un message</b></button><button type="button" data-dv="cahier"><span class="ic">📒</span><b>Cahiers de préparation</b></button><button type="button" data-dv="prog"><span class="ic">📊</span><b>Taux d'exécution</b></button><button type="button" data-dv="visa"><span class="ic">✅</span><b>Visa du directeur</b></button><button type="button" data-dv="eff"><span class="ic">👥</span><b>Effectifs et présences</b></button><button type="button" data-dv="syn"><span class="ic">📋</span><b>Synthèse évaluation</b></button><button type="button" data-dv="abs"><span class="ic">⏰</span><b>Absences et retards</b></button><button type="button" data-dv="perf"><span class="ic">🏆</span><b>Classes performantes</b></button></div>
 </div>
 <div data-dp="eff" hidden>
 <h2>👥 Effectifs et présences du jour</h2>
@@ -493,10 +493,11 @@ details.cp-carte{max-width:100%}
 <div style="height:60px"></div>
 </div>
 <div id="prof" hidden>
-<div class="bar noprint"><button type="button" id="p_out" class="sec">Se déconnecter</button></div>
-<h2>Espace enseignant</h2>
+<div class="bar noprint"><button type="button" id="p_out" class="sec">Se déconnecter</button><button type="button" id="pd_back" class="sec" hidden>← Direction</button></div>
+<h2 id="p_titre">Espace enseignant</h2>
 <p id="p_nom" style="font-weight:bold"></p>
 <div class="head"><label>Ma classe <select id="p_cl"></select></label></div>
+<p id="pd_info" class="noprint" style="font-weight:bold" hidden></p>
 <div id="pv_menu"><div class="cartes noprint"><button type="button" data-vue="appel"><span class="ic">📋</span><b>Appel</b></button><button type="button" data-vue="notes"><span class="ic">📝</span><b>Notes</b></button><button type="button" data-vue="cahier"><span class="ic">📒</span><b>Cahier de préparation</b></button><button type="button" data-vue="taux"><span class="ic">📊</span><b>Taux d'exécution</b></button></div>
 <h3>📣 Messages du directeur</h3>
 <div id="p_msgs"></div>
@@ -1166,8 +1167,10 @@ const cpFinie=date=>cpD.J?.[date]?.fin?cpD.J[date]:null;
 function cpFin(){const box=$('cp_fin'),date=$('cp_date').value;box.textContent='';if(!date)return;const j=cpFinie(date),P=cpDuJour(date);if(!j&&!P.length)return;
  const bouton=(t,cl,f)=>{const b=document.createElement('button');b.type='button';if(cl)b.className=cl;b.textContent=t;b.onclick=f;box.appendChild(b)};
  if(!j)return bouton('✅ Journée terminée','',()=>cpTerminer(date));
- const t=document.createElement('p');t.style.fontWeight='bold';t.textContent=j.sd?'✅ Journée du '+jourLong(date)+' signée par le Directeur.':'📤 Journée du '+jourLong(date)+' terminée : envoyée au Directeur pour signature.';box.appendChild(t);cpSignatures(box,j);
- if(!j.sd)bouton('🔄 Vérifier la signature','sec',()=>cpCharge());
+ const t=document.createElement('p');t.style.fontWeight='bold';t.textContent=j.sd?'✅ Journée du '+jourLong(date)+' signée par le Directeur.':'📤 Journée du '+jourLong(date)+(pT.chef?' terminée : il reste à la signer.':' terminée : envoyée au Directeur pour signature.');box.appendChild(t);cpSignatures(box,j);
+ if(!j.sd&&!pT.chef)bouton('🔄 Vérifier la signature','sec',()=>cpCharge());
+ if(!j.sd&&pT.chef)bouton('✍️ Signer la journée','',async()=>{const c=$('p_cl').value,sd=await sgDemande();if(!sd)return;try{localStorage.setItem('signataire_'+cur.uid,sd.nom)}catch(e){}
+  if(await cpEcrit(pT.dir,c,date.slice(0,7),{J:{[date]:{sd}}},'Signature enregistrée')){cpD.J={...cpD.J,[date]:{...cpD.J?.[date],sd}};cpFin()}});
  bouton('➕ Reprendre la préparation','sec',async()=>{if(await cpRouvrir(date,'Reprendre'))say('Vous pouvez continuer. Touchez « Journée terminée » quand vous aurez fini.')})}
 /* toute modification d'une journée terminée retire la fin de journée et la signature */
 async function cpRouvrir(date,verbe){const j=cpFinie(date);if(!j)return true;
@@ -1175,7 +1178,7 @@ async function cpRouvrir(date,verbe){const j=cpFinie(date);if(!j)return true;
  if(!await cpEcrit(pT.dir,$('p_cl').value,date.slice(0,7),{J:{[date]:null}}))return false;cpD.J={...cpD.J,[date]:null};cpJour();return true}
 async function cpTerminer(date){const n=cpDuJour(date).length;if(!n)return say('Enregistrez au moins une leçon avant de terminer la journée.');
  const j={fin:aToday(),ens:pT.nom||'',sd:null};if(!await cpEcrit(pT.dir,$('p_cl').value,date.slice(0,7),{J:{[date]:j}}))return;
- cpD.J={...cpD.J,[date]:j};cpJour();await say('✅ Journée terminée ('+n+' leçon'+(n>1?'s':'')+'). Elle est envoyée au Directeur pour signature.');$('cp_fin').scrollIntoView({behavior:'smooth',block:'center'})}
+ cpD.J={...cpD.J,[date]:j};cpJour();await say('✅ Journée terminée ('+n+' leçon'+(n>1?'s':'')+'). '+(pT.chef?'Vous pouvez maintenant la signer.':'Elle est envoyée au Directeur pour signature.'));$('cp_fin').scrollIntoView({behavior:'smooth',block:'center'})}
 /* après l'enregistrement d'une leçon : continuer ou terminer */
 async function cpSuite(date,cr,ok){const P=cpDuJour(date),L=cpNiv()?cpCreneaux(cpJS(date)).filter(l=>l.n>=0&&!P.some(([,x])=>x.cr===l.n)):[];
  const l=L.find(x=>x.n>(cr??-1))||L[0];
@@ -1249,7 +1252,7 @@ $('cp_save').onclick=async()=>{const c=$('p_cl').value,x={cr:cpCr,mod:cpM===CPE_
  let ok;try{ok=await envoyer(F.setDoc(cpDoc(pT.dir,c,mois),{L:{[id]:x}},{merge:true}))}catch(e){console.error(e);return say(e&&e.code==='permission-denied'?'Accès refusé par Firebase.':'Enregistrement impossible : vérifiez votre connexion Internet.')}
  cpD.L={...cpD.L,[id]:x};cpForm(null);$('cp_date').value=x.date;cpGarde();cpRender(mois);await cpSuite(x.date,x.cr,ok)};
 const pgTaux=(p,e)=>p>0?String(Math.round(e*1000/p)/10).replace('.',',')+' %':'';
-function pVue(v){['menu','appel','notes','cahier','taux'].forEach(k=>$('pv_'+k).hidden=k!==(v||'menu'));$('pv_back').hidden=!v;if(v==='cahier'){cpAjuste();cpCharge()}window.scrollTo(0,0)}
+function pVue(v){['menu','appel','notes','cahier','taux'].forEach(k=>$('pv_'+k).hidden=k!==(v||'menu'));$('pv_back').hidden=!v||!!pT?.chef;if(v==='cahier'){cpAjuste();cpCharge()}window.scrollTo(0,0)}
 document.querySelectorAll('[data-vue]').forEach(b=>b.onclick=()=>pVue(b.dataset.vue));$('pv_back').onclick=()=>pVue('');
 /* ---------- enseignant : taux d'exécution du programme de sa classe ---------- */
 /* mêmes disciplines par niveau que le tableau de l'école */
@@ -1314,7 +1317,7 @@ let dcA=0;
 async function dcAttente(){const box=$('dc_att'),mois=$('dc_mois').value,tour=++dcA;box.textContent='';if(!mois)return;const R=[];
  for(const o of [...$('dc_cl').options]){let d=null;try{d=await cpLire(cur.uid,o.value,mois)}catch(e){}if(tour!==dcA)return;const n=Object.values(d?.J||{}).filter(j=>j?.fin&&!j.sd).length;if(n)R.push([o.value,n])}
  box.textContent='';R.forEach(([c,n])=>{const b=document.createElement('button');b.type='button';b.className='sec';b.style.margin='3px';b.textContent='⏳ '+c+' : '+n+' à signer';b.onclick=()=>{$('dc_cl').value=c;dcCharge()};box.appendChild(b)})}
-function dcMenu(){const s=$('dc_cl'),was=s.value;s.length=0;lNames().forEach(c=>{if(lEff(c).t)s.add(new Option(c,c))});if([...s.options].some(o=>o.value===was))s.value=was;if(!$('dc_mois').value)$('dc_mois').value=aToday().slice(0,7)}
+function dcMenu(){const s=$('dc_cl'),was=s.value;s.length=0;lNames().forEach(c=>{if(lEff(c).t||c===pdChoisie())s.add(new Option(c,c))});if([...s.options].some(o=>o.value===was))s.value=was;if(!$('dc_mois').value)$('dc_mois').value=aToday().slice(0,7)}
 async function dcCharge(){const c=$('dc_cl').value,mois=$('dc_mois').value,tour=++dcN;$('dc_prog').textContent=$('dc_tx').textContent=$('dc_liste').textContent=$('dc_jours').textContent='';$('dc_obs').value='';$('dc_visa').disabled=true;
  if(!c||!mois){$('dc_etat').textContent='Aucune classe avec des élèves.';return}$('dc_etat').textContent='Chargement…';
  let d=null;try{d=await cpLire(cur.uid,c,mois)}catch(e){if(tour===dcN)$('dc_etat').textContent='Accès refusé par Firebase.';return}
@@ -2017,7 +2020,26 @@ async function pStart(u,t){
  if(!t.actif)return waitScreen('<b>Compte désactivé</b><div>Adressez-vous à votre directeur.</div>');
  pT={uid:u.uid,...t};{const h=pEntete();P_H.forEach(k=>$(k).value=h[k]||'')}gate.hidden=true;homeUser=null;nav('prof');$('pay').hidden=true;document.body.classList.remove('nonpaye');
  $('p_nom').textContent=t.nom+(t.ecole?' — École de '+t.ecole:'');
- const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();pVue('');cpStart();pMsgs();await Promise.all([pLoad(),pNLoad()])}
+ const sel=$('p_cl');sel.length=0;t.classes.forEach(c=>sel.add(new Option(c,c)));$('p_date').value=aToday();pdMode(false);pVue('');cpStart();pMsgs();await Promise.all([pLoad(),pNLoad()])}
+/* directeur qui tient aussi une classe : le même cahier de préparation, depuis son propre compte */
+let pdProfs=[];
+const pdCle=()=>'maclasse_'+cur.uid;
+const pdChoisie=()=>{try{return localStorage.getItem(pdCle())||''}catch(e){return ''}};
+function pdMode(chef){$('p_out').hidden=chef;$('pd_back').hidden=!chef;$('pd_info').hidden=true;$('p_titre').textContent=chef?'📒 Ma classe (Directeur)':'Espace enseignant'}
+async function pdOuvre(){
+ pT={uid:cur.uid,chef:true,nom:homeUser?.d?.nom||'',ecole:homeUser?.d?.ecole||$('l_ecole').value||'',dir:cur.uid,classes:lNames()};
+ {const h=pEntete();P_H.forEach(k=>$(k).value=h[k]||lData.h?.[k.slice(2)]||'')}
+ nav('prof');pdMode(true);$('p_nom').textContent=pT.nom+(pT.ecole?' — École de '+pT.ecole:'');
+ const sel=$('p_cl');sel.length=0;sel.add(new Option('— Choisir ma classe —',''));pT.classes.forEach(c=>sel.add(new Option(c,c)));
+ sel.value=pT.classes.includes(pdChoisie())?pdChoisie():'';pdClasse();
+ try{pdProfs=(await lireListe(F.query(col('enseignants'),F.where('dir','==',cur.uid)))).docs.map(d=>d.data());if(pT?.chef)pdInfo()}catch(e){console.error(e)}}
+function pdInfo(){const c=$('p_cl').value,t=pdProfs.filter(x=>x.actif&&x.classes?.includes(c)).map(x=>x.nom),p=$('pd_info');
+ p.hidden=!!c&&!t.length;p.textContent=!c?'👆 Choisissez la classe que vous tenez.':t.length?'⚠ Cette classe est aussi confiée à '+t.join(', ')+' : vos préparations iront dans le même cahier.':''}
+function pdClasse(){const c=$('p_cl').value;try{if(c)localStorage.setItem(pdCle(),c)}catch(e){}pdInfo();
+ if(!c){pVue('cahier');$('pv_cahier').hidden=true;return}
+ cpStart();pVue('cahier')}
+$('d_moi').onclick=pdOuvre;
+$('pd_back').onclick=()=>{nav('dire');dVue('');dcMenu();dcCharge()};
 /* liste d'appel : la liste de la classe, avec les ajouts et les retraits propres à l'appel */
 let alL={ajout:[],retire:[]},alR=[],alGarde=null,alCtx='';
 const alDoc=c=>D('classes',pT.dir,'liste',cid(c),'appels','liste');
@@ -2049,7 +2071,7 @@ async function pLoad(){
   const st=document.createElement('select');Object.entries(aLib).forEach(([v,l])=>st.add(new Option(l,v)));st.value=x.s;st.setAttribute('aria-label','Statut de '+r.n);tr.insertCell().appendChild(st);
   const mn=document.createElement('input');mn.type='number';mn.min=0;mn.value=x.t;mn.disabled=x.s!=='R';mn.setAttribute('aria-label','Retard de '+r.n);tr.insertCell().appendChild(mn);
   st.onchange=()=>{x.s=st.value;mn.disabled=x.s!=='R';if(mn.disabled){x.t='';mn.value=''}};mn.oninput=()=>x.t=mn.value})}
-$('p_cl').onchange=()=>{pLoad();pNLoad();cpStart()};$('p_date').onchange=pLoad;$('p_out').onclick=()=>logout();
+$('p_cl').onchange=()=>{if(pT.chef)return pdClasse();pLoad();pNLoad();cpStart()};$('p_date').onchange=pLoad;$('p_out').onclick=()=>logout();
 $('p_save').onclick=async()=>{const c=$('p_cl').value,d=$('p_date').value;if(!Object.keys(pDay).length)return say('Aucun élève à enregistrer.');
  try{const ok=await envoyer(F.setDoc(D('classes',pT.dir,'liste',cid(c),'appels',d),{e:pDay,u:Date.now()}));say(enregistre('Appel enregistré',ok))}
  catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé. Adressez-vous à votre directeur.':'Opération impossible : vérifiez votre connexion Internet.')}};
