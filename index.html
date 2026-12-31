@@ -246,7 +246,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.81</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.82</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -462,7 +462,19 @@ details.cp-carte{max-width:100%}
 <div class="bar noprint"><button id="d_back" class="sec">← Dossier école</button></div>
 <h2>Direction de l'école</h2>
 <div data-dp="menu">
-<div class="cartes noprint"><button type="button" id="d_moi"><span class="ic">🧑‍🏫</span><b>Ma classe : mon cahier de préparation</b></button><button type="button" data-dv="stats"><span class="ic">📈</span><b>Statistiques</b></button><button type="button" data-dv="msg"><span class="ic">📣</span><b>Envoyer un message</b></button><button type="button" data-dv="cahier"><span class="ic">📒</span><b>Cahiers de préparation</b></button><button type="button" data-dv="prog"><span class="ic">📊</span><b>Taux d'exécution</b></button><button type="button" data-dv="visa"><span class="ic">✅</span><b>Visa du directeur</b></button><button type="button" data-dv="eff"><span class="ic">👥</span><b>Effectifs et présences</b></button><button type="button" data-dv="syn"><span class="ic">📋</span><b>Synthèse évaluation</b></button><button type="button" data-dv="abs"><span class="ic">⏰</span><b>Absences et retards</b></button><button type="button" data-dv="perf"><span class="ic">🏆</span><b>Classes performantes</b></button></div>
+<div class="cartes noprint"><button type="button" id="d_moi"><span class="ic">🧑‍🏫</span><b>Ma classe : mon cahier de préparation</b></button><button type="button" data-dv="cert"><span class="ic">📜</span><b>Certificat de scolarité</b></button><button type="button" data-dv="stats"><span class="ic">📈</span><b>Statistiques</b></button><button type="button" data-dv="msg"><span class="ic">📣</span><b>Envoyer un message</b></button><button type="button" data-dv="cahier"><span class="ic">📒</span><b>Cahiers de préparation</b></button><button type="button" data-dv="prog"><span class="ic">📊</span><b>Taux d'exécution</b></button><button type="button" data-dv="visa"><span class="ic">✅</span><b>Visa du directeur</b></button><button type="button" data-dv="eff"><span class="ic">👥</span><b>Effectifs et présences</b></button><button type="button" data-dv="syn"><span class="ic">📋</span><b>Synthèse évaluation</b></button><button type="button" data-dv="abs"><span class="ic">⏰</span><b>Absences et retards</b></button><button type="button" data-dv="perf"><span class="ic">🏆</span><b>Classes performantes</b></button></div>
+</div>
+<div data-dp="cert" hidden>
+<h2>📜 Certificat de scolarité</h2>
+<div class="head"><label>Classe <select id="ce_cl"></select></label><label>Élève <select id="ce_el"></select></label></div>
+<p style="font-size:13px">Choisissez l'élève : la fiche se remplit. Toutes les cases sont modifiables.</p>
+<h3>En-tête</h3>
+<div class="head"><label>DREN <input id="ce_dren"></label><label>IDENA de <input id="ce_idena"></label><label>ICEP de <input id="ce_icep"></label><label>SP <input id="ce_sp"></label><label>École <input id="ce_ecole"></label></div>
+<h3>Élève</h3>
+<div class="head"><label>Nom et prénoms <input id="ce_nom"></label><label>Sexe <select id="ce_sexe"><option value="">—</option><option value="M">Garçon</option><option value="F">Fille</option></select></label><label>Nom du père <input id="ce_pere"></label><label>Nom de la mère <input id="ce_mere"></label><label>Né(e) le <input id="ce_ne" placeholder="jj/mm/aaaa"></label><label>à <input id="ce_lieu"></label><label>Numéro matricule <input id="ce_mat"></label></div>
+<label class="cp-zone">Observations<textarea id="ce_obs" rows="2" maxlength="300"></textarea></label>
+<div class="head"><label>Signataire <select id="ce_dir"><option value="M">M. le Directeur</option><option value="F">Mme la Directrice</option></select></label><label>Fait à <input id="ce_fait"></label><label>Le <input id="ce_date" type="date"></label></div>
+<div class="bar noprint"><button type="button" id="ce_pdf">📜 PDF du certificat (2 exemplaires)</button></div>
 </div>
 <div data-dp="eff" hidden>
 <h2>👥 Effectifs et présences du jour</h2>
@@ -1879,7 +1891,44 @@ function dRender(){
 $('d_date').onchange=dRender;$('d_mois').onchange=dRender;$('d_back').onclick=()=>nav('el');
 function dVue(v){document.querySelectorAll('#dire [data-dp]').forEach(e=>e.hidden=!e.dataset.dp.split(' ').includes(v||'menu'));$('dv_back').hidden=!v;$('d_back').hidden=!!v;
  $('dc_titre').textContent={prog:'📊 Taux d\'exécution du programme',visa:'✅ Visa du directeur'}[v]||'📒 Cahiers de préparation';window.scrollTo(0,0)}
-document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{dVue(b.dataset.dv);if(b.dataset.dv==='cahier'){dcMenu();dcCharge();dcAttente()}});$('dv_back').onclick=()=>dVue('');
+/* certificat de scolarité : deux exemplaires identiques sur une page A4, comme le modèle */
+const ceListe=()=>(lData.classes[$('ce_cl').value]||[]).filter(r=>String(r.n||'').trim()).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+function ceEleves(){const s=$('ce_el');s.length=0;s.add(new Option('— Choisir un élève —',''));ceListe().forEach((r,i)=>s.add(new Option(r.n,String(i))));ceRemplir()}
+function ceRemplir(){const r=$('ce_el').value===''?{}:ceListe()[+$('ce_el').value]||{};
+ /* « 12/05/2015 à Bamey » : la date d'un côté, le lieu de l'autre */
+ const d=String(r.d||'').trim(),m=d.match(/^(?:vers\s+)?(\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}|\d{4})\s*(?:à\s+|a\s+|,|-)?\s*(.*)$/i);
+ $('ce_nom').value=r.n||'';$('ce_sexe').value=r.s==='M'||r.s==='F'?r.s:'';$('ce_pere').value=r.fp||'';$('ce_mere').value=r.fm||'';
+ $('ce_ne').value=m?(/^vers/i.test(d)?'vers ':'')+m[1]:d;$('ce_lieu').value=m?m[2]:'';$('ce_mat').value=r.m||'';$('ce_obs').value=''}
+function ceMenu(){const s=$('ce_cl'),was=s.value;s.length=0;lNames().forEach(c=>{if(lEff(c).t)s.add(new Option(c,c))});if([...s.options].some(o=>o.value===was))s.value=was;
+ ['dren','idena','icep','sp','ecole'].forEach(k=>{if(!$('ce_'+k).value)$('ce_'+k).value=lData.h[k]||''});
+ if(!$('ce_fait').value)$('ce_fait').value=lData.h.ecole||'';if(!$('ce_date').value)$('ce_date').value=aToday();ceEleves()}
+$('ce_cl').onchange=ceEleves;$('ce_el').onchange=ceRemplir;
+function cePdf(){
+ const W=595,H=842,M=48,Z=11;let c='0.6 w\n';
+ const net=t=>String(t??'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/œ/g,'oe').replace(/[–—]/g,'-');
+ const e2=t=>net(t).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(t,z)=>[...net(t)].reduce((a,h)=>a+(/\d/.test(h)?.556:/[ .,:;'|!il\/]/.test(h)?.28:/[A-ZÀ-Ü]/.test(h)?.7:/[mw]/.test(h)?.82:.52),0)*z;
+ const text=(t,x,y,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-y).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const trait=(x,y,l)=>{c+=`${x.toFixed(1)} ${(H-y).toFixed(1)} m ${(x+l).toFixed(1)} ${(H-y).toFixed(1)} l S\n`};
+ const v=(id,pts)=>$(id).value.trim()||'.'.repeat(pts);
+ const coupe=(t,premier)=>{const out=[];let l='',max=W-2*M-premier;net(t).split(/\s+/).forEach(m=>{const n=l?l+' '+m:m;if(!l||tw(n,Z)<=max){l=n;return}out.push(l);l=m;max=W-2*M});out.push(l);return out};
+ const s=$('ce_sexe').value,f=s==='F',dt=$('ce_date').value;
+ const enfant=s==='M'?'fils de':f?'fille de':'fils/fille de',ne=s==='M'?'né':f?'née':'né(e)',il=s==='M'?'il':f?'elle':'il/elle',ins=s==='M'?'inscrit':f?'inscrite':'inscrit(e)';
+ const corps=`Je soussigné${$('ce_dir').value==='F'?'e Mme la Directrice':' M. le Directeur'} de l'école primaire de ${v('ce_ecole',30)} atteste que l'élève ${v('ce_nom',60)} ${enfant} ${v('ce_pere',50)} et de ${v('ce_mere',50)} ${ne} le ${v('ce_ne',20)} à ${v('ce_lieu',30)} a fréquenté régulièrement notre établissement où ${il} est ${ins} sous le numéro ${v('ce_mat',12)} de notre registre matricule.`;
+ [0,H/2].forEach(top=>{let y=top+36;
+  [['DREN DE','ce_dren'],['IDENA DE','ce_idena'],['ICEP DE','ce_icep'],['SP/','ce_sp'],['ÉCOLE DE','ce_ecole']].forEach(([l,id])=>{text(l+' '+v(id,18),M,y,10,1);y+=13});
+  const t='CERTIFICAT DE SCOLARITÉ',lt=tw(t,14)*.925;y+=8;text(t,(W-lt)/2,y,14,1);trait((W-lt)/2,y+3,lt);y+=28;
+  coupe(corps,20).forEach((l,i)=>{text(l,M+(i?0:20),y,Z,0);y+=16});
+  y+=8;text('Observations :',M,y,Z,1);trait(M,y+2,tw('Observations :',Z));
+  coupe(v('ce_obs',110),84).forEach((l,i)=>{text(l,M+(i?0:84),y,Z,0);y+=15});
+  y+=10;text('En foi de quoi le présent certificat lui est délivré pour servir et valoir ce que de droit.',M+20,y,Z,0);
+  y+=24;text('Fait à '+v('ce_fait',24)+', le '+(dt?fDate(dt):'....../....../20......'),W/2-30,y,Z,0);
+  const q=$('ce_dir').value==='F'?'La Directrice':'Le Directeur';y+=22;text(q,W/2+20,y,Z,1);trait(W/2+20,y+3,tw(q,Z))});
+ c+=`[3 3] 0 d\n`;trait(24,H/2+6,W-48);c+=`[] 0 d\n`;
+ return pdfBlobN([c],W,H)}
+$('ce_pdf').onclick=()=>{if(!$('ce_nom').value.trim())return say('Choisissez un élève ou écrivez son nom.');
+ livrePdf(cePdf(),'Certificat de scolarite '+($('ce_nom').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'eleve')+'.pdf')};
+document.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{dVue(b.dataset.dv);if(b.dataset.dv==='cert')ceMenu();if(b.dataset.dv==='cahier'){dcMenu();dcCharge();dcAttente()}});$('dv_back').onclick=()=>dVue('');
 $('d_save').onclick=async()=>{const m=$('d_mois').value;if(!mem.ab[m])return say('Rien à enregistrer pour ce mois.');
  try{const ok=await aStore(m);dRender();qAuto();say(enregistre('Justifications enregistrées',ok))}catch(er){denied(er)}};
 function dPdf(){
