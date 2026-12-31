@@ -246,7 +246,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.80</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.81</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -703,7 +703,7 @@ details.cp-carte{max-width:100%}
 <div class="bar"><button id="back" class="sec">← Retour au relevé</button><button id="refr" class="sec">Actualiser</button><b id="a_count"></b>
 <button id="out2" class="sec" style="margin-left:auto">Déconnexion</button></div>
 <div class="bar"><input id="a_q" placeholder="Rechercher (nom, école, numéro)" style="padding:8px;flex:1;min-width:200px">
-<select id="a_f"><option value="">Tous</option><option value="pending">En attente</option><option value="approved">Approuvés</option><option value="blocked">Bloqués</option><option value="deleted">Supprimés</option></select>
+<select id="a_f"><option value="">Tous</option><option value="abo">✅ Abonnés</option><option value="nonabo">❌ Non abonnés</option><option value="pending">En attente</option><option value="approved">Approuvés</option><option value="blocked">Bloqués</option><option value="deleted">Supprimés</option></select>
 <select id="a_s" aria-label="Trier la liste"><option value="last">Les plus récents d'abord</option><option value="statut">Trier par statut (récents en haut)</option><option value="first">Les plus anciens d'abord</option></select></div>
 <div class="wrap"><div id="a_list"></div></div>
 </div>
@@ -3114,14 +3114,21 @@ function actions(u){
  if(u.status!=='approved')h+=b('deleted','Supprimer','red');
  return h;
 }
+/* abonné = compte approuvé dont l'abonnement n'est pas terminé */
+const abonne=u=>u.status==='approved'&&!expire(u);
+/* deux champs lisibles recopiés dans la base, pour filtrer aussi dans la console Firebase */
+function aboSync(){users.forEach(u=>{const maj={abonnement:abonne(u)?'PAYÉ':'NON PAYÉ',fin_date:u.fin?jour(u.fin):''};
+ if(u.abonnement===maj.abonnement&&u.fin_date===maj.fin_date)return;Object.assign(u,maj);F.updateDoc(D('users',u.id),maj).catch(e=>console.error(e))})}
 function renderAdmin(){
+ aboSync();
  const q=$('a_q').value.trim().toLowerCase(),f=$('a_f').value,o=$('a_s').value,n=s=>users.filter(u=>u.status===s).length;
- $('a_count').textContent=`${users.length-n('deleted')} utilisateurs — ${n('pending')} en attente, ${n('approved')} approuvés, ${n('blocked')} bloqués, ${n('deleted')} supprimés`;
+ const actifs=users.filter(u=>u.status!=='deleted'),na=actifs.filter(abonne).length;
+ $('a_count').textContent=`✅ ${na} abonnés · ❌ ${actifs.length-na} non abonnés — ${users.length-n('deleted')} utilisateurs — ${n('pending')} en attente, ${n('approved')} approuvés, ${n('blocked')} bloqués, ${n('deleted')} supprimés`;
  const rank={pending:0,approved:1,blocked:2,deleted:3};
  /* rang d'arrivée : calculé sur tous les comptes, inchangé par la recherche ou le filtre */
  const at=u=>u.createdAt&&u.createdAt.toMillis?u.createdAt.toMillis():Number.MAX_SAFE_INTEGER;
  const num=new Map([...users].sort((a,b)=>at(a)-at(b)).map((u,i)=>[u.id,i+1]));
- const L=users.filter(u=>(f?u.status===f:u.status!=='deleted')&&(!q||[u.nom,u.ecole,telOf(u)].join(' ').toLowerCase().includes(q)))
+ const L=users.filter(u=>(f==='abo'?abonne(u):f==='nonabo'?u.status!=='deleted'&&!abonne(u):f?u.status===f:u.status!=='deleted')&&(!q||[u.nom,u.ecole,telOf(u)].join(' ').toLowerCase().includes(q)))
   .sort((a,b)=>o==='first'?num.get(a.id)-num.get(b.id):o==='last'?num.get(b.id)-num.get(a.id):(rank[a.status]-rank[b.status])||num.get(b.id)-num.get(a.id));
  const dt=u=>{try{return u.createdAt.toDate().toLocaleDateString('fr')}catch(e){return ''}};
  $('a_list').innerHTML=L.length?`<table><thead><tr><th>N°</th><th>Nom</th><th>École</th><th>WhatsApp</th><th>Inscrit le</th><th>Statut</th><th>Fin d'abonnement</th><th>Action</th></tr></thead><tbody>${L.map(u=>`<tr><td>${num.get(u.id)}</td><td>${esc(u.nom)}</td><td>${esc(u.ecole)}</td><td>${esc(telOf(u))}</td><td>${dt(u)}</td><td class="st-${esc(u.status)}">${u.status==='approved'&&expire(u)?'<b style="color:#b00020">Abonnement non payé</b>':ST[u.status]||esc(u.status)}</td><td>${u.fin?jour(u.fin):'—'}</td><td class="b">${actions(u)}</td></tr>`).join('')}</tbody></table>`:'Aucun utilisateur.';
