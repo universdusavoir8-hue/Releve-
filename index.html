@@ -246,7 +246,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.78</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.80</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -2698,7 +2698,7 @@ function homeStats(){
  if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
  $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
  $('h_nom').textContent=d.nom||telOf({email:u.email});
- $('h_abo').textContent=isAdmin?'Administrateur':paye?(d.fin?'✅ Abonnement actif jusqu\'au '+jour(d.fin):'✅ Abonnement actif'):(d.status==='approved'?'⚠ Abonnement expiré le '+jour(d.fin):'⚠ Abonnement non payé : PDF et impression bloqués');
+ $('h_abo').textContent=isAdmin?'Administrateur':paye?(d.fin?'✅ Abonnement actif jusqu\'au '+jour(d.fin):'✅ Abonnement actif'):(d.status==='approved'?'⚠ Abonnement non payé':'⚠ Abonnement non payé : PDF et impression bloqués');
  const t=(k,un,pl)=>k?k+' '+(k>1?pl:un):'Rien d\'enregistré';
  $('h_n1').textContent=t(n(mem.months),'mois enregistré','mois enregistrés');
  $('h_n2').textContent=t(n(mem.ts),'fiche enregistrée','fiches enregistrées');
@@ -2832,7 +2832,7 @@ function bandeau(u,d){
  $('pay').hidden=paye;document.body.classList.toggle('nonpaye',!paye);
  if(paye)return;
  const fini=d.status==='approved';
- $('pay_txt').innerHTML=`<b>${fini?'Abonnement expiré le '+jour(d.fin):'Abonnement non payé'}</b><br>Vous pouvez voir et remplir l'application, mais les <b>téléchargements et l'impression sont bloqués</b>.<br>Réglez <b>1000 F</b> (valable ${DUREE} mois) au <b>${PAY_NUM}</b> par Nita, Amana, Airtel Money ou Wave, envoyez la preuve, puis touchez « Actualiser ».`;
+ $('pay_txt').innerHTML=`<b>${'Abonnement non payé'}</b><br>Vous pouvez voir et remplir l'application, mais les <b>téléchargements et l'impression sont bloqués</b>.<br>Réglez <b>1000 F</b> (valable ${DUREE} mois) au <b>${PAY_NUM}</b> par Nita, Amana, Airtel Money ou Wave, envoyez la preuve, puis touchez « Actualiser ».`;
  $('pay_wa').onclick=()=>window.open('https://wa.me/'+normTel(PAY_NUM)+'?text='+encodeURIComponent(`Bonjour, je paie l'abonnement de 1000 F du logiciel de relevé (numéro ${telOf({tel:d.tel,email:u.email})}). Voici la preuve de paiement.`),'_blank');
  $('pay_rf').onclick=()=>enter(u).catch(fail);
 }
@@ -3108,6 +3108,7 @@ function actions(u){
  if(u.status!=='approved')h+=b('approved',u.status==='blocked'?'Débloquer':'Approuver');
  if(u.status==='pending')h+=b('wa','WhatsApp','wa')+b('alert','Alerter','al');
  if(u.status==='approved')h+=b('paye','Payé '+DUREE+' mois');
+ if(u.status==='approved'&&!expire(u))h+=b('reinit','Réinitialiser','red');
  if(u.status==='approved'&&expire(u))h+=b('renouv','WhatsApp','wa');
  if(u.status!=='blocked')h+=b('blocked','Bloquer','red');
  if(u.status!=='approved')h+=b('deleted','Supprimer','red');
@@ -3123,7 +3124,7 @@ function renderAdmin(){
  const L=users.filter(u=>(f?u.status===f:u.status!=='deleted')&&(!q||[u.nom,u.ecole,telOf(u)].join(' ').toLowerCase().includes(q)))
   .sort((a,b)=>o==='first'?num.get(a.id)-num.get(b.id):o==='last'?num.get(b.id)-num.get(a.id):(rank[a.status]-rank[b.status])||num.get(b.id)-num.get(a.id));
  const dt=u=>{try{return u.createdAt.toDate().toLocaleDateString('fr')}catch(e){return ''}};
- $('a_list').innerHTML=L.length?`<table><thead><tr><th>N°</th><th>Nom</th><th>École</th><th>WhatsApp</th><th>Inscrit le</th><th>Statut</th><th>Fin d'abonnement</th><th>Action</th></tr></thead><tbody>${L.map(u=>`<tr><td>${num.get(u.id)}</td><td>${esc(u.nom)}</td><td>${esc(u.ecole)}</td><td>${esc(telOf(u))}</td><td>${dt(u)}</td><td class="st-${esc(u.status)}">${u.status==='approved'&&expire(u)?'<b style="color:#b00020">Expiré</b>':ST[u.status]||esc(u.status)}</td><td>${u.fin?jour(u.fin):'—'}</td><td class="b">${actions(u)}</td></tr>`).join('')}</tbody></table>`:'Aucun utilisateur.';
+ $('a_list').innerHTML=L.length?`<table><thead><tr><th>N°</th><th>Nom</th><th>École</th><th>WhatsApp</th><th>Inscrit le</th><th>Statut</th><th>Fin d'abonnement</th><th>Action</th></tr></thead><tbody>${L.map(u=>`<tr><td>${num.get(u.id)}</td><td>${esc(u.nom)}</td><td>${esc(u.ecole)}</td><td>${esc(telOf(u))}</td><td>${dt(u)}</td><td class="st-${esc(u.status)}">${u.status==='approved'&&expire(u)?'<b style="color:#b00020">Abonnement non payé</b>':ST[u.status]||esc(u.status)}</td><td>${u.fin?jour(u.fin):'—'}</td><td class="b">${actions(u)}</td></tr>`).join('')}</tbody></table>`:'Aucun utilisateur.';
 }
 const telOf=u=>u.tel||(isInternal(u.email)?String(u.email).replace(DOM,''):(u.email||''));
 function waAlerte(u){
@@ -3148,6 +3149,12 @@ $('a_list').onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)
   if(!await sure('Paiement reçu de '+(u.nom||telOf(u))+' ? Abonnement valable jusqu\'au '+jour(fin)+'.'))return;
   b.disabled=true;
   try{await F.updateDoc(D('users',u.id),{fin});u.fin=fin;renderAdmin()}catch(er){console.error(er);b.disabled=false;say('Modification impossible : '+(er.code||er.message))}
+  return}
+ if(b.dataset.s==='reinit'){
+  if(!await sure('Réinitialiser l\'abonnement de '+(u.nom||telOf(u))+' ?\n\nIl sera remis à zéro : le compte repasse « non payé » (plus de PDF ni d\'impression). Ses données sont conservées.'))return;
+  /* une date passée, et non vide : un compte sans date est considéré comme payé */
+  const fin=Date.now()-1000;b.disabled=true;
+  try{await F.updateDoc(D('users',u.id),{fin});u.fin=fin;renderAdmin();say('Abonnement réinitialisé.')}catch(er){console.error(er);b.disabled=false;say('Modification impossible : '+(er.code||er.message))}
   return}
  if(b.dataset.s==='deleted'&&!await sure('Supprimer le compte '+(u.nom||telOf(u))+' ? Il ne pourra plus utiliser le logiciel. Vous pourrez le restaurer avec le filtre « Supprimés ».'))return;
  if(b.dataset.s==='blocked'&&!await sure('Bloquer '+(u.nom||telOf(u))+' ?'))return;
