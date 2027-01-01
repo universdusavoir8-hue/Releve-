@@ -229,7 +229,8 @@ details.cp-carte{max-width:100%}
 </div>
 <h3 class="sec3">🍲 CANTINE SCOLAIRE</h3>
 <div class="grid">
-<button type="button" class="tile" id="h_cs"><span class="ic">🍲</span><b>Cantine</b><span>Report mensuel des denrées et fiche trimestrielle de cantine</span><em id="h_n8"></em></button>
+<button type="button" class="tile" id="h_cs"><span class="ic">🍲</span><b>Cantine</b><span>Report mensuel des denrées : stock, livrées, consommées, stock de fin de mois</span><em id="h_n8"></em></button>
+<button type="button" class="tile" id="h_cq"><span class="ic">📋</span><b>Fiche trimestrielle</b><span>Fiche trimestrielle des écoles à cantine : stocks, partenaires, absences et présences</span></button>
 </div>
 <h3 class="sec3">📋 SECTEUR PÉDAGOGIQUE</h3>
 <div class="grid">
@@ -252,7 +253,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.85</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.86</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -2312,13 +2313,14 @@ const fqCle=()=>'cq_brouillon_'+cur.uid;
 const fqDraft=()=>{try{localStorage.setItem(fqCle(),JSON.stringify(fqState()))}catch(e){}};
 const fqLoad=s=>{fqIds().forEach(e=>{if(e.type==='checkbox'||e.type==='radio')e.checked=s[e.id]==='1';else e.value=s[e.id]??''});fqRefresh()};
 const fqMenu=()=>{const l=$('cq_list');l.length=0;l.add(new Option('Fiches enregistrées…',''));Object.keys(mem.cq).forEach(m=>l.add(new Option(m,m)))};
-function fqOuvre(){let dr=null;try{dr=JSON.parse(localStorage.getItem(fqCle()))}catch(e){}
+let fqDe='cs';
+function fqOuvre(de){fqDe=de==='home'?'home':'cs';$('cq_back').textContent=fqDe==='home'?'← Tableau de bord':'← Cantine';let dr=null;try{dr=JSON.parse(localStorage.getItem(fqCle()))}catch(e){}
  fqLoad(dr||{});fqMenu();const h=lData.h||{};
  /* l'en-tête vient du Dossier école ; il reste modifiable */
  [['cq_ecole',$('c_ecole').value||h.ecole||homeUser?.d?.ecole],['cq_dren',h.dren],['cq_iep',$('c_icep').value||h.icep],['cq_annee',h.annee]].forEach(([id,v])=>{if(!$(id).value)$(id).value=v||''});
  nav('cq')}
-$('cq_go').onclick=fqOuvre;
-$('cq_back').onclick=()=>nav('cs');
+$('cq_go').onclick=()=>fqOuvre('cs');
+$('cq_back').onclick=()=>nav(fqDe);
 $('cq').addEventListener('input',e=>{if(e.target.id==='cq_list')return;fqRefresh();fqDraft()});
 $('cq_save').onclick=async()=>{const a=$('cq_annee').value.trim(),p=fqPer();if(!a||p===undefined)return say('Indiquez l\'année scolaire et la période.');
  const m=FQ_QPER[p]+' '+a;if(mem.cq[m]&&!await sure('Remplacer la fiche « '+m+' » ?'))return;
@@ -3263,7 +3265,7 @@ function saPdf(x,mois){
  const rang=(r,b)=>{const nl=coupe(r[0]||'',larg[0]-6,8.5),h=Math.max(18,nl.length*11+7);if(y+h>H-M){pages.push(c);tete()}let px=M;r.forEach((v,i)=>{boite(i?saT(v,i):v||'',px,y,larg[i],h,8.5,b||0,b);px+=larg[i]});y+=h};
  tete();x.lignes.map(saCalc).filter(r=>r.some(v=>v!==null&&v!=='')).forEach(r=>rang(r));rang(saTotal(x.lignes),1);pages.push(c);return pdfBlobN(pages,W,H)}
 $('sa_pdf').onclick=()=>{const m=$('sa_mois').value;if(!m)return say('Choisissez le mois.');livrePdf(saPdf(saEtat(),m),'Synthese absences '+m+'.pdf')};
-$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>blOuvre(false);$('h_car').onclick=()=>blOuvre(true);$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>vOuvre('home');$('h_syn').onclick=()=>vOuvre('el');$('h_cs').onclick=()=>nav('cs');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dVue('');dRender();dsRender();dcMenu();dcCharge();ntCharge();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
+$('tohome').onclick=()=>nav('home');$('h_rel').onclick=()=>nav('app');$('h_ts').onclick=()=>nav('ts');$('h_bl').onclick=()=>blOuvre(false);$('h_car').onclick=()=>blOuvre(true);$('h_sx').onclick=()=>nav('sx');$('h_st').onclick=()=>nav('st');$('h_tx').onclick=()=>nav('tx');$('h_ev').onclick=()=>vOuvre('home');$('h_syn').onclick=()=>vOuvre('el');$('h_cs').onclick=()=>nav('cs');$('h_cq').onclick=()=>fqOuvre('home');$('h_cg').onclick=()=>nav('cg');$('h_el').onclick=()=>nav('el');$('h_abs').onclick=async()=>{nav('abs');aRender();await nRecevoir();aRender()};$('h_dire').onclick=async()=>{nav('dire');dVue('');dRender();dsRender();dcMenu();dcCharge();ntCharge();await nRecevoir();dRender();qAuto()};$('h_ens').onclick=nOpen;$('h_par').onclick=qOpen;
 /* installation comme application (sans APK) */
 let invite=null;
 const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
