@@ -246,7 +246,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.83</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.84</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -1172,7 +1172,7 @@ function cpPdf(arg,jour){
   reste=col[0]});
  while(reste.length){let place=Math.floor((bas-y-6)/pas);if(place<1){fin();tete();titres();place=Math.floor((bas-y-6)/pas)}const k=Math.min(reste.length,place),h=k*pas+6;cote(h);reste.slice(0,k).forEach((q,j)=>text(q,M+3,y+11+j*pas,Z,0));reste=reste.slice(k);y+=h}
  ferme()});
- if(jour){if(y>H-90){pages.push(c);tete()}y+=30;text("L'enseignant(e)",M+40,y,11,1);text('Le Directeur / La Directrice',W-M-220,y,11,1);
+ if(jour){if(y>H-90){pages.push(c);tete()}y+=30;text('Le Directeur / La Directrice',W-M-220,y,11,1);
   if(jour.sd){const X0=W-M-220,k=.2;c+='1 J 1 j 1.2 w\n';sgTraits(jour.sd.sig).forEach(u=>{(u.length>1?u:[u[0],u[0]]).forEach(([a,b],i)=>{c+=(X0+a*k).toFixed(1)+' '+(H-(y+4+b*k)).toFixed(1)+(i?' l\n':' m\n')});c+='S\n'});text(jour.sd.nom+' — signé le '+jourFr(jour.sd.le),X0,y+76,9,0)}}
  pages.push(c);return pdfBlobN(pages,W,H)}
 const cpNomPdf=x=>'Preparation '+(x.titre||'lecon').replace(/[^\p{L}\d\- ]/gu,' ').replace(/\s+/g,' ').trim().slice(0,50)+'.pdf';
@@ -1237,7 +1237,6 @@ function sgImage(t){const n='http://www.w3.org/2000/svg',v=document.createElemen
 /* cadre des deux signatures d'une journée terminée */
 function cpSignatures(c,j){const g=document.createElement('div');g.style.cssText='display:flex;gap:8px;margin:8px 0';
  const col=(titre,...el)=>{const d=document.createElement('div');d.style.cssText='flex:1;min-width:0;border:1px solid #bbc8b0;border-radius:8px;padding:8px;font-size:13px';const b=document.createElement('b');b.textContent=titre;d.append(b,...el);g.appendChild(d)},p=t=>{const e=document.createElement('div');e.textContent=t;return e};
- col("L'enseignant(e)",p(j.ens||''),p('Terminé le '+jourFr(j.fin)));
  if(j.sd)col('Le Directeur / La Directrice',sgImage(j.sd.sig),p(j.sd.nom),p('Signé le '+jourFr(j.sd.le)));else col('Le Directeur / La Directrice',p('⏳ En attente de signature'));
  c.appendChild(g)}
 const cpFinie=date=>cpD.J?.[date]?.fin?cpD.J[date]:null;
