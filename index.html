@@ -246,7 +246,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.82</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.83</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -474,7 +474,7 @@ details.cp-carte{max-width:100%}
 <div class="head"><label>Nom et prénoms <input id="ce_nom"></label><label>Sexe <select id="ce_sexe"><option value="">—</option><option value="M">Garçon</option><option value="F">Fille</option></select></label><label>Nom du père <input id="ce_pere"></label><label>Nom de la mère <input id="ce_mere"></label><label>Né(e) le <input id="ce_ne" placeholder="jj/mm/aaaa"></label><label>à <input id="ce_lieu"></label><label>Numéro matricule <input id="ce_mat"></label></div>
 <label class="cp-zone">Observations<textarea id="ce_obs" rows="2" maxlength="300"></textarea></label>
 <div class="head"><label>Signataire <select id="ce_dir"><option value="M">M. le Directeur</option><option value="F">Mme la Directrice</option></select></label><label>Fait à <input id="ce_fait"></label><label>Le <input id="ce_date" type="date"></label></div>
-<div class="bar noprint"><button type="button" id="ce_pdf">📜 PDF du certificat (2 exemplaires)</button></div>
+<div class="bar noprint"><button type="button" id="ce_pdf">📜 PDF du certificat</button></div>
 </div>
 <div data-dp="eff" hidden>
 <h2>👥 Effectifs et présences du jour</h2>
@@ -1891,7 +1891,7 @@ function dRender(){
 $('d_date').onchange=dRender;$('d_mois').onchange=dRender;$('d_back').onclick=()=>nav('el');
 function dVue(v){document.querySelectorAll('#dire [data-dp]').forEach(e=>e.hidden=!e.dataset.dp.split(' ').includes(v||'menu'));$('dv_back').hidden=!v;$('d_back').hidden=!!v;
  $('dc_titre').textContent={prog:'📊 Taux d\'exécution du programme',visa:'✅ Visa du directeur'}[v]||'📒 Cahiers de préparation';window.scrollTo(0,0)}
-/* certificat de scolarité : deux exemplaires identiques sur une page A4, comme le modèle */
+/* certificat de scolarité : un exemplaire sur une page A4 */
 const ceListe=()=>(lData.classes[$('ce_cl').value]||[]).filter(r=>String(r.n||'').trim()).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
 function ceEleves(){const s=$('ce_el');s.length=0;s.add(new Option('— Choisir un élève —',''));ceListe().forEach((r,i)=>s.add(new Option(r.n,String(i))));ceRemplir()}
 function ceRemplir(){const r=$('ce_el').value===''?{}:ceListe()[+$('ce_el').value]||{};
@@ -1904,7 +1904,7 @@ function ceMenu(){const s=$('ce_cl'),was=s.value;s.length=0;lNames().forEach(c=>
  if(!$('ce_fait').value)$('ce_fait').value=lData.h.ecole||'';if(!$('ce_date').value)$('ce_date').value=aToday();ceEleves()}
 $('ce_cl').onchange=ceEleves;$('ce_el').onchange=ceRemplir;
 function cePdf(){
- const W=595,H=842,M=48,Z=11;let c='0.6 w\n';
+ const W=595,H=842,M=60,Z=13;let c='0.6 w\n';
  const net=t=>String(t??'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/œ/g,'oe').replace(/[–—]/g,'-');
  const e2=t=>net(t).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
  const tw=(t,z)=>[...net(t)].reduce((a,h)=>a+(/\d/.test(h)?.556:/[ .,:;'|!il\/]/.test(h)?.28:/[A-ZÀ-Ü]/.test(h)?.7:/[mw]/.test(h)?.82:.52),0)*z;
@@ -1915,16 +1915,15 @@ function cePdf(){
  const s=$('ce_sexe').value,f=s==='F',dt=$('ce_date').value;
  const enfant=s==='M'?'fils de':f?'fille de':'fils/fille de',ne=s==='M'?'né':f?'née':'né(e)',il=s==='M'?'il':f?'elle':'il/elle',ins=s==='M'?'inscrit':f?'inscrite':'inscrit(e)';
  const corps=`Je soussigné${$('ce_dir').value==='F'?'e Mme la Directrice':' M. le Directeur'} de l'école primaire de ${v('ce_ecole',30)} atteste que l'élève ${v('ce_nom',60)} ${enfant} ${v('ce_pere',50)} et de ${v('ce_mere',50)} ${ne} le ${v('ce_ne',20)} à ${v('ce_lieu',30)} a fréquenté régulièrement notre établissement où ${il} est ${ins} sous le numéro ${v('ce_mat',12)} de notre registre matricule.`;
- [0,H/2].forEach(top=>{let y=top+36;
-  [['DREN DE','ce_dren'],['IDENA DE','ce_idena'],['ICEP DE','ce_icep'],['SP/','ce_sp'],['ÉCOLE DE','ce_ecole']].forEach(([l,id])=>{text(l+' '+v(id,18),M,y,10,1);y+=13});
-  const t='CERTIFICAT DE SCOLARITÉ',lt=tw(t,14)*.925;y+=8;text(t,(W-lt)/2,y,14,1);trait((W-lt)/2,y+3,lt);y+=28;
-  coupe(corps,20).forEach((l,i)=>{text(l,M+(i?0:20),y,Z,0);y+=16});
-  y+=8;text('Observations :',M,y,Z,1);trait(M,y+2,tw('Observations :',Z));
-  coupe(v('ce_obs',110),84).forEach((l,i)=>{text(l,M+(i?0:84),y,Z,0);y+=15});
-  y+=10;text('En foi de quoi le présent certificat lui est délivré pour servir et valoir ce que de droit.',M+20,y,Z,0);
-  y+=24;text('Fait à '+v('ce_fait',24)+', le '+(dt?fDate(dt):'....../....../20......'),W/2-30,y,Z,0);
-  const q=$('ce_dir').value==='F'?'La Directrice':'Le Directeur';y+=22;text(q,W/2+20,y,Z,1);trait(W/2+20,y+3,tw(q,Z))});
- c+=`[3 3] 0 d\n`;trait(24,H/2+6,W-48);c+=`[] 0 d\n`;
+ let y=70;
+  [['DREN DE','ce_dren'],['IDENA DE','ce_idena'],['ICEP DE','ce_icep'],['SP/','ce_sp'],['ÉCOLE DE','ce_ecole']].forEach(([l,id])=>{text(l+' '+v(id,18),M,y,12,1);y+=18});
+  const t='CERTIFICAT DE SCOLARITÉ',lt=tw(t,18)*.925;y+=40;text(t,(W-lt)/2,y,18,1);trait((W-lt)/2,y+4,lt);y+=52;
+  coupe(corps,30).forEach((l,i)=>{text(l,M+(i?0:30),y,Z,0);y+=24});
+  y+=16;text('Observations :',M,y,Z,1);trait(M,y+2,tw('Observations :',Z));
+  coupe(v('ce_obs',90),100).forEach((l,i)=>{text(l,M+(i?0:100),y,Z,0);y+=22});
+  y+=20;coupe('En foi de quoi le présent certificat lui est délivré pour servir et valoir ce que de droit.',30).forEach((l,i)=>{text(l,M+(i?0:30),y,Z,0);y+=24});
+  y+=30;text('Fait à '+v('ce_fait',24)+', le '+(dt?fDate(dt):'....../....../20......'),W/2-30,y,Z,0);
+  const q=$('ce_dir').value==='F'?'La Directrice':'Le Directeur';y+=34;text(q,W/2+20,y,Z,1);trait(W/2+20,y+3,tw(q,Z));
  return pdfBlobN([c],W,H)}
 $('ce_pdf').onclick=()=>{if(!$('ce_nom').value.trim())return say('Choisissez un élève ou écrivez son nom.');
  livrePdf(cePdf(),'Certificat de scolarite '+($('ce_nom').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'eleve')+'.pdf')};
