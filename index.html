@@ -56,6 +56,10 @@ input.pe{background:#fff8dc}
 #cq_stock td:first-child,#cq_pct td:first-child{position:sticky;left:0;background:#fff;z-index:1}
 #cq td.r{background:#f4f8ee;font-weight:bold;text-align:center}
 #cq td,#cq th{padding:3px 4px}
+#sm_tab{min-width:640px}
+#sm_tab td{vertical-align:top;padding:4px}
+#sm_tab th{background:#fbd5b0}
+#sm_tab textarea{width:100%;min-width:140px}
 #cs table{min-width:760px}#cs td input{width:100%;min-width:62px}#cs td input.nm{min-width:90px;text-align:left}#cs th{background:#e6efdc}#cs td.r{background:#f4f8ee;font-weight:bold;text-align:center}#cs td,#cs th{padding:3px 4px}
 #ev table{min-width:1500px}#ev th,#ev td{padding:2px 3px;text-align:center;font-size:12px}#ev td input{width:42px;padding:3px 2px}#ev th{background:#e6efdc}#ev td.r{background:#f4f8ee}#ev td.lv,#ev td.dn{font-weight:bold;background:#eef4e6;text-align:left;white-space:nowrap}#ev td.dn{position:sticky;left:0;z-index:1}#ev h3{margin:14px 0 4px;font-size:15px}#tx td input{width:70px}#tx th{background:#e6efdc}#tx td.r{background:#f4f8ee;font-weight:bold}#tx td.lv{font-weight:bold;background:#eef4e6}
 #x_gtab td,#x_gtab th{padding:4px 8px;text-align:center}#x_gtab td:first-child{text-align:left;font-weight:bold}
@@ -253,7 +257,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.86</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.87</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -409,6 +413,19 @@ details.cp-carte{max-width:100%}
 <div class="head"><label>Date de remplissage <input id="cq_date" type="date"></label><label>Directeur(trice) : nom, prénom, contact <input id="cq_dir" type="text"></label><label>Président(e) CGDES/COGES : nom, prénom, contact <input id="cq_pres" type="text"></label><label>Date de réception <input id="cq_recu" type="date"></label><label>Gestionnaire : nom, prénom, contact <input id="cq_gest" type="text"></label></div>
 <div style="height:60px"></div>
 </div>
+<div id="sm" hidden>
+<div class="bar noprint"><button type="button" id="sm_back" class="sec">← Retour</button><button type="button" id="sm_pdf">📄 Télécharger le PDF</button></div>
+<h2>📔 Cahier de la semaine</h2>
+<p style="font-size:13px">Il est tenu par le maître de la semaine, qui y mentionne tous les évènements de la semaine. Le vendredi soir, il le remet au Directeur pour le visa.</p>
+<div class="head"><label>Semaine (un jour de la semaine) <input id="sm_date" type="date"></label><label>Classe <select id="sm_cl"></select></label><label>Nom et prénom <input id="sm_nom" maxlength="60"></label></div>
+<p id="sm_sem" style="font-weight:bold"></p>
+<label class="cp-zone">Évènements<textarea id="sm_ev" rows="4" maxlength="1500"></textarea></label>
+<div class="bar"><button type="button" id="sm_ras" class="sec">RAS (rien à signaler)</button><button type="button" id="sm_save">Enregistrer la semaine</button></div>
+<p id="sm_etat" style="font-weight:bold"></p>
+<p id="sm_msg" style="color:#b00020"></p>
+<div class="wrap"><table id="sm_tab"><thead><tr><th>Dates</th><th>Nom et prénom</th><th>Classe</th><th>Évènement</th><th>Obs. Directeur</th></tr></thead><tbody id="sm_body"></tbody></table></div>
+<div style="height:60px"></div>
+</div>
 <div id="tx" hidden>
 <div class="bar noprint"><button id="e_back" class="sec">← Tableau de bord</button><button id="e_save">Enregistrer la fiche</button><select id="e_list"></select><button id="e_new" class="sec">Nouveau mois</button><button id="e_pdf">Télécharger le PDF</button></div>
 <div class="head" style="margin-top:6px"><b style="grid-column:1/-1;font-size:15px">MENA/P/L/N</b>
@@ -492,7 +509,7 @@ details.cp-carte{max-width:100%}
 <div class="bar noprint"><button id="d_back" class="sec">← Dossier école</button></div>
 <h2>Direction de l'école</h2>
 <div data-dp="menu">
-<div class="cartes noprint"><button type="button" id="d_moi"><span class="ic">🧑‍🏫</span><b>Ma classe : mon cahier de préparation</b></button><button type="button" data-dv="cert"><span class="ic">📜</span><b>Certificat de scolarité</b></button><button type="button" data-dv="stats"><span class="ic">📈</span><b>Statistiques</b></button><button type="button" data-dv="msg"><span class="ic">📣</span><b>Envoyer un message</b></button><button type="button" data-dv="cahier"><span class="ic">📒</span><b>Cahiers de préparation</b></button><button type="button" data-dv="prog"><span class="ic">📊</span><b>Taux d'exécution</b></button><button type="button" data-dv="visa"><span class="ic">✅</span><b>Visa du directeur</b></button><button type="button" data-dv="eff"><span class="ic">👥</span><b>Effectifs et présences</b></button><button type="button" data-dv="syn"><span class="ic">📋</span><b>Synthèse évaluation</b></button><button type="button" data-dv="abs"><span class="ic">⏰</span><b>Absences et retards</b></button><button type="button" data-dv="perf"><span class="ic">🏆</span><b>Classes performantes</b></button></div>
+<div class="cartes noprint"><button type="button" id="d_moi"><span class="ic">🧑‍🏫</span><b>Ma classe : mon cahier de préparation</b></button><button type="button" id="d_sem"><span class="ic">📔</span><b>Cahier de la semaine</b></button><button type="button" data-dv="cert"><span class="ic">📜</span><b>Certificat de scolarité</b></button><button type="button" data-dv="stats"><span class="ic">📈</span><b>Statistiques</b></button><button type="button" data-dv="msg"><span class="ic">📣</span><b>Envoyer un message</b></button><button type="button" data-dv="cahier"><span class="ic">📒</span><b>Cahiers de préparation</b></button><button type="button" data-dv="prog"><span class="ic">📊</span><b>Taux d'exécution</b></button><button type="button" data-dv="visa"><span class="ic">✅</span><b>Visa du directeur</b></button><button type="button" data-dv="eff"><span class="ic">👥</span><b>Effectifs et présences</b></button><button type="button" data-dv="syn"><span class="ic">📋</span><b>Synthèse évaluation</b></button><button type="button" data-dv="abs"><span class="ic">⏰</span><b>Absences et retards</b></button><button type="button" data-dv="perf"><span class="ic">🏆</span><b>Classes performantes</b></button></div>
 </div>
 <div data-dp="cert" hidden>
 <h2>📜 Certificat de scolarité</h2>
@@ -594,7 +611,7 @@ details.cp-carte{max-width:100%}
 <p id="p_nom" style="font-weight:bold"></p>
 <div class="head"><label>Ma classe <select id="p_cl"></select></label></div>
 <p id="pd_info" class="noprint" style="font-weight:bold" hidden></p>
-<div id="pv_menu"><div class="cartes noprint"><button type="button" data-vue="appel"><span class="ic">📋</span><b>Appel</b></button><button type="button" data-vue="notes"><span class="ic">📝</span><b>Notes</b></button><button type="button" data-vue="cahier"><span class="ic">📒</span><b>Cahier de préparation</b></button><button type="button" data-vue="taux"><span class="ic">📊</span><b>Taux d'exécution</b></button></div>
+<div id="pv_menu"><div class="cartes noprint"><button type="button" data-vue="appel"><span class="ic">📋</span><b>Appel</b></button><button type="button" data-vue="notes"><span class="ic">📝</span><b>Notes</b></button><button type="button" data-vue="cahier"><span class="ic">📒</span><b>Cahier de préparation</b></button><button type="button" id="p_sem"><span class="ic">📔</span><b>Cahier de la semaine</b></button><button type="button" data-vue="taux"><span class="ic">📊</span><b>Taux d'exécution</b></button></div>
 <h3>📣 Messages du directeur</h3>
 <div id="p_msgs"></div>
 </div>
@@ -2227,6 +2244,78 @@ $('p_save').onclick=async()=>{const c=$('p_cl').value,d=$('p_date').value;if(!Ob
  try{const ok=await envoyer(F.setDoc(D('classes',pT.dir,'liste',cid(c),'appels',d),{e:pDay,u:Date.now()}));say(enregistre('Appel enregistré',ok))}
  catch(e){console.error(e);say(e&&e.code==='permission-denied'?'Accès refusé. Adressez-vous à votre directeur.':'Opération impossible : vérifiez votre connexion Internet.')}};
 
+/* ---------- cahier de la semaine : le maître de la semaine écrit, le Directeur vise ----------
+   Rangé dans classes/{directeur}/liste/{classe}/notes/semaine-AAAA-MM-JJ : un enseignant ne lit que ses classes. */
+let smT=null,smL=[],smJeton=0;
+const smLundi=d=>{const x=new Date((d||aToday())+'T12:00:00Z');x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+6)%7);return x.toISOString().slice(0,10)};
+const smDates=l=>{const v=new Date(l+'T12:00:00Z');v.setUTCDate(v.getUTCDate()+4);const f=v.toISOString().slice(0,10),j=s=>s.slice(8),m=s=>s.slice(5,7);
+ return (l.slice(0,7)===f.slice(0,7)?j(l):j(l)+'/'+m(l))+' au '+j(f)+'/'+m(f)+'/'+f.slice(2,4)};
+const smDoc=(c,l)=>D('classes',smT.dir,'liste',cid(c),'notes','semaine-'+l);
+const smObs=e=>[e.obs,e.visa?'Visa : '+e.visa.nom+', le '+aFr(e.visa.date):''].filter(Boolean).join(' — ');
+const smCourante=()=>smL.find(e=>e.lundi===smLundi($('sm_date').value)&&e.classe===$('sm_cl').value);
+function smRemplir(){const l=smLundi($('sm_date').value),e=smCourante(),fige=!!e?.visa&&!smT.chef;
+ $('sm_sem').textContent='Semaine du '+smDates(l);
+ $('sm_nom').value=e?.nom||smT.nom||'';$('sm_ev').value=e?.ev||'';
+ ['sm_nom','sm_ev'].forEach(k=>$(k).readOnly=fige);$('sm_ras').disabled=$('sm_save').disabled=fige;
+ $('sm_etat').textContent=!e?'':e.visa?'✅ Semaine visée par le Directeur.'+(fige?' Elle ne peut plus être modifiée.':''):'📤 Enregistrée : en attente du visa du Directeur.'}
+function smTableau(){const b=$('sm_body');b.textContent='';
+ if(!smL.length){const td=b.insertRow().insertCell();td.colSpan=5;td.textContent='Aucune semaine enregistrée.';return}
+ smL.forEach(e=>{const tr=b.insertRow();[smDates(e.lundi),e.nom,e.classe,e.ev].forEach(t=>{const td=tr.insertCell();td.textContent=t;td.style.whiteSpace='pre-line'});
+  const td=tr.insertCell();
+  if(!smT.chef){td.textContent=smObs(e);return}
+  const o=document.createElement('textarea');o.rows=2;o.maxLength=300;o.value=e.obs||'';o.setAttribute('aria-label','Observation du Directeur, '+e.classe+', '+smDates(e.lundi));
+  const v=document.createElement('button');v.type='button';v.textContent=e.visa?'Mettre à jour':'✍️ Viser';
+  v.onclick=async()=>{const visa=e.visa||{nom:smT.nom||'le Directeur',date:aToday()},obs=o.value.trim();
+   try{const ok=await envoyer(F.setDoc(smDoc(e.classe,e.lundi),{obs,visa,u:Date.now()},{merge:true}));e.obs=obs;e.visa=visa;smTableau();smRemplir();say(enregistre('Visa enregistré',ok))}catch(x){smErr(x)}};
+  td.append(o,v);if(e.visa){const p=document.createElement('div');p.textContent='✅ '+e.visa.nom+', le '+aFr(e.visa.date);p.style.fontSize='12px';td.appendChild(p)}})}
+const smErr=e=>{console.error(e);say(e&&e.code==='permission-denied'?(smT.chef?'Accès refusé : vérifiez que votre abonnement est payé.':'Accès refusé. Adressez-vous à votre directeur.'):'Opération impossible : vérifiez votre connexion Internet.')};
+async function smCharge(){const j=++smJeton,T=smT;$('sm_msg').textContent='Chargement…';
+ try{const L=[];for(const c of T.classes){const q=await lireListe(col('classes',T.dir,'liste',cid(c),'notes'));
+   q.docs.forEach(d=>{if(d.id.startsWith('semaine-'))L.push({...d.data(),classe:c,lundi:d.id.slice(8)})})}
+  if(j!==smJeton)return;smL=L.sort((a,b)=>b.lundi.localeCompare(a.lundi)||a.classe.localeCompare(b.classe));$('sm_msg').textContent='';smTableau();smRemplir()}
+ catch(e){console.error(e);if(j===smJeton)$('sm_msg').textContent=e&&e.code==='permission-denied'?'Accès refusé.':'Semaines indisponibles : connectez-vous à Internet.'}}
+function smOuvre(chef){
+ smT=chef?{chef:true,dir:cur.uid,nom:homeUser?.d?.nom||'',ecole:homeUser?.d?.ecole||$('l_ecole').value||'',classes:lNames()}
+  :{chef:false,dir:pT.dir,nom:pT.nom||'',ecole:pT.ecole||'',classes:pT.classes};
+ smL=[];$('sm_back').textContent=chef?'← Direction':'← Espace enseignant';
+ const s=$('sm_cl'),avant=chef?pdChoisie():$('p_cl').value;s.length=0;smT.classes.forEach(c=>s.add(new Option(c,c)));if(smT.classes.includes(avant))s.value=avant;
+ $('sm_date').value=aToday();smTableau();smRemplir();nav('sm');smCharge()}
+$('d_sem').onclick=()=>smOuvre(true);$('p_sem').onclick=()=>smOuvre(false);
+$('sm_back').onclick=()=>{if(smT.chef){nav('dire');dVue('')}else nav('prof')};
+$('sm_date').onchange=smRemplir;$('sm_cl').onchange=smRemplir;
+$('sm_ras').onclick=()=>{$('sm_ev').value='RAS.'};
+$('sm_save').onclick=async()=>{const c=$('sm_cl').value,l=smLundi($('sm_date').value),nom=$('sm_nom').value.trim(),ev=$('sm_ev').value.trim(),e=smCourante();
+ if(!c)return say('Choisissez la classe.');if(!nom)return say('Écrivez le nom et le prénom.');if(!ev)return say('Écrivez les évènements de la semaine, ou touchez « RAS ».');
+ try{if(!smT.chef){const x=await lireDoc(smDoc(c,l));if(x.exists()&&x.data().visa){await smCharge();return say('Cette semaine est déjà visée par le Directeur.')}}
+  if(e&&e.nom!==nom&&!await sure('Remplacer la semaine déjà écrite par '+e.nom+' ?'))return;
+  const ok=await envoyer(F.setDoc(smDoc(c,l),{nom,ev,u:Date.now()},{merge:true}));
+  smL=[{...e,nom,ev,classe:c,lundi:l},...smL.filter(x=>x!==e)].sort((a,b)=>b.lundi.localeCompare(a.lundi)||a.classe.localeCompare(b.classe));
+  smTableau();smRemplir();say(enregistre(smT.chef?'Semaine enregistrée':'Cahier remis au Directeur',ok))}catch(x){smErr(x)}};
+function smPdf(){
+ const W=595,H=842,M=30,wc=[70,105,45,195,120],pages=[];let c='0.5 w\n',y=40;
+ const net=t=>String(t??'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/œ/g,'oe').replace(/[–—]/g,'-');
+ const e2=t=>net(t).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(t,z)=>[...net(t)].reduce((a,h)=>a+(/\d/.test(h)?.556:/[ .,:;'|!il\/()]/.test(h)?.3:/[A-ZÀ-Ü]/.test(h)?.7:/[mw]/.test(h)?.82:.52),0)*z;
+ const text=(t,x,yy,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-yy).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const coupe=(t,w,z)=>net(t).split('\n').flatMap(par=>{const L=[];let l='';for(let m of par.split(/\s+/).filter(Boolean)){
+   while(tw(m,z)>w){let n=m.length-1;while(n>1&&tw(m.slice(0,n),z)>w)n--;if(l){L.push(l);l=''}L.push(m.slice(0,n));m=m.slice(n)}
+   if(l&&tw(l+' '+m,z)>w){L.push(l);l=m}else l=l?l+' '+m:m}L.push(l);return L});
+ const rangee=(cells,h,gras)=>{let x=M;cells.forEach((L,i)=>{c+=`${x} ${H-y-h} ${wc[i]} ${h} re S\n`;L.forEach((l,k)=>text(l,x+4,y+12+k*11,9,gras));x+=wc[i]});y+=h};
+ const tete=()=>rangee([['Dates'],['Nom et prénom'],['Classe'],['Évènement'],['Obs. Directeur']],18,1);
+ const t='CAHIER DE LA SEMAINE';text(t,(W-tw(t,14))/2,y,14,1);y+=20;
+ if(smT.ecole){text('École de '+smT.ecole,M,y,10,1);y+=16}
+ coupe('Il est tenu par le maître de la semaine. Celui-ci mentionne tous les évènements qui se sont déroulés dans la semaine. Le vendredi soir, il le remet au Directeur pour le visa ; celui-ci le passe au suivant le lundi matin.',W-2*M,10).forEach(l=>{text(l,M,y,10);y+=13});y+=4;
+ tete();
+ [...smL].reverse().forEach(e=>{let R=[smDates(e.lundi),e.nom,e.classe,e.ev,smObs(e)].map((v,i)=>coupe(v,wc[i]-9,9));
+  /* une ligne plus haute que la page continue sur la suivante */
+  while(R.some(L=>L.length)){const n=Math.max(...R.map(L=>L.length)),place=Math.floor((H-50-y-8)/11);
+   if(place<Math.min(n,3)){pages.push(c);c='0.5 w\n';y=40;tete();continue}
+   rangee(R.map(L=>L.slice(0,place)),Math.min(n,place)*11+8);R=R.map(L=>L.slice(place))}});
+ if(y>H-100){pages.push(c);c='0.5 w\n';y=40}
+ y+=30;text('Le Directeur (signature)',W-M-150,y,10,1);
+ pages.push(c);return pdfBlobN(pages,W,H)}
+$('sm_pdf').onclick=()=>{if(!smL.length)return say('Aucune semaine enregistrée.');livrePdf(smPdf(),'Cahier de la semaine.pdf')};
+
 /* ---------- cantine scolaire (école primaire) : report mensuel des denrées ---------- */
 const CD=['Mil','Niébé','Huile','Sel','Autre'],CX=['s','l','c','r','p'],CH=['icep','sp','ecole','mois','lieu','date','dir'];
 const cIds=[...CH.map(k=>'c_'+k),...CD.flatMap((_,i)=>[...CX.map(x=>`c${i}_${x}`),...(i>3?[`c${i}_n`]:[])])];
@@ -2871,7 +2960,7 @@ $('p_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!
 const gate=$('gate');
 /* navigation : un seul écran à la fois */
 let homeUser=null;
-function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cq','cg','el','sa','abs','dire','ens','prof','par','parent','bl','admin','bfb'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
+function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cq','sm','cg','el','sa','abs','dire','ens','prof','par','parent','bl','admin','bfb'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
 function homeStats(){
  if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
  $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
