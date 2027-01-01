@@ -50,7 +50,13 @@ tfoot td{font-weight:bold;background:#eee}
 td.err{background:#ffc9c9}
 input.auto{background:#e8f5e9;font-weight:bold;color:#1b5e20}
 input.pe{background:#fff8dc}
-#tx table{min-width:720px}#tx #k_tab{min-width:520px}#cs table{min-width:760px}#cs td input{width:100%;min-width:62px}#cs td input.nm{min-width:90px;text-align:left}#cs th{background:#e6efdc}#cs td.r{background:#f4f8ee;font-weight:bold;text-align:center}#cs td,#cs th{padding:3px 4px}
+#tx table{min-width:720px}#tx #k_tab{min-width:520px}#cq table{min-width:620px}
+#cq td input{width:100%;min-width:62px}
+#cq th{background:#e6efdc}
+#cq_stock td:first-child,#cq_pct td:first-child{position:sticky;left:0;background:#fff;z-index:1}
+#cq td.r{background:#f4f8ee;font-weight:bold;text-align:center}
+#cq td,#cq th{padding:3px 4px}
+#cs table{min-width:760px}#cs td input{width:100%;min-width:62px}#cs td input.nm{min-width:90px;text-align:left}#cs th{background:#e6efdc}#cs td.r{background:#f4f8ee;font-weight:bold;text-align:center}#cs td,#cs th{padding:3px 4px}
 #ev table{min-width:1500px}#ev th,#ev td{padding:2px 3px;text-align:center;font-size:12px}#ev td input{width:42px;padding:3px 2px}#ev th{background:#e6efdc}#ev td.r{background:#f4f8ee}#ev td.lv,#ev td.dn{font-weight:bold;background:#eef4e6;text-align:left;white-space:nowrap}#ev td.dn{position:sticky;left:0;z-index:1}#ev h3{margin:14px 0 4px;font-size:15px}#tx td input{width:70px}#tx th{background:#e6efdc}#tx td.r{background:#f4f8ee;font-weight:bold}#tx td.lv{font-weight:bold;background:#eef4e6}
 #x_gtab td,#x_gtab th{padding:4px 8px;text-align:center}#x_gtab td:first-child{text-align:left;font-weight:bold}
 #st table{min-width:1100px}#st td input{width:58px}#st td input.nm{width:150px;text-align:left}#st td input.mini{width:34px}#st th{background:#e6efdc}
@@ -223,7 +229,7 @@ details.cp-carte{max-width:100%}
 </div>
 <h3 class="sec3">🍲 CANTINE SCOLAIRE</h3>
 <div class="grid">
-<button type="button" class="tile" id="h_cs"><span class="ic">🍲</span><b>Cantine</b><span>Report mensuel des denrées : stock, livrées, consommées, stock de fin de mois</span><em id="h_n8"></em></button>
+<button type="button" class="tile" id="h_cs"><span class="ic">🍲</span><b>Cantine</b><span>Report mensuel des denrées et fiche trimestrielle de cantine</span><em id="h_n8"></em></button>
 </div>
 <h3 class="sec3">📋 SECTEUR PÉDAGOGIQUE</h3>
 <div class="grid">
@@ -246,7 +252,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.84</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.85</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -372,11 +378,34 @@ details.cp-carte{max-width:100%}
 <div class="bar noprint"><button id="c_back" class="sec">← Tableau de bord</button><button id="c_save">Enregistrer la fiche</button><select id="c_list"></select><button id="c_new" class="sec">Nouveau mois</button><button id="c_pdf">Télécharger le PDF</button></div>
 <div class="head" style="margin-top:6px"><b style="grid-column:1/-1;font-size:15px">CANTINE SCOLAIRE</b>
 <label>ICEP <input id="c_icep"></label><label>SP <input id="c_sp"></label><label>École primaire <input id="c_ecole"></label><label>Mois de <input id="c_mois" placeholder="Novembre 2026"></label></div>
+<div class="bar noprint" style="position:static"><button type="button" id="cq_go">📋 Fiche trimestrielle (écoles à cantine)</button></div>
 <h2>Report du mois</h2>
 <p class="noprint" style="font-size:13px;color:#1b5e20"><b>Pour chaque denrée :</b> saisissez le stock, la quantité livrée, la quantité consommée, le retour des vivres et la quantité perdue (en kg, ou en litres pour l'huile). Le stock de fin du mois se calcule tout seul : stock + livrée + retour − consommée − perdue. La ligne « Autre » sert à ajouter une autre denrée : écrivez son nom. Les lignes non remplies n'apparaissent pas sur le PDF. « Nouveau mois » reporte le stock de fin du mois comme stock de départ.</p>
 <div class="wrap"><table id="c_tab"><thead><tr><th>Denrées</th><th>Stock</th><th>Quantité livrée</th><th>Quantité consommée</th><th>Retour des vivres</th><th>Quantité perdue</th><th>Stock de fin du mois</th></tr></thead><tbody id="c_body"></tbody></table></div>
 <p id="c_msg" class="noprint" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
 <div class="head"><label>Fait à <input id="c_lieu"></label><label>Le <input id="c_date" type="date"></label><label>Directeur / Directrice (nom et signature) <input id="c_dir"></label></div>
+<div style="height:60px"></div>
+</div>
+<div id="cq" hidden>
+<div class="bar noprint"><button id="cq_back" class="sec">← Cantine</button><button id="cq_save">Enregistrer la fiche</button><select id="cq_list"></select><button id="cq_new" class="sec">Nouveau trimestre</button><button id="cq_pdf">Télécharger le PDF</button></div>
+<h2>Fiche trimestrielle — Écoles à cantine</h2>
+<p style="font-size:13px">D3/3 F3/3 · MEN/A/EP/PLN/DAGE. À transmettre à l'IEPP/IEFA/IESG au plus tard le 10 du mois suivant la fin du trimestre.</p>
+<div class="head"><label>Année scolaire <input id="cq_annee" type="text"></label><label>DREN/A/EP/PLN <input id="cq_dren" type="text"></label><label>IEPP / IEFA / IESG <input id="cq_iep" type="text"></label><label>Commune <input id="cq_commune" type="text"></label><label>École de <input id="cq_ecole" type="text"></label><label>Code administratif <input id="cq_code" type="text"></label></div>
+<p><b>Type de cantine :</b> <label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px"><input type="checkbox" id="cq_te"> État</label><label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px"><input type="checkbox" id="cq_tp"> Appui PAM</label><label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px"><input type="checkbox" id="cq_ta"> Appui autres partenaires</label></p>
+<p><b>Régime :</b> <label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px"><input type="checkbox" id="cq_rs"> Sédentaire</label><label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px"><input type="checkbox" id="cq_rn"> Nomade</label><label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px"><input type="checkbox" id="cq_ra"> Autres</label></p>
+<p><b>Période :</b> <label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px"><input type="radio" id="cq_per0" name="cq_per"> Octobre - Décembre</label><label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px"><input type="radio" id="cq_per1" name="cq_per"> Janvier - Mars</label><label style="display:inline-flex;gap:6px;align-items:center;margin-right:14px"><input type="radio" id="cq_per2" name="cq_per"> Avril - Juin</label></p>
+<h3>1) Suivi trimestriel des stocks des vivres (en kg)</h3>
+<div class="wrap"><table><thead><tr><th>Denrées</th><th>Reliquat (A)</th><th>Livrée (B)</th><th>Utilisée (C)</th><th>Perdue (D)</th><th>Stock de fin T = A+B−C−D</th></tr></thead><tbody id="cq_stock"></tbody></table></div>
+<div class="head"><label>Jours de cantine, dernier mois <input id="cq_j1" type="number"></label><label>Jours de classe, dernier mois <input id="cq_j2" type="number"></label><label>Jours de cantine, trimestre <input id="cq_j3" type="number"></label></div>
+<h3>2) Contribution des autres partenaires (communautés, ONG, privés…)</h3>
+<div class="wrap"><table><thead><tr><th>Partenaires</th><th>Nature de la contribution</th><th>Montant estimatif</th><th>Utilisation faite</th></tr></thead><tbody id="cq_contrib"></tbody></table></div>
+<h3>3) Demi-journées d'absences des élèves</h3>
+<div class="wrap"><table><thead><tr><th>Classe</th><th>Sexe</th><th><span class="qm1">Mois 1</span></th><th><span class="qm2">Mois 2</span></th><th><span class="qm3">Mois 3</span></th><th>Total</th></tr></thead><tbody id="cq_abs"></tbody></table></div>
+<h3>Pourcentages de présences et d'absences (%)</h3>
+<p style="font-size:13px">Saisissez les présences : les absences et la moyenne se calculent seules.</p>
+<div class="wrap"><table><thead><tr><th>Pourcentage</th><th><span class="qm1">Mois 1</span></th><th><span class="qm2">Mois 2</span></th><th><span class="qm3">Mois 3</span></th><th>% moyen</th></tr></thead><tbody id="cq_pct"></tbody></table></div>
+<p id="cq_msg" style="color:#b00020;font-size:13px;white-space:pre-line"></p>
+<div class="head"><label>Date de remplissage <input id="cq_date" type="date"></label><label>Directeur(trice) : nom, prénom, contact <input id="cq_dir" type="text"></label><label>Président(e) CGDES/COGES : nom, prénom, contact <input id="cq_pres" type="text"></label><label>Date de réception <input id="cq_recu" type="date"></label><label>Gestionnaire : nom, prénom, contact <input id="cq_gest" type="text"></label></div>
 <div style="height:60px"></div>
 </div>
 <div id="tx" hidden>
@@ -2250,6 +2279,106 @@ function cPdf(){
 }
 $('c_pdf').onclick=()=>livrePdf(cPdf(),'Cantine scolaire '+($('c_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
 
+/* ---------- cantine : fiche trimestrielle (MEN/A/EP/PLN/DAGE) ---------- */
+const FQ_QD=['Céréales','Super céréale','Légumineuses','Huile','Sucre','Sel','Autres'],FQ_QK=['a','b','c','d'],
+ FQ_QH=['Reliquat du trimestre précédent : A','Quantité livrée (Entrée) : B','Quantité utilisée (Sorties) : C','Quantité perdue (Pertes) : D','Stock en fin de trimestre : A+B-C-D=T'],
+ FQ_QA=['JE S1','JE S2','CI','CP','CE1','CE2','CM1','CM2','Secondaires'],FQ_QG=[['g','Garçons'],['f','Filles']],
+ FQ_QP=[['0','Présences — Garçons'],['1','Présences — Filles'],['a0','Absences — Garçons'],['a1','Absences — Filles'],['2','Présences des enseignants'],['a2','Absences des enseignants']],
+ FQ_QPER=['Octobre - Décembre','Janvier - Mars','Avril - Juin'],FQ_QMOIS=[['Octobre','Novembre','Décembre'],['Janvier','Février','Mars'],['Avril','Mai','Juin']],
+ FQ_QC=['Partenaires','Nature de la contribution','Montant estimatif','Utilisation faite'];
+(function(){const inp=(id,nom,num)=>`<input id="${id}" aria-label="${nom}"${num?' type="number" min="0" step="any" inputmode="decimal"':''}>`;
+ $('cq_stock').innerHTML=FQ_QD.map((d,i)=>`<tr><td><b>${d}</b></td>${FQ_QK.map((k,j)=>`<td>${inp(`cq_s${i}${k}`,d+' '+FQ_QH[j],1)}</td>`).join('')}<td class="r" id="cq_t${i}"></td></tr>`).join('');
+ $('cq_contrib').innerHTML=[0,1,2,3].map(i=>`<tr>${FQ_QC.map((t,j)=>`<td>${inp(`cq_p${i}_${j}`,t+' '+(i+1))}</td>`).join('')}</tr>`).join('');
+ $('cq_abs').innerHTML=FQ_QA.map((c,i)=>FQ_QG.map(([g,G],n)=>`<tr>${n?'':`<td rowspan="2"><b>${c}</b></td>`}<td>${G}</td>${[1,2,3].map(m=>`<td>${inp(`cq_a${i}${g}${m}`,c+' '+G+' mois '+m,1)}</td>`).join('')}<td class="r" id="cq_at${i}${g}"></td></tr>`).join('')).join('')
+  +FQ_QG.map(([g,G],n)=>`<tr>${n?'':'<td rowspan="2"><b>Total</b></td>'}<td>${G}</td>${[1,2,3,4].map(m=>`<td class="r" id="cq_tot${g}${m}"></td>`).join('')}</tr>`).join('');
+ $('cq_pct').innerHTML=FQ_QP.map(([k,t])=>`<tr><td><b>${t}</b></td>${[1,2,3].map(m=>k[0]==='a'?`<td class="r" id="cq_pc${k}_${m}"></td>`:`<td>${inp(`cq_pc${k}_${m}`,t+' mois '+m,1)}</td>`).join('')}<td class="r" id="cq_pm${k}"></td></tr>`).join('')})();
+const fqIds=()=>[...$('cq').querySelectorAll('input[id]')];
+const fqState=()=>{const s={};fqIds().forEach(e=>s[e.id]=e.type==='checkbox'||e.type==='radio'?(e.checked?'1':''):e.value);return s};
+const fqPer=()=>[0,1,2].find(i=>$('cq_per'+i).checked);
+const fqVal=id=>{const t=$(id).value.replace(',','.');return t===''?null:parseFloat(t)||0};
+const fqSomme=ids=>{const v=ids.map(fqVal).filter(x=>x!==null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)*1000)/1000:null};
+const fqT=i=>{if(FQ_QK.every(k=>fqVal(`cq_s${i}${k}`)===null))return null;const [a,b,c,d]=FQ_QK.map(k=>fqVal(`cq_s${i}${k}`)||0);return Math.round((a+b-c-d)*1000)/1000};
+const fqTxt=v=>v===null?'':cFmt(v);
+function fqRefresh(){const err=[];
+ FQ_QD.forEach((d,i)=>{const t=fqT(i);$('cq_t'+i).textContent=fqTxt(t);if(t<0)err.push('⚠ '+d+' : le stock de fin du trimestre est négatif.')});
+ FQ_QG.forEach(([g])=>{FQ_QA.forEach((c,i)=>$(`cq_at${i}${g}`).textContent=fqTxt(fqSomme([1,2,3].map(m=>`cq_a${i}${g}${m}`))));
+  [1,2,3].forEach(m=>$(`cq_tot${g}${m}`).textContent=fqTxt(fqSomme(FQ_QA.map((c,i)=>`cq_a${i}${g}${m}`))));
+  $(`cq_tot${g}4`).textContent=fqTxt(fqSomme(FQ_QA.flatMap((c,i)=>[1,2,3].map(m=>`cq_a${i}${g}${m}`))))});
+ ['0','1','2'].forEach(k=>{const P=[];[1,2,3].forEach(m=>{const v=fqVal(`cq_pc${k}_${m}`);if(v!==null){P.push(v);if(v>100)err.push('⚠ Un pourcentage de présence dépasse 100.')}$(`cq_pca${k}_${m}`).textContent=v===null?'':cFmt(Math.round((100-v)*100)/100)});
+  const moy=P.length?Math.round(P.reduce((a,b)=>a+b,0)/P.length*100)/100:null;$('cq_pm'+k).textContent=fqTxt(moy);$('cq_pma'+k).textContent=moy===null?'':cFmt(Math.round((100-moy)*100)/100)});
+ const p=fqPer();[1,2,3].forEach(m=>{const n=p===undefined?'Mois '+m:FQ_QMOIS[p][m-1];document.querySelectorAll('#cq .qm'+m).forEach(e=>e.textContent=n)});
+ $('cq_msg').textContent=[...new Set(err)].join('\n')}
+const fqCle=()=>'cq_brouillon_'+cur.uid;
+const fqDraft=()=>{try{localStorage.setItem(fqCle(),JSON.stringify(fqState()))}catch(e){}};
+const fqLoad=s=>{fqIds().forEach(e=>{if(e.type==='checkbox'||e.type==='radio')e.checked=s[e.id]==='1';else e.value=s[e.id]??''});fqRefresh()};
+const fqMenu=()=>{const l=$('cq_list');l.length=0;l.add(new Option('Fiches enregistrées…',''));Object.keys(mem.cq).forEach(m=>l.add(new Option(m,m)))};
+function fqOuvre(){let dr=null;try{dr=JSON.parse(localStorage.getItem(fqCle()))}catch(e){}
+ fqLoad(dr||{});fqMenu();const h=lData.h||{};
+ /* l'en-tête vient du Dossier école ; il reste modifiable */
+ [['cq_ecole',$('c_ecole').value||h.ecole||homeUser?.d?.ecole],['cq_dren',h.dren],['cq_iep',$('c_icep').value||h.icep],['cq_annee',h.annee]].forEach(([id,v])=>{if(!$(id).value)$(id).value=v||''});
+ nav('cq')}
+$('cq_go').onclick=fqOuvre;
+$('cq_back').onclick=()=>nav('cs');
+$('cq').addEventListener('input',e=>{if(e.target.id==='cq_list')return;fqRefresh();fqDraft()});
+$('cq_save').onclick=async()=>{const a=$('cq_annee').value.trim(),p=fqPer();if(!a||p===undefined)return say('Indiquez l\'année scolaire et la période.');
+ const m=FQ_QPER[p]+' '+a;if(mem.cq[m]&&!await sure('Remplacer la fiche « '+m+' » ?'))return;
+ try{const s=fqState();const ok=await cloudSave('CQ '+m,s);mem.cq[m]=s;fqMenu();say(enregistre('Fiche enregistrée',ok))}catch(e){denied(e)}};
+$('cq_list').onchange=async e=>{const s=mem.cq[e.target.value];e.target.value='';
+ if(s&&await sure('Ouvrir cette fiche ? La saisie non enregistrée sera remplacée.')){fqLoad(s);fqDraft()}};
+$('cq_new').onclick=async()=>{if(!await sure('Nouveau trimestre ? Le stock de fin devient le reliquat ; les quantités, absences et pourcentages sont effacés. Enregistrez d\'abord la fiche actuelle.'))return;
+ const s=fqState(),p=fqPer(),n={};
+ ['cq_annee','cq_dren','cq_iep','cq_commune','cq_ecole','cq_code','cq_te','cq_tp','cq_ta','cq_rs','cq_rn','cq_ra','cq_dir','cq_pres','cq_gest'].forEach(k=>n[k]=s[k]);
+ FQ_QD.forEach((d,i)=>{const t=fqT(i);n[`cq_s${i}a`]=t===null?'':String(t)});
+ if(p!==undefined&&p<2)n['cq_per'+(p+1)]='1';
+ fqLoad(n);fqDraft()};
+function fqPdf(){
+ const W=595,H=842,M=30,U=W-2*M,pages=[];let c='0.5 w\n',y=34;
+ const v=id=>$(id).value.trim(),p=fqPer(),mois=[1,2,3].map(m=>p===undefined?'Mois '+m:FQ_QMOIS[p][m-1]);
+ const net=t=>String(t??'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/œ/g,'oe').replace(/[–—]/g,'-');
+ const e2=t=>net(t).replace(/[\\()]/g,'\\$&').replace(/[^\x20-\xff]/g,'?');
+ const tw=(t,z)=>[...net(t)].reduce((a,h)=>a+(/\d/.test(h)?.556:/[ .,:;'|!il\/()]/.test(h)?.3:/[A-ZÀ-Ü]/.test(h)?.7:/[mw]/.test(h)?.82:.52),0)*z;
+ const text=(t,x,yy,z,b)=>{c+=`BT /F${b?2:1} ${z} Tf ${x.toFixed(1)} ${(H-yy).toFixed(1)} Td (${e2(t)}) Tj ET\n`};
+ const centre=(t,yy,z,b)=>text(t,(W-tw(t,z))/2,yy,z,b);
+ const rect=(x,yy,w,h)=>{c+=`${x.toFixed(1)} ${(H-yy-h).toFixed(1)} ${w.toFixed(1)} ${h} re S\n`};
+ /* une ligne de tableau ; le texte est réduit s'il dépasse sa case, \n fait deux lignes */
+ const ligne=(cells,w,h,gras,z=8.5)=>{let x=M;cells.forEach((t,i)=>{rect(x,y,w[i],h);const L=String(t).split('\n');L.forEach((l,k)=>{if(!l)return;const s=Math.min(z,(w[i]-5)/tw(l,1));text(l,i?x+(w[i]-tw(l,s))/2:x+3,y+h/2+3+(k-(L.length-1)/2)*(s+1),s,gras)});x+=w[i]});y+=h};
+ const coche=(t,id,x,yy)=>{text(t,x,yy,9,0);const bx=x+tw(t,9)+6;rect(bx,yy-8,9,9);if($(id).checked){c+=`${bx+1.5} ${H-yy+2.5} m ${bx+7.5} ${H-yy+8.5} l ${bx+1.5} ${H-yy+8.5} m ${bx+7.5} ${H-yy+2.5} l S\n`}return bx+24};
+ const pts=(id,n)=>v(id)||'.'.repeat(n);
+ const titre=()=>{const t='MEN/A/EP/PLN/DAGE/ECOLES À CANTINE';text(t,W-M-tw(t,9),y,9,1)};
+ titre();y+=10;rect(M,y,U,30);text('D3/3 F3/3',M+5,y+12,9,0);centre('FICHE TRIMESTRIELLE',y+13,11,1);centre('(À transmettre à l\'IEPP/IEFA/IESG au plus tard le 10 du mois suivant la fin du trimestre)',y+25,8,0);y+=46;
+ text('DREP/A/PLN/EC - DREN/A/EP/PLN : '+pts('cq_dren',24),M,y,9,0);text('Année scolaire : '+pts('cq_annee',18),M+340,y,9,0);y+=14;
+ text('IEP : IEPP/IEFA/IESG : '+pts('cq_iep',34),M,y,9,0);text('Commune : '+pts('cq_commune',30),M+340,y,9,0);y+=14;
+ text('École de : '+pts('cq_ecole',34),M,y,9,0);text('Code administratif : '+pts('cq_code',20),M+340,y,9,0);y+=16;
+ let x=M;text('Type cantine :',x,y,9,1);x+=68;x=coche('État','cq_te',x,y);x=coche('Appui PAM','cq_tp',x,y);coche('Appui autres partenaires','cq_ta',x,y);y+=15;
+ x=M;text('Régime :',x,y,9,1);x+=68;x=coche('Sédentaire','cq_rs',x,y);x=coche('Nomade','cq_rn',x,y);coche('Autres','cq_ra',x,y);y+=15;
+ x=M;text('Période du :',x,y,9,1);x+=68;FQ_QPER.forEach((t,i)=>x=coche(t,'cq_per'+i,x,y));y+=17;
+ text('1) Suivi trimestriel des stocks des vivres',M,y,9.5,1);y+=5;
+ const ws=[85,90,90,90,80,100];
+ ligne(['En kilogramme','Reliquat du trimestre\nprécédent : A','Quantité livrée pdt le\ntrimestre (Entrée) : B','Quantité utilisée pdt le\ntrimestre (Sorties) : C','Quantité perdue\n(Pertes) : D','Stock en fin de\ntrimestre : A+B-C-D=T'],ws,26,1,8);
+ FQ_QD.forEach((d,i)=>ligne([d,...FQ_QK.map(k=>fqTxt(fqVal(`cq_s${i}${k}`))),$('cq_t'+i).textContent],ws,13.5));y+=12;
+ [['Nombre de jours de cantine dans le dernier mois du trimestre : ','cq_j1'],['Nombre de jours de classe dans le dernier mois du trimestre : ','cq_j2'],['Nombre de jours de cantine dans le trimestre écoulé : ','cq_j3']].forEach(([l,id])=>{text(l+v(id),M,y,9,0);y+=12});y+=6;
+ text('2) Contribution des autres partenaires (Communautés, ONGs, privés...)',M,y,9.5,1);y+=5;
+ const wc=[135,140,120,140];ligne(['Partenaires','Nature de la contribution','Montant estimatif de la\ncontribution','Utilisation faite de la\ncontribution'],wc,24,1,8);
+ [0,1,2,3].forEach(i=>ligne(FQ_QC.map((t,j)=>v(`cq_p${i}_${j}`)),wc,13.5));y+=16;
+ text('3) Nombre de demi-journées d\'absences des élèves du trimestre écoulé',M,y,9.5,1);y+=5;
+ const wa=[80,75,95,95,95,95];ligne(['Par classe','Par sexe',...mois.map((m,i)=>'Mois '+(i+1)+' : '+m),'Total'],wa,15,1);
+ const paire=(nom,cases)=>{const h=12.5,y0=y;rect(M,y0,wa[0],h*2);text(nom,M+3,y0+h+3,8.5,1);
+  cases.forEach(([G,vals])=>{let xx=M+wa[0];[G,...vals].forEach((t,i)=>{rect(xx,y,wa[i+1],h);if(t)text(t,i?xx+(wa[i+1]-tw(t,8.5))/2:xx+3,y+9,8.5,0);xx+=wa[i+1]});y+=h})};
+ FQ_QA.forEach((n,i)=>paire(n,FQ_QG.map(([g,G])=>[G,[...[1,2,3].map(m=>fqTxt(fqVal(`cq_a${i}${g}${m}`))),$(`cq_at${i}${g}`).textContent]])));
+ paire('Total',FQ_QG.map(([g,G])=>[G,[1,2,3,4].map(m=>$(`cq_tot${g}${m}`).textContent)]));y+=14;
+ text('Pourcentage de présences et d\'absences durant le trimestre (voir page suivante)',M,y,9,1);
+ pages.push(c);c='0.5 w\n';y=40;titre();y+=30;
+ const wp=[175,90,90,90,90];ligne(['Pourcentage (%)',...mois,'% moyen'],wp,20,1);
+ FQ_QP.forEach(([k,t])=>ligne([t,...[1,2,3].map(m=>{const e=$(`cq_pc${k}_${m}`);return e.tagName==='INPUT'?fqTxt(fqVal(e.id)):e.textContent}),$('cq_pm'+k).textContent],wp,17));y+=30;
+ const d=v('cq_date');text('Date de remplissage : '+(d?fDate(d):'....../....../..........'),M,y,10,0);y+=34;
+ text('Directeur(trice) d\'école',M,y,10,1);text('Président(e) du CGDES/COGES',M+290,y,10,1);y+=13;
+ text('(nom, prénom, contact, signature)',M,y,8,0);text('(nom, prénom, contact et signature)',M+290,y,8,0);y+=18;
+ text(v('cq_dir'),M,y,10,0);text(v('cq_pres'),M+290,y,10,0);y+=90;
+ text('Date de réception par le/la Gestionnaire : '+(v('cq_recu')?fDate(v('cq_recu')):'....../....../..........'),M,y,10,0);y+=16;
+ text('Gestionnaire (nom, prénom, contact et signature) : '+v('cq_gest'),M,y,10,0);
+ pages.push(c);return pdfBlobN(pages,W,H)}
+$('cq_pdf').onclick=()=>livrePdf(fqPdf(),'Cantine fiche trimestrielle '+((fqPer()===undefined?'':FQ_QPER[fqPer()]+' ')+$('cq_annee').value).replace(/[^\p{L}\d\- ]/gu,' ').trim()+'.pdf');
+
 /* ---------- suivi du temps scolaire des enseignants du secteur pédagogique ---------- */
 const QN=50,QI=['ec','hf','tsu','fc','de'],QV=['du','pe','ef','c1','c2','c3','c4','c5'],QH=['dren','dden','iepp','sp','annee','mois','date','dir','cgdes'];
 const qIds=[...QH.map(k=>'q_'+k),...Array.from({length:QN},(_,n)=>[...QI,...QV].map(k=>`q${n}_${k}`)).flat()];
@@ -2740,7 +2869,7 @@ $('p_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!
 const gate=$('gate');
 /* navigation : un seul écran à la fois */
 let homeUser=null;
-function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cg','el','sa','abs','dire','ens','prof','par','parent','bl','admin','bfb'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
+function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cq','cg','el','sa','abs','dire','ens','prof','par','parent','bl','admin','bfb'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
 function homeStats(){
  if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
  $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
@@ -2802,7 +2931,7 @@ const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
 const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
 const isInternal=m=>String(m||'').endsWith(DOM);
 const MSG={'auth/invalid-credential':'Numéro ou code secret incorrect.','auth/wrong-password':'Numéro ou code secret incorrect.','auth/user-not-found':'Numéro ou code secret incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Code secret trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre code secret.'};
-let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},sa:{},ab:{},bl:{},bf:{}};
+let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cq:{},cg:{},el:{},sa:{},ab:{},bl:{},bf:{}};
 
 function authScreen(mode,legacy){
  const reg=mode==='register';
@@ -2895,9 +3024,9 @@ async function startApp(u,d,M){
  gate.hidden=true;homeUser={u,d};nav('home');
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
- mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cg:{},el:{},sa:{},ab:{},bl:{},bf:{}};
+ mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cq:{},cg:{},el:{},sa:{},ab:{},bl:{},bf:{}};
  try{
-  (await M).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BF '))mem.bf[m.slice(3)]=v.state;else if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('SA '))mem.sa[m.slice(3)]=v.state;else if(m.startsWith('AB '))mem.ab[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
+  (await M).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BF '))mem.bf[m.slice(3)]=v.state;else if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('SA '))mem.sa[m.slice(3)]=v.state;else if(m.startsWith('AB '))mem.ab[m.slice(3)]=v.state;else if(m.startsWith('CQ '))mem.cq[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
@@ -2926,10 +3055,10 @@ $('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='
  if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
 $('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
  C.forEach(c=>['j','ag','af'].forEach(k=>$(c+'_'+k).value=''));$('mois').value='';$('date').value='';$('all').value='';refresh();saveDraft()};
-$('exp').onclick=()=>{if(bloque())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cg:mem.cg,el:mem.el,sa:mem.sa,bf:mem.bf,ab:mem.ab,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
+$('exp').onclick=()=>{if(bloque())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cq:mem.cq,cg:mem.cg,el:mem.el,sa:mem.sa,bf:mem.bf,ab:mem.ab,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
 $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  f.text().then(async x=>{const d=JSON.parse(x);if(!d.months||!d.draft)throw 0;
-  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.bf||{}){await cloudSave('BF '+m,d.bf[m]);mem.bf[m]=d.bf[m]}for(const m in d.sa||{}){await cloudSave('SA '+m,d.sa[m]);mem.sa[m]=d.sa[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
+  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.cq||{}){await cloudSave('CQ '+m,d.cq[m]);mem.cq[m]=d.cq[m]}for(const m in d.bf||{}){await cloudSave('BF '+m,d.bf[m]);mem.bf[m]=d.bf[m]}for(const m in d.sa||{}){await cloudSave('SA '+m,d.sa[m]);mem.sa[m]=d.sa[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
   menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();bfMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
 /* ---------- BURKINA FASO : bulletin de notes CP2 ---------- */
