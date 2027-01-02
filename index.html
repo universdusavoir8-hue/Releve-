@@ -268,7 +268,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.90</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.91</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -439,12 +439,18 @@ details.cp-carte{max-width:100%}
 </div>
 <div id="fa" hidden>
 <div class="bar noprint"><button type="button" id="fa_back" class="sec">← Tableau de bord</button><button type="button" id="fa_save">Enregistrer le bulletin</button><select id="fa_list"></select><button type="button" id="fa_new" class="sec">Autre élève</button><button type="button" id="fa_pdf">📄 Télécharger le PDF</button></div>
+<img id="fa_arm" alt="Armoiries de la République du Niger" style="display:block;width:120px;margin:0 auto">
 <h2>Bulletin franco-arabe</h2>
 <div class="head"><label>Année scolaire <input id="fa_annee"></label><label>École <input id="fa_ecole"></label><label>Classe <select id="fa_cl"></select></label><label>Cours <input id="fa_cours"></label><label>Nom de l'élève <input id="fa_eleve" list="fa_eleves"></label><datalist id="fa_eleves"></datalist><label>Effectif <input id="fa_eff" inputmode="numeric"></label><label>Tenu par <input id="fa_maitre"></label><label>Mois, 1re évaluation <input id="fa_mois0"></label><label>Mois, 2e évaluation <input id="fa_mois1"></label><label>Mois, 3e évaluation <input id="fa_mois2"></label></div>
-<p style="font-size:13px">Colonnes : 1re, 2e et 3e évaluation, en français et en arabe. Total et moyenne se calculent seuls.</p>
+<fieldset><legend>Notes de toute la classe par Excel</legend>
+<label>Évaluation <select id="fa_ev"><option value="0">Première évaluation</option><option value="1">Deuxième évaluation</option><option value="2">Troisième évaluation</option></select></label>
+<div class="bar"><button type="button" id="fa_mod" class="sec">⬇️ Modèle Excel de la classe</button><button type="button" id="fa_imp">📥 Importer le fichier Excel</button></div>
+<input type="file" id="fa_xl" accept=".xlsx,.csv" hidden></fieldset>
+<p style="font-size:13px">Total, moyenne et rangs se calculent seuls. Les rangs comparent les bulletins enregistrés du même cours.</p>
 <div class="wrap"><table id="fa_tab"><thead><tr><th rowspan="2">Matières</th><th colspan="2">1re éval.</th><th colspan="2">2e éval.</th><th colspan="2">3e éval.</th></tr><tr><th>Français</th><th>Arabe</th><th>Français</th><th>Arabe</th><th>Français</th><th>Arabe</th></tr></thead><tbody id="fa_body"></tbody></table></div>
 <p id="fa_gen" style="font-weight:bold"></p>
-<div class="head"><label>Rang <input id="fa_rang"></label><label>Admis au <input id="fa_admis"></label><label>Double la classe de <input id="fa_double"></label><label>Exclu pour <input id="fa_exclu"></label></div>
+<span id="fa_rang" hidden></span>
+<div class="head"><label>Admis au <input id="fa_admis"></label><label>Double la classe de <input id="fa_double"></label><label>Exclu pour <input id="fa_exclu"></label></div>
 <label class="cp-zone">Appréciation du directeur<textarea id="fa_appr" rows="3" maxlength="300"></textarea></label>
 <div style="height:60px"></div>
 </div>
@@ -2422,17 +2428,24 @@ const BFA_MAT=[['Lecture','القراءة'],['Langage','محادثة'],['Vocabul
  $('fa_body').innerHTML=BFA_MAT.map(([l,ar],i)=>ligne(l,ar,champs('n'+i,l,1))).join('')
   +ligne('Total','مجموع',BFA_C.map(j=>`<td class="r" id="fa_tot${j}"></td>`).join(''))
   +ligne('Moyenne','معدل',BFA_C.map(j=>`<td class="r" id="fa_moy${j}"></td>`).join(''))
-  +ligne('Morale','',champs('mor','Morale'))+ligne('Rang de matière','رتبة',champs('rgm','Rang'))})();
+  +ligne('Morale','',champs('mor','Morale'))+ligne('Rang de matière','رتبة',BFA_C.map(j=>`<td class="r" id="fa_rgm_${j}"></td>`).join(''))})();
 const bfaIds=()=>[...$('fa').querySelectorAll('input[id],textarea[id]')];
 const bfaState=()=>{const s={};bfaIds().forEach(e=>s[e.id]=e.value);s.fa_cl=$('fa_cl').value;return s};
-const bfaNote=id=>{const t=$(id).value.trim().replace(',','.');return t===''||isNaN(t)?null:+t};
 const bfaNb=v=>v===null?'':String(Math.round(v*100)/100).replace('.',',');
-const bfaNotes=j=>BFA_MAT.map((m,i)=>bfaNote(`fa_n${i}_${j}`)).filter(v=>v!==null);
-const bfaTot=j=>{const L=bfaNotes(j);return L.length?L.reduce((a,b)=>a+b,0):null};
-const bfaMoy=j=>{const L=bfaNotes(j);return L.length?bfaTot(j)/L.length:null};
-const bfaGen=()=>{const L=BFA_C.map(bfaMoy).filter(v=>v!==null);return L.length?L.reduce((a,b)=>a+b,0)/L.length:null};
-function bfaRefresh(){BFA_C.forEach(j=>{$('fa_tot'+j).textContent=bfaNb(bfaTot(j));$('fa_moy'+j).textContent=bfaNb(bfaMoy(j))});
- $('fa_gen').textContent='Moyenne générale : '+(bfaNb(bfaGen())||'—')}
+const bfaNote=t=>{t=String(t??'').trim().replace(',','.');return t===''||isNaN(t)?null:+t};
+const bfaNotes=(s,j)=>BFA_MAT.map((m,i)=>bfaNote(s[`fa_n${i}_${j}`])).filter(v=>v!==null);
+const bfaTot=(s,j)=>{const L=bfaNotes(s,j);return L.length?L.reduce((a,b)=>a+b,0):null};
+const bfaMoy=(s,j)=>{const L=bfaNotes(s,j);return L.length?bfaTot(s,j)/L.length:null};
+const bfaGen=s=>{const L=BFA_C.map(j=>bfaMoy(s,j)).filter(v=>v!==null);return L.length?L.reduce((a,b)=>a+b,0)/L.length:null};
+const bfaNom=s=>String(s.fa_eleve||'').trim().toUpperCase();
+/* les autres élèves de la même année et du même cours, plus celui affiché */
+const bfaGroupe=s=>[...Object.values(mem.fa).filter(x=>x.fa_annee===s.fa_annee&&x.fa_cours===s.fa_cours&&bfaNom(x)!==bfaNom(s)),s];
+function bfaRang(groupe,s,f){const v=f(s);if(v===null)return '';const L=groupe.map(f).filter(x=>x!==null);
+ const r=1+L.filter(x=>x>v+1e-9).length,ex=L.filter(x=>Math.abs(x-v)<=1e-9).length>1;return (r===1?'1er':r+'e')+(ex?' ex':'')}
+function bfaRefresh(){const s=bfaState(),G=bfaGroupe(s);
+ BFA_C.forEach(j=>{$('fa_tot'+j).textContent=bfaNb(bfaTot(s,j));$('fa_moy'+j).textContent=bfaNb(bfaMoy(s,j));$('fa_rgm_'+j).textContent=bfaRang(G,s,x=>bfaMoy(x,j))});
+ const r=bfaRang(G,s,bfaGen),n=G.filter(x=>bfaGen(x)!==null).length;$('fa_rang').textContent=r;
+ $('fa_gen').textContent='Moyenne générale : '+(bfaNb(bfaGen(s))||'—')+(r?' — Rang général : '+r+' sur '+n:'')}
 const bfaCle=()=>'fa_brouillon_'+cur.uid;
 const bfaDraft=()=>{try{localStorage.setItem(bfaCle(),JSON.stringify(bfaState()))}catch(e){}};
 function bfaEleves(){const d=$('fa_eleves');d.textContent='';(lData.classes?.[$('fa_cl').value]||[]).filter(lFull).forEach(r=>{const o=document.createElement('option');o.value=r.n;d.appendChild(o)})}
@@ -2440,7 +2453,7 @@ function bfaLoad(s){bfaIds().forEach(e=>e.value=s[e.id]??'');if(s.fa_cl&&[...$('
 const bfaMenu=()=>{const l=$('fa_list');l.length=0;l.add(new Option('Bulletins enregistrés…',''));Object.keys(mem.fa).sort().forEach(m=>l.add(new Option(m,m)))};
 function bfaEntete(){const h=lData.h||{},c=$('fa_cl').value,n=(lData.classes?.[c]||[]).filter(lFull).length;
  [['fa_annee',h.annee],['fa_ecole',h.ecole||homeUser?.d?.ecole],['fa_cours',c],['fa_eff',n||'']].forEach(([id,v])=>{if(!$(id).value)$(id).value=v||''})}
-function bfaOuvre(){const s=$('fa_cl');s.length=0;lNames().forEach(c=>s.add(new Option(c,c)));
+function bfaOuvre(){$('fa_arm').src=$('f_arm').src;const s=$('fa_cl');s.length=0;lNames().forEach(c=>s.add(new Option(c,c)));
  let dr=null;try{dr=JSON.parse(localStorage.getItem(bfaCle()))}catch(e){}
  bfaLoad(dr||{});bfaEntete();bfaMenu();nav('fa')}
 $('h_fa').onclick=bfaOuvre;$('fa_back').onclick=()=>nav('home');
@@ -2465,8 +2478,9 @@ function bfaPdf(){
  const pts=(id,n)=>v(id)||'.'.repeat(n);
  const M=20;
  txt('ANNÉE SCOLAIRE : '+pts('fa_annee',20),W/2,18,13,{b:1,a:'center'});
- txt('ÉCOLE : '+pts('fa_ecole',40),M,38,10,{b:1,max:360});txt('ÉLÈVE : '+pts('fa_eleve',50),W-M-380,38,10,{b:1,max:380});
- txt('COURS : '+pts('fa_cours',14),M,57,10);txt('EFF : '+pts('fa_eff',10),M+190,57,10);txt('Tenu par : '+pts('fa_maitre',60),M+330,57,10,{max:470});
+ const arm=$('f_arm');if(arm.complete&&arm.naturalWidth)g.drawImage(arm,M,8,80,80*arm.naturalHeight/arm.naturalWidth);
+ txt('ÉCOLE : '+pts('fa_ecole',40),M+92,38,10,{b:1,max:300});txt('ÉLÈVE : '+pts('fa_eleve',50),W-M-380,38,10,{b:1,max:380});
+ txt('COURS : '+pts('fa_cours',14),M+92,57,10,{max:115});txt('EFF : '+pts('fa_eff',10),M+215,57,10);txt('Tenu par : '+pts('fa_maitre',60),M+330,57,10,{max:470});
  const X=[M];[108,82,56,56,56,56,56,56,66,130,80].forEach(w=>X.push(X[X.length-1]+w));
  const T=70,h1=22,h=17.4;
  box(X[0],T,X[1]-X[0],h1,'Périodes',{a:'left',b:1});box(X[1],T,X[2]-X[1],h1,'');
@@ -2477,7 +2491,7 @@ function bfaPdf(){
  ligne('Matières','المواد',j=>j%2?'Arabe':'Français',1);
  BFA_MAT.forEach(([l,ar],i)=>ligne(l,ar||'-------',j=>v(`fa_n${i}_${j}`)));
  ligne('Total','مجموع',j=>el('fa_tot'+j),1);ligne('Moyenne','معدل',j=>el('fa_moy'+j),1);
- ligne('Morale','',j=>v('fa_mor_'+j));ligne('Rang de matière','رتبة',j=>v('fa_rgm_'+j));
+ ligne('Morale','',j=>v('fa_mor_'+j));ligne('Rang de matière','رتبة',j=>el('fa_rgm_'+j));
  [['Admis au : ','fa_admis'],['Double la classe de : ','fa_double'],['Exclu pour : ','fa_exclu']].forEach(([l,id])=>{box(X[0],y,X[9]-X[0],h,l+v(id),{a:'left',b:1});y+=h});
  const bas=y;
  /* colonne de droite : mois, visas, moyenne, rang, appréciation */
@@ -2485,14 +2499,41 @@ function bfaPdf(){
  [4,5,6].forEach((n,i)=>{const [yy,hh]=bloc(n);box(X[8],yy,66,hh);txt(v('fa_mois'+i),X[8]+33,yy+hh/2,9,{a:'center',max:60});
   box(X[9],yy,130,hh);txt(BFA_EV[i],X[9]+65,yy+9,9,{b:1,a:'center'});box(X[10],yy,80,hh)});
  const plein=(yy,hh)=>box(X[9],yy,210,hh);
- let [a,b]=bloc(3);plein(a,b);txt('Moyenne : '+(bfaNb(bfaGen())||'..............'),X[9]+105,a+b/2,11,{b:1,a:'center'});
- [a,b]=bloc(3);plein(a,b);txt('Rang : '+pts('fa_rang',18),X[9]+105,a+b/2,11,{b:1,a:'center',max:200});
+ let [a,b]=bloc(3);plein(a,b);txt('Moyenne : '+(bfaNb(bfaGen(bfaState()))||'..............'),X[9]+105,a+b/2,11,{b:1,a:'center'});
+ [a,b]=bloc(3);plein(a,b);txt('Rang général : '+(el('fa_rang')||'..............'),X[9]+105,a+b/2,11,{b:1,a:'center',max:200});
  box(X[8],y0+15*h,66,bas-(y0+15*h)-3*h);
  a=r;plein(a,bas-a);txt('Visa et appréciation du directeur',X[9]+105,a+11,10,{b:1,a:'center'});
  let yy=a+27,l='';g.font='10px Arial, sans-serif';
  v('fa_appr').split(/\s+/).forEach(m=>{if(l&&g.measureText(l+' '+m).width>196){txt(l,X[9]+7,yy,10,{max:196});yy+=13;l=m}else l=l?l+' '+m:m});txt(l,X[9]+7,yy,10,{max:196});
  const img={data:atob(cv.toDataURL('image/jpeg',.9).split(',')[1]),w:cv.width,h:cv.height};
  return pdfBlobN([`q ${W} 0 0 ${H} 0 0 cm /Im1 Do Q\n`],W,H,img)}
+/* notes de la classe par Excel : une colonne par matière et par langue */
+const bfaCols=()=>{const vu={};return [...BFA_MAT.map(([l],i)=>{vu[l]=(vu[l]||0)+1;return [vu[l]>1?l+' '+vu[l]:l,'n'+i+'_']}),['Morale','mor_']]
+ .flatMap(([l,id])=>[[l+' (Français)',id,0],[l+' (Arabe)',id,1]])};
+$('fa_mod').onclick=()=>{if(bloque())return;const c=$('fa_cl').value,E=(lData.classes?.[c]||[]).filter(lFull);
+ const H=['N°','Noms et prénoms',...bfaCols().map(x=>x[0])];
+ const cell=(v,st)=>v===''?`<c${st}/>`:typeof v==='number'?`<c${st}><v>${v}</v></c>`:`<c t="inlineStr"${st}><is><t>${esc(v)}</t></is></c>`;
+ const rows=[H,...Array.from({length:E.length||60},(_,i)=>[i+1,E[i]?.n||'',...bfaCols().map(()=>'')])];
+ const sheet=`<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane xSplit="2" ySplit="1" topLeftCell="C2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>${H.map((h,i)=>`<col min="${i+1}" max="${i+1}" width="${i===0?6:i===1?32:22}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r,i)=>`<row>${r.map(v=>cell(v,i?'':' s="1"')).join('')}</row>`).join('')}</sheetData></worksheet>`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(classeur(sheet,'Notes'));a.download='Notes franco-arabe '+c.replace(/[^\p{L}\d\- ]/gu,'')+'.xlsx';document.body.appendChild(a);a.click();a.remove()};
+$('fa_imp').onclick=()=>{if(!$('fa_annee').value.trim()||!$('fa_cours').value.trim())return say('Indiquez d\'abord l\'année scolaire et le cours.');$('fa_xl').click()};
+$('fa_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ let R;try{R=await readRows(f)}catch(e){console.error(e);return say('Impossible de lire ce fichier. Choisissez un fichier Excel (.xlsx) ou CSV.')}
+ const net=t=>nz(String(t??'')).replace(/\s+/g,' ').trim(),hi=R.findIndex(r=>r.some(c=>/^NOMS?\b/.test(net(c))));
+ if(hi<0)return say('Colonne « Noms et prénoms » introuvable. Utilisez le modèle Excel.');
+ const H=R[hi].map(net),cn=H.findIndex(h=>/^NOMS?\b/.test(h)),K=bfaCols().map(([l,id,lang])=>({id,lang,c:H.indexOf(net(l))})).filter(k=>k.c>=0);
+ const L=R.slice(hi+1).filter(r=>String(r[cn]??'').trim()&&K.some(k=>String(r[k.c]??'').trim()!==''));
+ if(!L.length)return say('Aucune note trouvée dans ce fichier. Utilisez le modèle Excel.');
+ const ev0=+$('fa_ev').value,s=bfaState(),a=s.fa_annee.trim(),cours=s.fa_cours.trim();
+ if(!await sure('Importer les notes de '+L.length+' élève(s) pour la '+$('fa_ev').selectedOptions[0].text.toLowerCase()+' ('+cours+') ? Les bulletins sont enregistrés.'))return;
+ let n=0,ok=true,dernier=null;
+ try{for(const r of L){const nom=String(r[cn]).trim(),m=[a,cours,nom].join(' - ').replace(/\//g,'-');
+   const x={...(mem.fa[m]||{}),fa_annee:s.fa_annee,fa_ecole:s.fa_ecole,fa_cours:s.fa_cours,fa_cl:s.fa_cl,fa_eleve:nom,fa_eff:s.fa_eff};
+   ['fa_maitre','fa_mois0','fa_mois1','fa_mois2'].forEach(k=>{if(s[k])x[k]=s[k]});
+   K.forEach(k=>{const t=String(r[k.c]??'').trim();if(t!=='')x['fa_'+k.id+(2*ev0+k.lang)]=t});
+   ok=await cloudSave('FA '+m,x)&&ok;mem.fa[m]=x;dernier=x;n++}}
+ catch(e){return denied(e)}
+ bfaLoad(dernier);bfaDraft();bfaMenu();say(enregistre(n+' bulletin(s) importé(s)',ok))};
 $('fa_pdf').onclick=()=>livrePdf(bfaPdf(),'Bulletin franco-arabe '+$('fa_eleve').value.replace(/[^\p{L}\d\- ]/gu,'').trim()+'.pdf');
 
 /* ---------- cantine : fiche trimestrielle (MEN/A/EP/PLN/DAGE) ---------- */
