@@ -64,6 +64,12 @@ input.pe{background:#fff8dc}
 #l_fiche .head input,#l_fiche .head select{width:100%;box-sizing:border-box;text-align:left;font-weight:normal;font-size:16px;margin:0}
 #l_fiche label{text-align:left}
 #l_fiche label textarea{display:block;width:100%;box-sizing:border-box;margin:3px 0 10px}
+#fa_tab{min-width:620px}
+#fa_tab td{padding:2px 3px}
+#fa_tab td:first-child{position:sticky;left:0;background:#fff;z-index:1;min-width:105px;font-size:13px}
+#fa_tab th{background:#fbdbe3}
+#fa_tab input{width:100%;min-width:56px;text-align:center}
+#fa_tab td.r{background:#fdeef2;font-weight:bold;text-align:center}
 #cs table{min-width:760px}#cs td input{width:100%;min-width:62px}#cs td input.nm{min-width:90px;text-align:left}#cs th{background:#e6efdc}#cs td.r{background:#f4f8ee;font-weight:bold;text-align:center}#cs td,#cs th{padding:3px 4px}
 #ev table{min-width:1500px}#ev th,#ev td{padding:2px 3px;text-align:center;font-size:12px}#ev td input{width:42px;padding:3px 2px}#ev th{background:#e6efdc}#ev td.r{background:#f4f8ee}#ev td.lv,#ev td.dn{font-weight:bold;background:#eef4e6;text-align:left;white-space:nowrap}#ev td.dn{position:sticky;left:0;z-index:1}#ev h3{margin:14px 0 4px;font-size:15px}#tx td input{width:70px}#tx th{background:#e6efdc}#tx td.r{background:#f4f8ee;font-weight:bold}#tx td.lv{font-weight:bold;background:#eef4e6}
 #x_gtab td,#x_gtab th{padding:4px 8px;text-align:center}#x_gtab td:first-child{text-align:left;font-weight:bold}
@@ -234,6 +240,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bl"><span class="ic">📗</span><b>Carnet</b><span>Bulletins CM, CE, CI / CP avec notes, rang et PDF</span><em id="h_n3"></em></button>
 <button type="button" class="tile" id="h_tx"><span class="ic">📈</span><b>Taux d'exécution</b><span>Leçons prévues, exécutées et taux par classe</span><em id="h_n6"></em></button>
 <button type="button" class="tile" id="h_ev"><span class="ic">🎯</span><b>Évaluation</b><span>Résultats des compositions par niveau et synthèse école</span><em id="h_n7"></em></button>
+<button type="button" class="tile" id="h_fa"><span class="ic">🕌</span><b>Bulletin franco-arabe</b><span>Notes en français et en arabe sur trois évaluations, avec le PDF</span></button>
 </div>
 <h3 class="sec3">🍲 CANTINE SCOLAIRE</h3>
 <div class="grid">
@@ -261,7 +268,7 @@ details.cp-carte{max-width:100%}
 <button type="button" class="tile" id="h_bf_cm2" data-bf="CM2"><span class="ic">📝</span><b>Bulletin CM2</b></button>
 </div>
 </div>
-<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.89</div>
+<div style="text-align:center;font-size:12px;color:#4b5f4f;padding-bottom:8px">Version 2.90</div>
 <div class="foot"><button type="button" id="h_inst" hidden>📲 Installer l'application</button><button type="button" id="h_adm" hidden>🛠 Administration</button><button type="button" id="h_wa" class="wa2">💬 Contacter l'administrateur</button></div>
 </div>
 
@@ -428,6 +435,17 @@ details.cp-carte{max-width:100%}
 <p id="sm_etat" style="font-weight:bold"></p>
 <p id="sm_msg" style="color:#b00020"></p>
 <div class="wrap"><table id="sm_tab"><thead><tr><th>Dates</th><th>Nom et prénom</th><th>Classe</th><th>Évènement</th><th>Obs. Directeur</th></tr></thead><tbody id="sm_body"></tbody></table></div>
+<div style="height:60px"></div>
+</div>
+<div id="fa" hidden>
+<div class="bar noprint"><button type="button" id="fa_back" class="sec">← Tableau de bord</button><button type="button" id="fa_save">Enregistrer le bulletin</button><select id="fa_list"></select><button type="button" id="fa_new" class="sec">Autre élève</button><button type="button" id="fa_pdf">📄 Télécharger le PDF</button></div>
+<h2>Bulletin franco-arabe</h2>
+<div class="head"><label>Année scolaire <input id="fa_annee"></label><label>École <input id="fa_ecole"></label><label>Classe <select id="fa_cl"></select></label><label>Cours <input id="fa_cours"></label><label>Nom de l'élève <input id="fa_eleve" list="fa_eleves"></label><datalist id="fa_eleves"></datalist><label>Effectif <input id="fa_eff" inputmode="numeric"></label><label>Tenu par <input id="fa_maitre"></label><label>Mois, 1re évaluation <input id="fa_mois0"></label><label>Mois, 2e évaluation <input id="fa_mois1"></label><label>Mois, 3e évaluation <input id="fa_mois2"></label></div>
+<p style="font-size:13px">Colonnes : 1re, 2e et 3e évaluation, en français et en arabe. Total et moyenne se calculent seuls.</p>
+<div class="wrap"><table id="fa_tab"><thead><tr><th rowspan="2">Matières</th><th colspan="2">1re éval.</th><th colspan="2">2e éval.</th><th colspan="2">3e éval.</th></tr><tr><th>Français</th><th>Arabe</th><th>Français</th><th>Arabe</th><th>Français</th><th>Arabe</th></tr></thead><tbody id="fa_body"></tbody></table></div>
+<p id="fa_gen" style="font-weight:bold"></p>
+<div class="head"><label>Rang <input id="fa_rang"></label><label>Admis au <input id="fa_admis"></label><label>Double la classe de <input id="fa_double"></label><label>Exclu pour <input id="fa_exclu"></label></div>
+<label class="cp-zone">Appréciation du directeur<textarea id="fa_appr" rows="3" maxlength="300"></textarea></label>
 <div style="height:60px"></div>
 </div>
 <div id="tx" hidden>
@@ -2395,6 +2413,88 @@ function cPdf(){
 }
 $('c_pdf').onclick=()=>livrePdf(cPdf(),'Cantine scolaire '+($('c_mois').value.replace(/[^\p{L}\d\- ]/gu,'').trim()||'mensuel')+'.pdf');
 
+/* ---------- bulletin franco-arabe ---------- */
+const BFA_MAT=[['Lecture','القراءة'],['Langage','محادثة'],['Vocabulaire',''],['Orthographe','إملاء'],['Grammaire','نحو'],['Vocabulaire','دراسة النص'],['Étude de texte','دراسة النص'],['Rédaction','إنشاء'],['Écriture','خط'],['Maths','حساب'],['Histoire','تاريخ'],['Géographie','جغرافية'],['EPS',''],['Sciences',''],['Étude islamique','التوحيد / التجويد'],['Coran','القرآن الكريم'],['Récitation / chant','أناشيد ومحفوظات'],['Dessin','رسم'],['Conjugaison','صرف']],
+ BFA_EV=['Première évaluation','Deuxième évaluation','Troisième évaluation'],BFA_C=[0,1,2,3,4,5];
+(function(){const nom=j=>(j%2?'Arabe':'Français')+', évaluation '+(Math.floor(j/2)+1);
+ const ligne=(l,ar,cases)=>`<tr><td><b>${l}</b>${ar?`<div dir="rtl" lang="ar">${ar}</div>`:''}</td>${cases}</tr>`;
+ const champs=(id,l,num)=>BFA_C.map(j=>`<td><input id="fa_${id}_${j}" aria-label="${l} ${nom(j)}"${num?' inputmode="decimal"':''}></td>`).join('');
+ $('fa_body').innerHTML=BFA_MAT.map(([l,ar],i)=>ligne(l,ar,champs('n'+i,l,1))).join('')
+  +ligne('Total','مجموع',BFA_C.map(j=>`<td class="r" id="fa_tot${j}"></td>`).join(''))
+  +ligne('Moyenne','معدل',BFA_C.map(j=>`<td class="r" id="fa_moy${j}"></td>`).join(''))
+  +ligne('Morale','',champs('mor','Morale'))+ligne('Rang de matière','رتبة',champs('rgm','Rang'))})();
+const bfaIds=()=>[...$('fa').querySelectorAll('input[id],textarea[id]')];
+const bfaState=()=>{const s={};bfaIds().forEach(e=>s[e.id]=e.value);s.fa_cl=$('fa_cl').value;return s};
+const bfaNote=id=>{const t=$(id).value.trim().replace(',','.');return t===''||isNaN(t)?null:+t};
+const bfaNb=v=>v===null?'':String(Math.round(v*100)/100).replace('.',',');
+const bfaNotes=j=>BFA_MAT.map((m,i)=>bfaNote(`fa_n${i}_${j}`)).filter(v=>v!==null);
+const bfaTot=j=>{const L=bfaNotes(j);return L.length?L.reduce((a,b)=>a+b,0):null};
+const bfaMoy=j=>{const L=bfaNotes(j);return L.length?bfaTot(j)/L.length:null};
+const bfaGen=()=>{const L=BFA_C.map(bfaMoy).filter(v=>v!==null);return L.length?L.reduce((a,b)=>a+b,0)/L.length:null};
+function bfaRefresh(){BFA_C.forEach(j=>{$('fa_tot'+j).textContent=bfaNb(bfaTot(j));$('fa_moy'+j).textContent=bfaNb(bfaMoy(j))});
+ $('fa_gen').textContent='Moyenne générale : '+(bfaNb(bfaGen())||'—')}
+const bfaCle=()=>'fa_brouillon_'+cur.uid;
+const bfaDraft=()=>{try{localStorage.setItem(bfaCle(),JSON.stringify(bfaState()))}catch(e){}};
+function bfaEleves(){const d=$('fa_eleves');d.textContent='';(lData.classes?.[$('fa_cl').value]||[]).filter(lFull).forEach(r=>{const o=document.createElement('option');o.value=r.n;d.appendChild(o)})}
+function bfaLoad(s){bfaIds().forEach(e=>e.value=s[e.id]??'');if(s.fa_cl&&[...$('fa_cl').options].some(o=>o.value===s.fa_cl))$('fa_cl').value=s.fa_cl;bfaEleves();bfaRefresh()}
+const bfaMenu=()=>{const l=$('fa_list');l.length=0;l.add(new Option('Bulletins enregistrés…',''));Object.keys(mem.fa).sort().forEach(m=>l.add(new Option(m,m)))};
+function bfaEntete(){const h=lData.h||{},c=$('fa_cl').value,n=(lData.classes?.[c]||[]).filter(lFull).length;
+ [['fa_annee',h.annee],['fa_ecole',h.ecole||homeUser?.d?.ecole],['fa_cours',c],['fa_eff',n||'']].forEach(([id,v])=>{if(!$(id).value)$(id).value=v||''})}
+function bfaOuvre(){const s=$('fa_cl');s.length=0;lNames().forEach(c=>s.add(new Option(c,c)));
+ let dr=null;try{dr=JSON.parse(localStorage.getItem(bfaCle()))}catch(e){}
+ bfaLoad(dr||{});bfaEntete();bfaMenu();nav('fa')}
+$('h_fa').onclick=bfaOuvre;$('fa_back').onclick=()=>nav('home');
+$('fa_cl').onchange=()=>{$('fa_cours').value='';$('fa_eff').value='';$('fa_eleve').value='';bfaEntete();bfaEleves();bfaDraft()};
+$('fa').addEventListener('input',e=>{if(e.target.id==='fa_list'||e.target.id==='fa_cl')return;bfaRefresh();bfaDraft()});
+$('fa_save').onclick=async()=>{const nom=$('fa_eleve').value.trim(),a=$('fa_annee').value.trim();if(!nom||!a)return say('Indiquez l\'année scolaire et le nom de l\'élève.');
+ const m=[a,$('fa_cours').value.trim(),nom].join(' - ').replace(/\//g,'-');
+ if(mem.fa[m]&&!await sure('Remplacer le bulletin « '+m+' » ?'))return;
+ try{const s=bfaState(),ok=await cloudSave('FA '+m,s);mem.fa[m]=s;bfaMenu();say(enregistre('Bulletin enregistré',ok))}catch(e){denied(e)}};
+$('fa_list').onchange=async e=>{const s=mem.fa[e.target.value];e.target.value='';
+ if(s&&await sure('Ouvrir ce bulletin ? La saisie non enregistrée sera remplacée.')){bfaLoad(s);bfaDraft()}};
+$('fa_new').onclick=async()=>{if(!await sure('Bulletin d\'un autre élève ? Enregistrez d\'abord celui-ci : les notes seront effacées.'))return;
+ const s=bfaState(),n={};['fa_annee','fa_ecole','fa_cours','fa_eff','fa_maitre','fa_cl','fa_mois0','fa_mois1','fa_mois2'].forEach(k=>n[k]=s[k]);bfaLoad(n);bfaDraft()};
+/* la page est dessinée en image : l'arabe s'écrit ainsi correctement dans le PDF */
+function bfaPdf(){
+ const W=842,H=595,Z=2.5,cv=document.createElement('canvas');cv.width=W*Z;cv.height=H*Z;
+ const g=cv.getContext('2d');g.scale(Z,Z);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle=g.strokeStyle='#000';g.lineWidth=.7;g.textBaseline='middle';
+ const v=id=>$(id).value.trim(),el=id=>$(id).textContent;
+ const txt=(t,x,y,z,o={})=>{t=String(t??'');if(!t)return;g.direction=o.ar?'rtl':'ltr';g.textAlign=o.a||'left';
+  const f=s=>(o.b?'bold ':'')+s+'px Arial, sans-serif';g.font=f(z);if(o.max){const w=g.measureText(t).width;if(w>o.max)g.font=f(z*o.max/w)}g.fillText(t,x,y)};
+ const box=(x,y,w,h,t,o={})=>{g.strokeRect(x,y,w,h);if(t!==undefined)txt(t,o.a==='left'?x+4:o.ar?x+w/2:x+w/2,y+h/2,o.z||9,{a:o.a||'center',max:w-6,...o})};
+ const pts=(id,n)=>v(id)||'.'.repeat(n);
+ const M=20;
+ txt('ANNÉE SCOLAIRE : '+pts('fa_annee',20),W/2,18,13,{b:1,a:'center'});
+ txt('ÉCOLE : '+pts('fa_ecole',40),M,38,10,{b:1,max:360});txt('ÉLÈVE : '+pts('fa_eleve',50),W-M-380,38,10,{b:1,max:380});
+ txt('COURS : '+pts('fa_cours',14),M,57,10);txt('EFF : '+pts('fa_eff',10),M+190,57,10);txt('Tenu par : '+pts('fa_maitre',60),M+330,57,10,{max:470});
+ const X=[M];[108,82,56,56,56,56,56,56,66,130,80].forEach(w=>X.push(X[X.length-1]+w));
+ const T=70,h1=22,h=17.4;
+ box(X[0],T,X[1]-X[0],h1,'Périodes',{a:'left',b:1});box(X[1],T,X[2]-X[1],h1,'');
+ BFA_EV.forEach((t,i)=>box(X[2+2*i],T,112,h1,t,{b:1}));
+ box(X[8],T,66,h1,'Mois',{b:1});box(X[9],T,130,h1,'Visa du directeur',{b:1});box(X[10],T,80,h1,'Visa du parent',{b:1});
+ let y=T+h1;const y0=y;
+ const ligne=(l,ar,val,gras)=>{box(X[0],y,X[1]-X[0],h,l,{a:'left',b:1});box(X[1],y,X[2]-X[1],h,ar,{ar:1,z:11});BFA_C.forEach(j=>box(X[2+j],y,56,h,val(j),{b:gras}));y+=h};
+ ligne('Matières','المواد',j=>j%2?'Arabe':'Français',1);
+ BFA_MAT.forEach(([l,ar],i)=>ligne(l,ar||'-------',j=>v(`fa_n${i}_${j}`)));
+ ligne('Total','مجموع',j=>el('fa_tot'+j),1);ligne('Moyenne','معدل',j=>el('fa_moy'+j),1);
+ ligne('Morale','',j=>v('fa_mor_'+j));ligne('Rang de matière','رتبة',j=>v('fa_rgm_'+j));
+ [['Admis au : ','fa_admis'],['Double la classe de : ','fa_double'],['Exclu pour : ','fa_exclu']].forEach(([l,id])=>{box(X[0],y,X[9]-X[0],h,l+v(id),{a:'left',b:1});y+=h});
+ const bas=y;
+ /* colonne de droite : mois, visas, moyenne, rang, appréciation */
+ let r=y0;const bloc=n=>{const yy=r;r+=n*h;return [yy,n*h]};
+ [4,5,6].forEach((n,i)=>{const [yy,hh]=bloc(n);box(X[8],yy,66,hh);txt(v('fa_mois'+i),X[8]+33,yy+hh/2,9,{a:'center',max:60});
+  box(X[9],yy,130,hh);txt(BFA_EV[i],X[9]+65,yy+9,9,{b:1,a:'center'});box(X[10],yy,80,hh)});
+ const plein=(yy,hh)=>box(X[9],yy,210,hh);
+ let [a,b]=bloc(3);plein(a,b);txt('Moyenne : '+(bfaNb(bfaGen())||'..............'),X[9]+105,a+b/2,11,{b:1,a:'center'});
+ [a,b]=bloc(3);plein(a,b);txt('Rang : '+pts('fa_rang',18),X[9]+105,a+b/2,11,{b:1,a:'center',max:200});
+ box(X[8],y0+15*h,66,bas-(y0+15*h)-3*h);
+ a=r;plein(a,bas-a);txt('Visa et appréciation du directeur',X[9]+105,a+11,10,{b:1,a:'center'});
+ let yy=a+27,l='';g.font='10px Arial, sans-serif';
+ v('fa_appr').split(/\s+/).forEach(m=>{if(l&&g.measureText(l+' '+m).width>196){txt(l,X[9]+7,yy,10,{max:196});yy+=13;l=m}else l=l?l+' '+m:m});txt(l,X[9]+7,yy,10,{max:196});
+ const img={data:atob(cv.toDataURL('image/jpeg',.9).split(',')[1]),w:cv.width,h:cv.height};
+ return pdfBlobN([`q ${W} 0 0 ${H} 0 0 cm /Im1 Do Q\n`],W,H,img)}
+$('fa_pdf').onclick=()=>livrePdf(bfaPdf(),'Bulletin franco-arabe '+$('fa_eleve').value.replace(/[^\p{L}\d\- ]/gu,'').trim()+'.pdf');
+
 /* ---------- cantine : fiche trimestrielle (MEN/A/EP/PLN/DAGE) ---------- */
 const FQ_QD=['Céréales','Super céréale','Légumineuses','Huile','Sucre','Sel','Autres'],FQ_QK=['a','b','c','d'],
  FQ_QH=['Reliquat du trimestre précédent : A','Quantité livrée (Entrée) : B','Quantité utilisée (Sorties) : C','Quantité perdue (Pertes) : D','Stock en fin de trimestre : A+B-C-D=T'],
@@ -2986,7 +3086,7 @@ $('p_xl').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!
 const gate=$('gate');
 /* navigation : un seul écran à la fois */
 let homeUser=null;
-function nav(nom){['home','app','ts','sx','st','tx','ev','cs','cq','sm','cg','el','sa','abs','dire','ens','prof','par','parent','bl','admin','bfb'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
+function nav(nom){['home','app','ts','sx','st','tx','ev','fa','cs','cq','sm','cg','el','sa','abs','dire','ens','prof','par','parent','bl','admin','bfb'].forEach(k=>$(k).hidden=k!==nom);$('pay').hidden=paye||nom==='admin';if(nom==='home')homeStats();window.scrollTo(0,0)}
 function homeStats(){
  if(!homeUser)return;const {u,d}=homeUser,n=o=>Object.keys(o||{}).length;
  $('h_ecole').textContent=d.ecole?'École de '+d.ecole:'Mon école';
@@ -3048,7 +3148,7 @@ const fbPw=p=>p.length<6?p+'#rlv'.slice(0,6-p.length+1)+'x':p;
 const normTel=r=>{const d=String(r||'').replace(/[^0-9]/g,'');return d.length===8?'227'+d:d};
 const isInternal=m=>String(m||'').endsWith(DOM);
 const MSG={'auth/invalid-credential':'Numéro ou code secret incorrect.','auth/wrong-password':'Numéro ou code secret incorrect.','auth/user-not-found':'Numéro ou code secret incorrect.','auth/email-already-in-use':'Ce numéro est déjà utilisé. Connectez-vous.','auth/weak-password':'Code secret trop court (4 caractères minimum).','auth/invalid-email':'Numéro non valide.','auth/network-request-failed':'Pas de connexion Internet.','auth/too-many-requests':'Trop d\'essais. Réessayez dans quelques minutes.','auth/missing-password':'Entrez votre code secret.'};
-let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cq:{},cg:{},el:{},sa:{},ab:{},bl:{},bf:{}};
+let profile={},cur=null,isAdmin=false,paye=false,mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cq:{},fa:{},cg:{},el:{},sa:{},ab:{},bl:{},bf:{}};
 
 function authScreen(mode,legacy){
  const reg=mode==='register';
@@ -3141,9 +3241,9 @@ async function startApp(u,d,M){
  gate.hidden=true;homeUser={u,d};nav('home');
  $('who').textContent=(d.nom||telOf({email:u.email}))+(d.ecole?' — '+d.ecole:'')+(d.fin&&!isAdmin?' — abonnement jusqu\'au '+jour(d.fin):'');
  $('toadmin').hidden=!isAdmin;$('contact').hidden=isAdmin;$('contact').onclick=contactAdmin;
- mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cq:{},cg:{},el:{},sa:{},ab:{},bl:{},bf:{}};
+ mem={months:{},ts:{},sx:{},st:{},tx:{},ev:{},cs:{},cq:{},fa:{},cg:{},el:{},sa:{},ab:{},bl:{},bf:{}};
  try{
-  (await M).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BF '))mem.bf[m.slice(3)]=v.state;else if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('SA '))mem.sa[m.slice(3)]=v.state;else if(m.startsWith('AB '))mem.ab[m.slice(3)]=v.state;else if(m.startsWith('CQ '))mem.cq[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
+  (await M).docs.forEach(x=>{const v=x.data();const m=v.mois||x.id;if(m.startsWith('BF '))mem.bf[m.slice(3)]=v.state;else if(m.startsWith('BL ')){try{mem.bl[m.slice(3)]=JSON.parse(v.state.json)}catch(e){}}else if(m.startsWith('TS '))mem.ts[m.slice(3)]=v.state;else if(m.startsWith('SP '))mem.sx[m.slice(3)]=v.state;else if(m.startsWith('ST '))mem.st[m.slice(3)]=v.state;else if(m.startsWith('TX '))mem.tx[m.slice(3)]=v.state;else if(m.startsWith('EV '))mem.ev[m.slice(3)]=v.state;else if(m.startsWith('CG '))mem.cg[m.slice(3)]=v.state;else if(m.startsWith('EL '))mem.el[m.slice(3)]=v.state;else if(m.startsWith('SA '))mem.sa[m.slice(3)]=v.state;else if(m.startsWith('AB '))mem.ab[m.slice(3)]=v.state;else if(m.startsWith('FA '))mem.fa[m.slice(3)]=v.state;else if(m.startsWith('CQ '))mem.cq[m.slice(3)]=v.state;else if(m.startsWith('CS '))mem.cs[m.slice(3)]=v.state;else mem.months[m]=v.state})}catch(e){console.error(e)}
  menu();
  let dr=null;try{dr=JSON.parse(localStorage.getItem(draftKey()))}catch(e){}
  load(dr||{ecole:d.ecole||''});
@@ -3172,10 +3272,10 @@ $('list').onchange=async e=>{const s=mem.months[e.target.value];e.target.value='
  if(s&&await sure('Ouvrir ce mois ? La saisie non enregistrée sera remplacée.')){load(s);saveDraft()}};
 $('new').onclick=async()=>{if(!await sure('Nouveau mois ? Les inscrits sont gardés, les jours et absences effacés. Enregistrez d\'abord le mois actuel.'))return;
  C.forEach(c=>['j','ag','af'].forEach(k=>$(c+'_'+k).value=''));$('mois').value='';$('date').value='';$('all').value='';refresh();saveDraft()};
-$('exp').onclick=()=>{if(bloque())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cq:mem.cq,cg:mem.cg,el:mem.el,sa:mem.sa,bf:mem.bf,ab:mem.ab,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
+$('exp').onclick=()=>{if(bloque())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({months:mem.months,draft:state(),ts:mem.ts,sx:mem.sx,st:mem.st,tx:mem.tx,ev:mem.ev,cs:mem.cs,cq:mem.cq,fa:mem.fa,cg:mem.cg,el:mem.el,sa:mem.sa,bf:mem.bf,ab:mem.ab,bl:mem.bl})],{type:'application/json'}));a.download='sauvegarde-releves.json';a.click()};
 $('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  f.text().then(async x=>{const d=JSON.parse(x);if(!d.months||!d.draft)throw 0;
-  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.cq||{}){await cloudSave('CQ '+m,d.cq[m]);mem.cq[m]=d.cq[m]}for(const m in d.bf||{}){await cloudSave('BF '+m,d.bf[m]);mem.bf[m]=d.bf[m]}for(const m in d.sa||{}){await cloudSave('SA '+m,d.sa[m]);mem.sa[m]=d.sa[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
+  try{for(const m in d.months){await cloudSave(m,d.months[m]);mem.months[m]=d.months[m]}for(const m in d.ts||{}){await tsSave(m,d.ts[m]);mem.ts[m]=d.ts[m]}for(const m in d.sx||{}){await xSave(m,d.sx[m]);mem.sx[m]=d.sx[m]}for(const m in d.fa||{}){await cloudSave('FA '+m,d.fa[m]);mem.fa[m]=d.fa[m]}for(const m in d.cq||{}){await cloudSave('CQ '+m,d.cq[m]);mem.cq[m]=d.cq[m]}for(const m in d.bf||{}){await cloudSave('BF '+m,d.bf[m]);mem.bf[m]=d.bf[m]}for(const m in d.sa||{}){await cloudSave('SA '+m,d.sa[m]);mem.sa[m]=d.sa[m]}for(const m in d.st||{}){await qSave(m,d.st[m]);mem.st[m]=d.st[m]}for(const m in d.tx||{}){await eSave(m,d.tx[m]);mem.tx[m]=d.tx[m]}for(const m in d.ev||{}){await vSave(m,d.ev[m]);mem.ev[m]=d.ev[m]}for(const m in d.cs||{}){await cSave(m,d.cs[m]);mem.cs[m]=d.cs[m]}for(const m in d.cg||{}){await gSave(m,d.cg[m]);mem.cg[m]=d.cg[m]}for(const m in d.el||{}){await lSave(m,d.el[m]);mem.el[m]=d.el[m]}for(const m in d.ab||{}){mem.ab[m]=d.ab[m];await aStore(m)}for(const m in d.bl||{}){await blSave(m,d.bl[m]);mem.bl[m]=d.bl[m]}}catch(er){return denied(er)}
   menu();tsMenu();xMenu();qMenu();eMenu();vMenu();cMenu();gMenu();lMenu();blMenu();bfMenu();load(d.draft);saveDraft();say('Sauvegarde restaurée.')}).catch(()=>say('Fichier non valide.'))};
 $('out').onclick=logout;$('out2').onclick=logout;
 /* ---------- BURKINA FASO : bulletin de notes CP2 ---------- */
